@@ -1,0 +1,15 @@
+[package]
+name = "civilians-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Authoritative world state for CIVILIANS: brushes, civilian movement, doors, sound."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
