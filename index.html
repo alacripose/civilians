@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>CIVILIANS — blockout</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --brass: #d8ab5e;
+        --ink: #0b0e11;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+      canvas#view { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: fixed; left: 16px; top: 14px; pointer-events: none;
+        font: 12px/1.5 "Cascadia Mono", "Consolas", monospace;
+        color: #c6d0d8; letter-spacing: 0.02em;
+        text-shadow: 0 1px 2px #000;
+      }
+      #hud b { color: var(--brass); font-weight: 600; letter-spacing: 0.14em; }
+      #hud .dim { color: #7d8890; }
+      #hud .grid { display: grid; grid-template-columns: auto auto; gap: 0 10px; margin-top: 6px; }
+      #crosshair {
+        position: fixed; left: 50%; top: 50%; width: 12px; height: 12px;
+        margin: -6px 0 0 -6px; pointer-events: none; opacity: 0.85;
+      }
+      #crosshair::before, #crosshair::after {
+        content: ""; position: absolute; background: var(--brass);
+      }
+      #crosshair::before { left: 5px; top: 0; width: 2px; height: 12px; }
+      #crosshair::after { left: 0; top: 5px; width: 12px; height: 2px; }
+      #controls {
+        position: fixed; left: 16px; bottom: 14px; pointer-events: none;
+        font: 11px/1.6 "Cascadia Mono", "Consolas", monospace; color: #8d979e;
+        text-shadow: 0 1px 2px #000;
+      }
+      #controls kbd {
+        color: #d8dee3; background: #1a1f24; border: 1px solid #2c343b;
+        border-radius: 3px; padding: 0 4px; font: inherit;
+      }
+      #lock {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: rgba(6, 8, 10, 0.55); cursor: pointer;
+        font: 13px/1.6 "Cascadia Mono", "Consolas", monospace; color: #d8dee3;
+        letter-spacing: 0.08em; text-align: center;
+      }
+      #lock.hidden { display: none; }
+      #lock span { color: var(--brass); }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="crosshair"></div>
+    <div id="hud">
+      <b>CIVILIANS</b> <span class="dim">blockout · phase 0</span>
+      <div class="grid">
+        <span class="dim">pos</span><span id="hud-pos">—</span>
+        <span class="dim">state</span><span id="hud-state">—</span>
+        <span class="dim">door</span><span id="hud-door">—</span>
+      </div>
+    </div>
+    <div id="controls">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows move ·
+      mouse look · <kbd>E</kbd> door · <kbd>Shift</kbd> crouch · <kbd>Space</kbd> jump ·
+      <kbd>Esc</kbd> release
+    </div>
+    <div id="lock"><div>click to look<br /><span>the civilian cannot see without a mouse</span></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

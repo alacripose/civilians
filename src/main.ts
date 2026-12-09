@@ -1,0 +1,319 @@
+// CIVILIANS — first-person blockout renderer.
+//
+// The core (Rust, wasm32) owns the world: boxes, the capsule, gravity, doors.
+// This file draws the brush list the core hands back and forwards input. It
+// never invents geometry: if a box is drawn, the same box collides.
+
+import * as THREE from 'three';
+
+type Wasm = {
+  memory: WebAssembly.Memory;
+  civ_init(): number;
+  civ_brush_count(): number;
+  civ_brush_ptr(): number;
+  civ_brush_pack_len(): number;
+  civ_door_count(): number;
+  civ_door_brush(i: number): number;
+  civ_door_open_at(brush: number): number;
+  civ_tick(dt_ms: number, fwd: number, strafe: number, jump: number, crouch: number): number;
+  civ_interact(): number;
+  civ_near_door(): number;
+  civ_look(dx: number, dy: number): void;
+  civ_teleport(x: number, y: number, z: number, yaw: number): void;
+  civ_player_x(): number;
+  civ_player_y(): number;
+  civ_player_z(): number;
+  civ_player_yaw(): number;
+  civ_player_pitch(): number;
+  civ_eye_y(): number;
+};
+
+const FLAG_GROUNDED = 1;
+const FLAG_CLIMBING = 2;
+const FLAG_CROUCHED = 4;
+
+const FLOATS_PER_BRUSH = 9;
+const KIND_DOOR = 1;
+const KIND_LADDER = 2;
+const KIND_LAMP = 3;
+
+const MAT_CONCRETE = 0;
+const MAT_STEEL = 1;
+const MAT_GRATE = 2;
+const MAT_DOOR = 3;
+const MAT_LAMP = 4;
+
+const MAT_COLOR: Record<number, number> = {
+  [MAT_CONCRETE]: 0x5f666c,
+  [MAT_STEEL]: 0x8b949c,
+  [MAT_GRATE]: 0x7ea2b4,
+  [MAT_DOOR]: 0xd8ab5e,
+  [MAT_LAMP]: 0xffe7b8,
+};
+
+type DoorMesh = { brush: number; mesh: THREE.Mesh; axis: 'x' | 'z'; length: number; center: THREE.Vector3 };
+
+type Shot = { pos: [number, number, number]; yaw: number; pitch: number; crouch: boolean };
+
+// Evidence poses. Each one stands where the feature it shows is visible.
+const SHOTS: Record<string, Shot> = {
+  'room-a': { pos: [-3.2, 0.0, 10.6], yaw: -0.72, pitch: -0.06, crouch: false },
+  'corridor': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
+  'vertical-link': { pos: [14.2, 0.0, -8.4], yaw: -0.852, pitch: 0.34, crouch: false },
+  'duct': { pos: [8.3, 0.0, -9.175], yaw: -1.5708, pitch: 0.0, crouch: true },
+};
+
+async function loadWasm(): Promise<Wasm> {
+  const url = `${import.meta.env.BASE_URL}civilians_core.wasm`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`cannot load ${url}: ${res.status}`);
+  }
+  const bytes = await res.arrayBuffer();
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  return instance.exports as unknown as Wasm;
+}
+
+function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
+  const count = civ.civ_brush_count();
+  const packLen = civ.civ_brush_pack_len();
+  if (packLen !== count * FLOATS_PER_BRUSH) {
+    throw new Error(`brush pack ${packLen} != ${count} * ${FLOATS_PER_BRUSH}`);
+  }
+  const pack = new Float32Array(civ.memory.buffer, civ.civ_brush_ptr(), packLen).slice();
+
+  const materials = new Map<number, THREE.MeshLambertMaterial>();
+  const material = (mat: number) => {
+    let m = materials.get(mat);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color: MAT_COLOR[mat] ?? 0x777777 });
+      materials.set(mat, m);
+    }
+    return m;
+  };
+
+  const doors: DoorMesh[] = [];
+  const solidGeo = new Map<string, THREE.BoxGeometry>();
+  const boxGeo = (w: number, h: number, d: number) => {
+    const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}`;
+    let g = solidGeo.get(key);
+    if (!g) {
+      g = new THREE.BoxGeometry(w, h, d);
+      solidGeo.set(key, g);
+    }
+    return g;
+  };
+
+  for (let i = 0; i < count; i++) {
+    const o = i * FLOATS_PER_BRUSH;
+    const min: [number, number, number] = [pack[o], pack[o + 1], pack[o + 2]];
+    const max: [number, number, number] = [pack[o + 3], pack[o + 4], pack[o + 5]];
+    const kind = pack[o + 6];
+    const mat = pack[o + 8];
+    const size: [number, number, number] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    if (size[0] <= 0 || size[1] <= 0 || size[2] <= 0) continue;
+
+    const center = new THREE.Vector3(
+      (min[0] + max[0]) * 0.5,
+      (min[1] + max[1]) * 0.5,
+      (min[2] + max[2]) * 0.5,
+    );
+    const geometry = boxGeo(size[0], size[1], size[2]);
+
+    if (kind === KIND_LAMP) {
+      const lamp = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({ color: MAT_COLOR[MAT_LAMP] }),
+      );
+      lamp.position.copy(center);
+      scene.add(lamp);
+      const light = new THREE.PointLight(0xffdca8, 12, 20, 2);
+      light.position.copy(center);
+      scene.add(light);
+      continue;
+    }
+
+    let materialForMesh = material(mat);
+    if (kind === KIND_LADDER) {
+      materialForMesh = new THREE.MeshLambertMaterial({
+        color: MAT_COLOR[MAT_GRATE],
+        transparent: true,
+        opacity: 0.45,
+      });
+    }
+
+    const mesh = new THREE.Mesh(geometry, materialForMesh);
+    mesh.position.copy(center);
+    scene.add(mesh);
+
+    if (kind === KIND_DOOR) {
+      const axis: 'x' | 'z' = size[0] >= size[2] ? 'x' : 'z';
+      doors.push({
+        brush: i,
+        mesh,
+        axis,
+        length: axis === 'x' ? size[0] : size[2],
+        center: center.clone(),
+      });
+    }
+  }
+
+  return doors;
+}
+
+function updateDoors(doors: DoorMesh[], civ: Wasm) {
+  for (const d of doors) {
+    // The core shrinks the door collider from its max edge as it opens, so the
+    // drawn leaf slides by the same amount in the same direction.
+    const slide = d.length * civ.civ_door_open_at(d.brush);
+    d.mesh.position.copy(d.center);
+    if (d.axis === 'x') {
+      d.mesh.position.x -= slide;
+    } else {
+      d.mesh.position.z -= slide;
+    }
+  }
+}
+
+function resize(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+
+async function main() {
+  const canvas = document.querySelector<HTMLCanvasElement>('#view');
+  if (!canvas) throw new Error('no canvas');
+  const hudPos = document.querySelector<HTMLElement>('#hud-pos');
+  const hudState = document.querySelector<HTMLElement>('#hud-state');
+  const hudDoor = document.querySelector<HTMLElement>('#hud-door');
+  const lock = document.querySelector<HTMLElement>('#lock');
+
+  const civ = await loadWasm();
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+  renderer.setClearColor(0x0a0d10, 1);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0a0d10, 18, 48);
+  scene.add(new THREE.HemisphereLight(0x94a9bd, 0x241f1a, 0.8));
+  scene.add(new THREE.AmbientLight(0x404a52, 0.5));
+
+  const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 220);
+  camera.rotation.order = 'YXZ';
+
+  civ.civ_init();
+  const doors = buildScene(scene, civ);
+  resize(renderer, camera);
+  window.addEventListener('resize', () => resize(renderer, camera));
+
+  const keys = new Set<string>();
+  const isDown = (...codes: string[]) => codes.some((c) => keys.has(c));
+
+  window.addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    if (e.code === 'KeyE' && !e.repeat) civ.civ_interact();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+
+  let looking = false;
+  const setLock = (on: boolean) => {
+    looking = on;
+    lock?.classList.toggle('hidden', on);
+    if (!on) keys.clear();
+  };
+  canvas.addEventListener('click', () => {
+    if (!document.pointerLockElement) canvas.requestPointerLock();
+  });
+  document.addEventListener('pointerlockchange', () => setLock(document.pointerLockElement === canvas));
+  document.addEventListener('mousemove', (e) => {
+    if (!looking) return;
+    civ.civ_look(e.movementX, e.movementY);
+  });
+
+  const camPos = new THREE.Vector3();
+  const placeCamera = () => {
+    camPos.set(civ.civ_player_x(), civ.civ_eye_y(), civ.civ_player_z());
+    camera.position.copy(camPos);
+    camera.rotation.y = civ.civ_player_yaw();
+    camera.rotation.x = civ.civ_player_pitch();
+    camera.rotation.z = 0;
+  };
+
+  const readState = (flags: number) => {
+    const bits: string[] = [];
+    if (flags & FLAG_GROUNDED) bits.push('grounded');
+    if (flags & FLAG_CLIMBING) bits.push('on ladder');
+    if (flags & FLAG_CROUCHED) bits.push('crouched');
+    if (!(flags & FLAG_GROUNDED) && !(flags & FLAG_CLIMBING)) bits.push('airborne');
+    return bits.join(' · ') || 'falling';
+  };
+
+  const paintHud = (flags: number) => {
+    if (hudPos) {
+      hudPos.textContent = `${civ.civ_player_x().toFixed(2)}, ${civ
+        .civ_player_y()
+        .toFixed(2)}, ${civ.civ_player_z().toFixed(2)}`;
+    }
+    if (hudState) hudState.textContent = readState(flags);
+    if (hudDoor) {
+      const d = civ.civ_near_door();
+      if (d < 0) {
+        hudDoor.textContent = 'out of reach';
+      } else {
+        const open = civ.civ_door_open_at(civ.civ_door_brush(d));
+        hudDoor.textContent = `${open > 0.5 ? 'open' : 'closed'} · E to move`;
+      }
+    }
+  };
+
+  const shotName = new URLSearchParams(window.location.search).get('shot');
+  if (shotName) {
+    const shot = SHOTS[shotName];
+    if (!shot) throw new Error(`unknown shot: ${shotName}`);
+    lock?.classList.add('hidden');
+    civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
+    let flags = 0;
+    for (let i = 0; i < 120; i++) {
+      flags = civ.civ_tick(1000 / 60, 0, 0, 0, shot.crouch ? 1 : 0);
+    }
+    if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
+    updateDoors(doors, civ);
+    placeCamera();
+    paintHud(flags);
+    renderer.render(scene, camera);
+    (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
+    return;
+  }
+
+  let last = performance.now();
+  let flags = 0;
+  const frame = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const fwd = (isDown('KeyW', 'ArrowUp') ? 1 : 0) - (isDown('KeyS', 'ArrowDown') ? 1 : 0);
+    const strafe = (isDown('KeyD', 'ArrowRight') ? 1 : 0) - (isDown('KeyA', 'ArrowLeft') ? 1 : 0);
+    const jump = isDown('Space');
+    const crouch = isDown('ShiftLeft', 'ShiftRight', 'KeyC');
+    flags = civ.civ_tick(dt * 1000, fwd, strafe, jump ? 1 : 0, crouch ? 1 : 0);
+    updateDoors(doors, civ);
+    placeCamera();
+    paintHud(flags);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+main().catch((err) => {
+  const message = String(err?.message ?? err);
+  const hud = document.querySelector<HTMLElement>('#hud');
+  if (hud) hud.textContent = `CIVILIANS failed to start: ${message}`;
+  console.error(err);
+});
