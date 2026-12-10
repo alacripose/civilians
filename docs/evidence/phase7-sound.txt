@@ -1,0 +1,41 @@
+Phase 7, item 2: sound. The contract's audio lines, built as the room's own sound and not as music.
+
+What the facility makes (`:374` ambient sound, `:419` machine audio, `:402` entity audio):
+
+    rumble       two sines at 43 and 87 Hz through a low gain, level 0.055, always on
+    ventilation  filtered noise in a 760 Hz band, level 0.02, always on
+    machines     one sawtooth each at 71, 63 and 88 Hz under a 380 Hz low pass; audible while
+                 that machine walks and silent while it waits, level 0.05
+    entity       a 38 Hz tone under a 0.7 Hz pulse, under a 220 Hz low pass, audible while it moves,
+                 level 0.16
+
+What the civilian makes (`:1245` footsteps and interaction sounds): a footstep at 120 Hz, level
+0.06 walking and 88 Hz at 0.02 crouched — the same two numbers the core gives the entity to hear;
+and a door that shuts at 58 Hz, level 0.28, placed at the noise the core reports.
+
+Sound falls through walls (`:1251` occlusion, `:1254` propagation). Every placed source is a panner
+whose level is divided by the core's own sight line, `civ_sound_loss`, so the wall that hides a
+machine also muffles it. Measured on the page:
+
+    civ_audio: started true; sources 7; rumble 0.055; vent 0.02
+    machine gains 0, 0.0014, 0.0387
+    entity gain 0.1203 at wall loss 0.156
+    machine wall loss 0.174, 19.397, 0.162
+
+The fitter is 19.4 walls of loss away from the intake hall and the sweeper is 0.16: same graph, two
+different rooms, and the number comes from the geometry. The entity's level is 0.16 / (1 + 2.2 x
+0.156) = 0.118, which is the 0.1203 the page reported.
+
+The sound the page plays is the sound the entity hears: the core names the loudest noise
+(`civ_noise_kind`, `civ_noise_x`, `civ_noise_z`, `civ_noise_loudness`) and the page plays that one
+at that place. A footstep is heard by both; a hum is heard by both and is not news to either.
+
+No words and no music. `:396` environmental audio is dominant and `:419` music is rare; this build
+has none at all.
+
+**What this does not claim.** A headless browser has no output device, so the sound was not heard
+and this file does not say it sounds right. It reports the graph the page built, the levels it set
+and the wall loss each source was given, which the page printed itself. A still cannot show sound:
+there is no picture for this item.
+
+Suite unchanged: 6 lib tests and 61 probe tests, all pass. `tsc --noEmit` is clean.

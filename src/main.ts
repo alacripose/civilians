@@ -52,6 +52,13 @@ type Wasm = {
   civ_load(ptr: number, len: number): number;
   civ_load_buf(len: number): number;
   civ_sound_loss(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number;
+  // The loudest sound in the world, and where it is. The sound the page plays is the sound the
+  // entity hears. `:488`, `:374`.
+  civ_noise_kind(): number;
+  civ_noise_x(): number;
+  civ_noise_z(): number;
+  civ_noise_loudness(): number;
+  civ_greetings(): number;
 };
 
 const FLAG_GROUNDED = 1;
@@ -573,13 +580,62 @@ async function main() {
     return answer;
   };
 
-  // Basic spatial audio: one world source, the intake lamp, placed in the room and routed to the
-  // ears through a panner. The walls between the eye and the source take the level down, and the
-  // source is silent while its lamp is switched off. `civilians_game_contract.md:1325`.
+  // The facility's sound. `civilians_game_contract.md:370` audio is a primary world-information
+  // system: `:374` ambient rumbling and ventilation, `:402` entity movement through walls, `:419`
+  // machine signatures, `:1245` spatialised machine sounds, footsteps, occlusion, propagation.
+  // Every placed source goes through one panner and one wall loss, and the wall loss is the
+  // core's own sight line (`civ_sound_loss`), so the level falls where the geometry does.
+  // No words and no music: the contract asks for rare music and this has none.
   const audio = (() => {
     let ctx: AudioContext | null = null;
-    let panner: PannerNode | null = null;
-    let gain: GainNode | null = null;
+    let master: GainNode | null = null;
+    let rumble: GainNode | null = null;
+    let vent: GainNode | null = null;
+    type Voice = { osc: OscillatorNode; gain: GainNode; panner: PannerNode; last: THREE.Vector3 };
+    const machines: Voice[] = [];
+    let entity: Voice | null = null;
+    let lastStep = 0;
+    let lastBang = 0;
+
+    const pannerFor = () => {
+      const p = ctx!.createPanner();
+      p.panningModel = "HRTF";
+      p.distanceModel = "inverse";
+      p.refDistance = 2;
+      return p;
+    };
+
+    // One short hit, placed at a point: a footstep, a door, the entity's weight.
+    const hit = (freq: number, level: number, seconds: number, at?: [number, number, number]) => {
+      if (!ctx || !master) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 420;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+      const out = ctx.createGain();
+      if (at) {
+        const p = pannerFor();
+        const eye = camera.position;
+        const loss = civ.civ_sound_loss(eye.x, eye.y, eye.z, at[0], at[1], at[2]);
+        p.positionX.value = at[0];
+        p.positionY.value = at[1];
+        p.positionZ.value = at[2];
+        out.gain.value = 1 / (1 + 2.2 * loss);
+        osc.connect(filter).connect(gain).connect(p).connect(out).connect(master);
+      } else {
+        osc.connect(filter).connect(gain).connect(out).connect(master);
+      }
+      osc.start(now);
+      osc.stop(now + seconds + 0.02);
+    };
+
     const start = () => {
       if (ctx) return;
       const Ctor =
@@ -588,39 +644,155 @@ async function main() {
       if (!Ctor) return;
       ctx = new Ctor();
       ctx.resume();
-      const source = ctx.createOscillator();
-      source.type = "sawtooth";
-      source.frequency.value = 97;
-      panner = ctx.createPanner();
-      panner.panningModel = "HRTF";
-      panner.distanceModel = "inverse";
-      panner.refDistance = 2;
-      gain = ctx.createGain();
+      master = ctx.createGain();
+      master.gain.value = 0.7;
+      master.connect(ctx.destination);
+      // Low industrial rumbling: two detuned sines an octave apart.
+      rumble = ctx.createGain();
+      rumble.gain.value = 0.055;
+      rumble.connect(master);
+      for (const [freq, level] of [[43, 0.6], [87, 0.25]] as const) {
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const g = ctx.createGain();
+        g.gain.value = level;
+        osc.connect(g).connect(rumble);
+        osc.start();
+      }
+      // Ventilation: filtered noise, the one sound that never stops.
+      const seconds = 2;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let seed = 1;
+      for (let i = 0; i < data.length; i++) {
+        seed = (seed * 16807) % 2147483647;
+        data[i] = (seed / 2147483647) * 2 - 1;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.value = 760;
+      band.Q.value = 0.7;
+      vent = ctx.createGain();
+      vent.gain.value = 0.02;
+      noise.connect(band).connect(vent).connect(master);
+      noise.start();
+      // A machine's own signature: a sawtooth under a low filter, placed where it stands.
+      const roles = [71, 63, 88];
+      for (let i = 0; i < 3; i++) {
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.value = roles[i] ?? 66;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 380;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        const panner = pannerFor();
+        osc.connect(filter).connect(gain).connect(panner).connect(master);
+        osc.start();
+        machines.push({ osc, gain, panner, last: new THREE.Vector3(1e9, 0, 0) });
+      }
+      // The entity: a low tone under a slow pulse, muffled by every wall it is behind.
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = 38;
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.7;
+      const depth = ctx.createGain();
+      depth.gain.value = 6;
+      lfo.connect(depth).connect(osc.frequency);
+      lfo.start();
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 220;
+      const gain = ctx.createGain();
       gain.gain.value = 0;
-      source.connect(panner as AudioNode).connect(gain).connect(ctx.destination);
-      source.start();
+      const panner = pannerFor();
+      osc.connect(filter).connect(gain).connect(panner).connect(master);
+      osc.start();
+      entity = { osc, gain, panner, last: new THREE.Vector3(1e9, 0, 0) };
     };
-    const place = () => {
-      if (!ctx || !panner || !gain) return;
-      const lamp = lampLights[0];
-      if (!lamp) return;
-      const p = lamp.position;
-      panner.positionX.value = p.x;
-      panner.positionY.value = p.y;
-      panner.positionZ.value = p.z;
-      const loss = civ.civ_sound_loss(
-        camera.position.x,
-        camera.position.y,
-        camera.position.z,
-        p.x,
-        p.y,
-        p.z,
-      );
-      const level = civ.civ_lamp_on(0) !== 0 ? 0.09 / (1 + 1.6 * loss) : 0;
-      gain.gain.setTargetAtTime(level, ctx.currentTime, 0.08);
+
+    /// One frame of the world's sound: what the core says is loudest, and where every machine and
+    /// the entity are.
+    const place = (machineMeshes: MachineMesh[], entityMesh: THREE.Mesh) => {
+      if (!ctx || !master) return;
+      const now = ctx.currentTime;
+      const eye = camera.position;
+      // The machines: they hum while they walk and are quiet while they wait.
+      for (let i = 0; i < machines.length && i < machineMeshes.length; i++) {
+        const v = machines[i];
+        const p = machineMeshes[i].mesh.position;
+        v.panner.positionX.value = p.x;
+        v.panner.positionY.value = p.y;
+        v.panner.positionZ.value = p.z;
+        const moved = v.last.distanceTo(p) > 0.002;
+        v.last.copy(p);
+        const loss = civ.civ_sound_loss(eye.x, eye.y, eye.z, p.x, p.y, p.z);
+        const level = moved ? 0.05 / (1 + 1.8 * loss) : 0;
+        v.gain.gain.setTargetAtTime(level, now, 0.06);
+      }
+      // The entity: audible only while it moves, and the walls take it down.
+      if (entity) {
+        const p = entityMesh.position;
+        entity.panner.positionX.value = p.x;
+        entity.panner.positionY.value = p.y;
+        entity.panner.positionZ.value = p.z;
+        const moved = entity.last.distanceTo(p) > 0.004;
+        entity.last.copy(p);
+        const loss = civ.civ_sound_loss(eye.x, eye.y, eye.z, p.x, p.y, p.z);
+        entity.gain.gain.setTargetAtTime(moved ? 0.16 / (1 + 2.2 * loss) : 0, now, 0.1);
+      }
+      // What the civilian does and what it hears: the core names the loudest noise and where it is.
+      const kind = civ.civ_noise_kind();
+      if (kind === 1 && now - lastStep > 0.28) {
+        // A footstep of its own body, at its own feet: a crouched step is quieter, which is the
+        // same number the core gives the entity to hear. `:488`, `:7` footsteps.
+        lastStep = now;
+        const loud = civ.civ_noise_loudness();
+        hit(loud > 0.2 ? 120 : 88, loud > 0.2 ? 0.06 : 0.02, 0.09);
+      }
+      if (kind === 3 && now - lastBang > 0.5) {
+        lastBang = now;
+        const at: [number, number, number] = [civ.civ_noise_x(), 0.8, civ.civ_noise_z()];
+        hit(58, 0.28, 0.35, at);
+      }
     };
-    return { start, place };
+    /// What the page is actually playing, and the wall loss it used: a sound cannot be seen in a
+    /// still and cannot be heard in a headless run, so the graph is measured instead of described.
+    const measure = (machineMeshes: MachineMesh[], entityMesh: THREE.Mesh) => {
+      const eye = camera.position;
+      return {
+        started: !!ctx,
+        sources: ctx ? 4 + machines.length : 0,
+        machine_gains: machines.map((v) => Number(v.gain.gain.value.toFixed(4))),
+        entity_gain: entity ? Number(entity.gain.gain.value.toFixed(4)) : 0,
+        entity_loss: Number(
+          civ
+            .civ_sound_loss(eye.x, eye.y, eye.z, entityMesh.position.x, entityMesh.position.y, entityMesh.position.z)
+            .toFixed(3),
+        ),
+        machine_loss: machineMeshes.map((m) =>
+          Number(
+            civ
+              .civ_sound_loss(eye.x, eye.y, eye.z, m.mesh.position.x, m.mesh.position.y, m.mesh.position.z)
+              .toFixed(3),
+          ),
+        ),
+        rumble: rumble ? Number(rumble.gain.value.toFixed(4)) : 0,
+        vent: vent ? Number(vent.gain.value.toFixed(4)) : 0,
+      };
+    };
+    return { start, place, measure };
   })();
+
+  (window as unknown as { __civAudio?: () => unknown }).__civAudio = () =>
+    audio.measure(machines, entityMesh);
 
   // Probe hooks for the evidence run: the state a still cannot show, read from the page.
   const probe = window as unknown as { __civLamps?: () => number[]; __civSave?: () => number };
@@ -837,7 +1009,7 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps();
-    audio.place();
+    audio.place(machines, entityMesh);
     renderer.render(scene, camera);
     (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
     return;
@@ -845,6 +1017,12 @@ async function main() {
 
   let last = performance.now();
   let flags = 0;
+  // A frame-time run, for the performance receipt: `?perf=240` measures 240 real frames and
+  // leaves the numbers on the page. `:1465` the game meets its performance target on the declared
+  // hardware; the number has to come from the page and not from a description of it.
+  const perfLeftStart = Math.max(0, Math.min(2000, Number(params.get('perf') ?? '0') || 0));
+  let perfLeft = perfLeftStart;
+  const perfFrames: number[] = [];
   const frame = (now: number) => {
     // The frame delta goes to the core as it is: Player::advance banks it up to
     // motion::MAX_DT and spends it in whole steps. The 50 ms clamp here was this port in
@@ -869,8 +1047,35 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps();
-    audio.place();
+    audio.place(machines, entityMesh);
     renderer.render(scene, camera);
+    if (perfLeft > 0) {
+      perfFrames.push(dt * 1000);
+      perfLeft -= 1;
+      if (perfLeft === 0) {
+        // The first thirty frames are the load and the shader compile, not the page running: the
+        // numbers below are the frames after them, and the raw first frame is reported too.
+        const raw = perfFrames;
+        const steady = raw.slice(30);
+        const sorted = [...steady].sort((a, b) => a - b);
+        const mean = steady.reduce((a, b) => a + b, 0) / Math.max(1, steady.length);
+        const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? mean;
+        const gl = renderer.getContext();
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        (window as unknown as { __civPerf: unknown }).__civPerf = {
+          frames: raw.length,
+          steady_frames: steady.length,
+          mean_ms: Number(mean.toFixed(3)),
+          p95_ms: Number(p95.toFixed(3)),
+          max_ms: Number((sorted[sorted.length - 1] ?? 0).toFixed(3)),
+          first_frame_ms: Number((raw[0] ?? 0).toFixed(3)),
+          fps: Number((1000 / mean).toFixed(2)),
+          gl_renderer: info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'unknown',
+          url: window.location.href,
+          ua: navigator.userAgent,
+        };
+      }
+    }
     if (samples) {
       samples.push({
         t: now,

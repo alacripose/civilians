@@ -10,6 +10,58 @@ const base = process.env.CIV_URL ?? 'http://127.0.0.1:5173';
 
 // The predicates are functions, not strings: the deployed page carries a content security policy
 // that refuses eval, and a string predicate is evaluated.
+// The performance run: the page's own frame times, measured on whatever URL CIV_URL names, so a
+// number for the live page comes from the live page. `:1465`.
+// The sound run: the page's audio graph, measured after a real click starts it. A headless browser
+// has no output device, so nothing here claims the sound was heard; it reports what was built and
+// the wall loss each source was given. `:374`, `:402`, `:419`, `:1245`.
+if (process.env.CIV_AUDIO) {
+  const browser = await chromium.launch({
+    channel: 'msedge',
+    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+  });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=90';
+  await page.goto(url, { waitUntil: 'load' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  // The click goes to the canvas itself: the loading overlay sits over it, so a coordinate click
+  // lands on the overlay and never starts the audio.
+  await page.evaluate(() => document.querySelector('canvas')?.click());
+  await page.waitForTimeout(2000);
+  const audio = await page.evaluate(() =>
+    typeof window.__civAudio === 'function' ? window.__civAudio() : null,
+  );
+  const perf = await page.evaluate(() => window.__civPerf ?? null);
+  console.log(JSON.stringify({ url, audio, perf, errors }, null, 2));
+  await browser.close();
+  process.exit(audio ? 0 : 1);
+}
+
+if (process.env.CIV_PERF) {
+  const seconds = Number(process.env.CIV_PERF) || 14;
+  // The same browser the stills use: the installed Edge, so the frame time is the frame time of a
+  // real browser build and not of a bundled shell.
+  const browser = await chromium.launch({
+    channel: 'msedge',
+    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+  });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=240';
+  await page.goto(url, { waitUntil: 'load' });
+  let perf = null;
+  for (let i = 0; i < seconds * 4 && !perf; i++) {
+    await page.waitForTimeout(250);
+    perf = await page.evaluate(() => window.__civPerf ?? null);
+  }
+  console.log(JSON.stringify({ url, perf }, null, 2));
+  await browser.close();
+  process.exit(perf ? 0 : 1);
+}
+
 const SHOT_READY = () => window.__civShotReady === true;
 const HUD_READY = () => document.querySelector('#hud-pos')?.textContent.trim() !== '\u2014';
 
