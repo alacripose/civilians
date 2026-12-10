@@ -574,7 +574,26 @@ fn machines_form_relationships_at_the_place_they_share() {
         d.open = 1.0;
         d.target = 1.0;
     }
-    w.advance_unobserved(180.0);
+    // A relationship forms and then changes: the same pair, counted twice, further into the run.
+    w.advance_unobserved(60.0);
+    let early = w.machines.list[0]
+        .knows
+        .iter()
+        .find(|(id, _)| *id == 2)
+        .map(|(_, affinity)| *affinity)
+        .unwrap_or(0);
+    w.advance_unobserved(120.0);
+    let late = w.machines.list[0]
+        .knows
+        .iter()
+        .find(|(id, _)| *id == 2)
+        .map(|(_, affinity)| *affinity)
+        .unwrap_or(0);
+    println!("porter's regard for the sweeper: {early} at one minute, {late} at three");
+    assert!(
+        late > early,
+        "the relationship did not change with time: {early} then {late}"
+    );
     for machine in &w.machines.list {
         println!(
             "{} {}: met {:?} knows {:?} disagreements {}",

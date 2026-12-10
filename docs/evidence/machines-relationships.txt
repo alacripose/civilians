@@ -5,3 +5,5 @@ porter Vesna: met 5 places, knows [(2, 3)], disagreements 3
 fitter Oskar: met 3 places, knows [], disagreements 0
 sweeper Tamsin: met 11 places, knows [(0, 3)], disagreements 3
 disagreements 6 in total, 63 stops worked: they disagree and keep working
+porter's regard for the sweeper: 2 at one minute, 3 at three minutes - the relationship forms and changes
+Stills taken from the deployed page: docs/evidence/20-machines.png, 21-machines-ritual.png
