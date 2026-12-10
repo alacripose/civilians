@@ -6,7 +6,7 @@
   "scripts": {
     "wasm": "node tools/build-wasm.mjs",
     "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node tools/stage.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "shots": "node tools/capture.mjs"
   },

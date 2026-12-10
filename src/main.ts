@@ -184,7 +184,66 @@ function resize(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) 
   camera.updateProjectionMatrix();
 }
 
+// The landing page belongs to the family page writer: it carries the brief and the
+// family contour, and has no place to hand the game a viewport. So the renderer
+// creates the one element it draws into, plus its own readouts, and leaves every
+// element the writer owns exactly as it is.
+function mountDom(): void {
+  const body = document.body;
+  if (!document.querySelector('#view')) {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'view';
+    canvas.setAttribute('aria-label', 'CIVILIANS blockout; click the view to look');
+    body.prepend(canvas);
+  }
+
+  const slot = (id: string): HTMLElement => {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      body.append(el);
+    }
+    return el;
+  };
+
+  slot('crosshair');
+
+  const hud = slot('hud');
+  if (!document.getElementById('hud-pos')) {
+    const head = document.createElement('b');
+    head.textContent = 'CIVILIANS';
+    const sub = document.createElement('span');
+    sub.className = 'dim';
+    sub.textContent = ' blockout · phase 0';
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const [label, id] of [
+      ['pos', 'hud-pos'],
+      ['state', 'hud-state'],
+      ['door', 'hud-door'],
+    ] as const) {
+      const key = document.createElement('span');
+      key.className = 'dim';
+      key.textContent = label;
+      const value = document.createElement('span');
+      value.id = id;
+      value.textContent = '—';
+      grid.append(key, value);
+    }
+    hud.replaceChildren(head, sub, grid);
+  }
+
+  const lock = slot('lock');
+  if (!lock.textContent) {
+    const click = document.createElement('span');
+    click.textContent = 'click';
+    lock.append(click, document.createTextNode(' the view to look · Esc releases'));
+  }
+}
+
 async function main() {
+  mountDom();
   const canvas = document.querySelector<HTMLCanvasElement>('#view');
   if (!canvas) throw new Error('no canvas');
   const hudPos = document.querySelector<HTMLElement>('#hud-pos');
@@ -226,6 +285,8 @@ async function main() {
   const setLock = (on: boolean) => {
     looking = on;
     lock?.classList.toggle('hidden', on);
+    // The brief the page writer generated steps aside while the pointer is held.
+    document.body.classList.toggle('playing', on);
     if (!on) keys.clear();
   };
   canvas.addEventListener('click', () => {
@@ -273,17 +334,31 @@ async function main() {
     }
   };
 
-  const shotName = new URLSearchParams(window.location.search).get('shot');
-  if (shotName) {
-    const shot = SHOTS[shotName];
-    if (!shot) throw new Error(`unknown shot: ${shotName}`);
+  // Two query affordances, for stills taken by a headless browser that cannot move
+  // the mouse or hold a key. `?shot=` stands the camera at an evidence pose;
+  // `?press=` delivers one real keydown and ticks the world while it is held, so a
+  // second still shows the same view after input. Neither changes the world.
+  const params = new URLSearchParams(window.location.search);
+  const shotName = params.get('shot');
+  const press = params.get('press');
+  if (shotName || press) {
+    document.body.classList.add('playing');
     lock?.classList.add('hidden');
-    civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
-    let flags = 0;
-    for (let i = 0; i < 120; i++) {
-      flags = civ.civ_tick(1000 / 60, 0, 0, 0, shot.crouch ? 1 : 0);
+    const shot = shotName ? SHOTS[shotName] : undefined;
+    if (shotName && !shot) throw new Error(`unknown shot: ${shotName}`);
+    if (shot) {
+      civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
+      if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
     }
-    if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
+    if (press) window.dispatchEvent(new KeyboardEvent('keydown', { code: press }));
+    const hold = Math.max(1, Math.min(600, Number(params.get('hold') ?? '120') || 120));
+    const crouch = shot ? shot.crouch : keys.has('ShiftLeft');
+    let flags = 0;
+    for (let i = 0; i < hold; i++) {
+      const fwd = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+      const strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+      flags = civ.civ_tick(1000 / 60, fwd, strafe, keys.has('Space') ? 1 : 0, crouch ? 1 : 0);
+    }
     updateDoors(doors, civ);
     placeCamera();
     paintHud(flags);

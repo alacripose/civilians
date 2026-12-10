@@ -1,0 +1,36 @@
+{
+  "schema": "civilians.page/1",
+  "title": "CIVILIANS — intake blockout",
+  "theme": "#0b0e11",
+  "styles": ["controls.css", "site.css"],
+  "header": {
+    "title": "CIVILIANS",
+    "state": "phase 0 · intake blockout"
+  },
+  "blocks": [
+    { "type": "heading", "text": "A level you can walk, and nothing else yet" },
+    { "type": "paragraph", "text": "Solid boxes, one capsule, doors that slide, a ladder shaft and a crouch duct. The Rust core owns the world, the gravity and the camera. This page draws the brush list the core hands back: if a box is drawn, the same box collides." },
+    { "type": "table", "columns": ["action", "key"], "rows": [
+      ["forward / back", "W S or arrows"],
+      ["strafe", "A D or arrows"],
+      ["jump", "Space"],
+      ["crouch", "Shift"],
+      ["open or close a door", "E"],
+      ["release the mouse", "Esc"]
+    ] },
+    { "type": "paragraph", "text": "Click the view to look. The brief fades while you are inside." },
+    { "type": "actions", "items": [
+      { "label": "Source and run notes", "href": "https://github.com/alacripose/civilians" }
+    ] }
+  ],
+  "scripts": [
+    { "src": "contour-boot.js", "module": true },
+    { "src": "contour-audit.js", "module": true },
+    { "src": "game.js", "module": true }
+  ],
+  "footer": {
+    "spans": [
+      { "id": "phase", "text": "no civilians · no audio · no objectives" }
+    ]
+  }
+}

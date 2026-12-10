@@ -1,0 +1,152 @@
+/* civilians/1 — the page sheet for the generated landing page.
+   The page writer owns the markup; this sheet owns the tokens the family control
+   sheet reads, plus the one thing that sheet cannot know: the game viewport under
+   the brief. Surfaces keep their contour frame; nothing here repaints one. */
+:root {
+  color-scheme: dark;
+  --ink: #0b0e11;
+  --brass: #d8ab5e;
+  --line: #2c343b;
+  --text: #c6d0d8;
+  --title: #e7edf2;
+  --emphasis: var(--brass);
+  --primary: var(--brass);
+  --t-fast: 120ms;
+  --ease-out: cubic-bezier(0.22, 0.68, 0.28, 1);
+  --ease-pop: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --clip: none;
+  --mono: "Cascadia Mono", "Consolas", "SF Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+body {
+  font: 13px/1.55 var(--mono);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The viewport. The core draws into it; the brief floats over it. */
+canvas#view {
+  position: fixed; inset: 0; z-index: 0;
+  display: block; width: 100%; height: 100%;
+  touch-action: none;
+}
+
+/* The generated brief, floating over the level. */
+header.bar, main.steps, footer.foot {
+  position: fixed; left: 16px;
+  width: min(368px, calc(100vw - 32px));
+  z-index: 2;
+  padding: 10px 12px;
+  background: rgba(11, 14, 17, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  transition: opacity 220ms var(--ease-out);
+}
+header.bar {
+  top: 16px;
+  display: flex; gap: 10px; align-items: center;
+}
+header.bar .mark {
+  width: 22px; height: 22px; flex: 0 0 auto;
+  border-radius: 50%;
+}
+header.bar h1 {
+  margin: 0;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--title);
+}
+header.bar .state {
+  margin: 0;
+  font-size: 11px; letter-spacing: 0.04em;
+  color: #8d979e;
+}
+main.steps {
+  top: 86px;
+  max-height: calc(100vh - 210px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+main.steps h2 {
+  margin: 0 0 8px;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--title);
+}
+main.steps p {
+  margin: 0 0 10px;
+  font-size: 12px; line-height: 1.6;
+  color: #aab4bb;
+}
+main.steps .scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 11px; }
+th, td {
+  text-align: left; vertical-align: top;
+  padding: 3px 10px 3px 0;
+  border-bottom: 1px solid #1d2329;
+}
+th {
+  font-weight: 400; font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: #8d979e;
+}
+td + td { color: var(--title); white-space: nowrap; }
+.act { margin-top: 10px; }
+.act a {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  color: var(--brass);
+  font-size: 11px;
+  text-decoration: none;
+}
+.act a:hover { border-color: var(--brass); }
+footer.foot {
+  bottom: 16px;
+  font-size: 11px; letter-spacing: 0.04em;
+  color: #7d8890;
+}
+
+/* Inside: the brief gets out of the way. */
+body.playing header.bar,
+body.playing main.steps,
+body.playing footer.foot { opacity: 0; pointer-events: none; }
+
+/* The core's own readouts. */
+#hud {
+  position: fixed; right: 16px; top: 16px; z-index: 2;
+  pointer-events: none; text-align: right;
+  font-size: 12px; color: var(--text);
+  text-shadow: 0 1px 2px #000;
+}
+#hud b { color: var(--brass); font-weight: 600; letter-spacing: 0.14em; }
+#hud .dim { color: #7d8890; }
+#hud .grid {
+  display: grid; grid-template-columns: auto auto;
+  gap: 0 10px; margin-top: 6px; justify-content: end;
+}
+#crosshair {
+  position: fixed; left: 50%; top: 50%; width: 12px; height: 12px;
+  margin: -6px 0 0 -6px; z-index: 2;
+  pointer-events: none; opacity: 0.85;
+}
+#crosshair::before, #crosshair::after {
+  content: ""; position: absolute; background: var(--brass);
+}
+#crosshair::before { left: 5px; top: 0; width: 2px; height: 12px; }
+#crosshair::after { left: 0; top: 5px; width: 12px; height: 2px; }
+#lock {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 2; pointer-events: none;
+  padding: 6px 12px;
+  font-size: 11px; letter-spacing: 0.08em; color: #d8dee3;
+  background: rgba(11, 14, 17, 0.82);
+  border: 1px solid var(--line);
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+#lock span { color: var(--brass); }
+#lock.hidden { display: none; }
