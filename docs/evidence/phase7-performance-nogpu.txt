@@ -1,0 +1,38 @@
+Phase 7, item 1: frame time without the discrete GPU, and at a larger viewport, on the page that is
+deployed now (`b4f9bcc`, the visual pass). One instrument, `?perf=N` in the page writing
+`window.__civPerf`, read by `tools/capture.mjs` with `CIV_PERF`, `CIV_PERF_FRAMES`, `CIV_ANGLE` and
+`CIV_VIEW` (the frame count and the wait are now separate: the software renderer needs a long wait
+and a short sample window).
+
+Declared target, from the evidence and not from the contract (`:1617` leaves final platforms and
+budgets unresolved): 60 fps, 16.7 ms mean, on the declared machine — AMD Ryzen 7 5700G, NVIDIA RTX
+2070 SUPER (driver 32.0.16.1742), Windows 11 IoT Enterprise LTSC, Edge 158 headless.
+
+| Run | Renderer actually used | Viewport | mean | p95 | max | fps | against 16.7 ms |
+|---|---|---|---|---|---|---|---|
+| discrete GPU, small | NVIDIA via ANGLE D3D11 | 1280x720 | 4.161 ms | 4.3 | 4.3 | 240.3 | 4.0x under |
+| discrete GPU, large | NVIDIA via ANGLE D3D11 | 1920x1080 | 4.162 ms | 4.3 | 4.3 | 240.3 | 4.0x under |
+| no discrete GPU, small | SwiftShader (software) | 1280x720 | 216.973 ms | 228.8 | 245.5 | 4.61 | 13.0x over |
+| no discrete GPU, large | SwiftShader (software) | 1920x1080 | 474.237 ms | 532.6 | 1000 | 2.11 | 28.4x over |
+
+Which renderer each run used is not inferred: the page reports `gl_renderer` itself.
+`ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER Direct3D11 ...)` for the two D3D11 runs and
+`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)` for the two
+software runs.
+
+What this does and does not measure:
+
+- The large viewport is 2.25x the pixels of the first one and costs 1.2 ms more under the viewport's
+  own clamp: the discrete GPU is at 240 fps in both because the page caps at 240 and never approaches
+  its budget. The measurement says "under both", not "how much headroom there is".
+- The integrated Radeon cannot be selected in this browser on this machine: the display adapter the
+  headless browser sees is "SudoMaker Virtual Display Adapter", and every attempt returns the RTX.
+  So the no-discrete-GPU case is measured with the software rasteriser, and it is labelled software,
+  not as the integrated GPU. That is the honest limit of the number: it is a floor for what happens
+  with no GPU at all, not a prediction of what the Radeon would do.
+- The software numbers are far over the declared budget. The page does not fail, it runs at 2-5 fps.
+  Nothing in this item claims a software fallback is playable; it claims the number, and that the
+  renderer is named.
+
+The page itself is unchanged by this item. Build for the deployed bundle: wasm 160939 bytes,
+`tsc --noEmit` clean, suite 6 + 70 = 76 green.

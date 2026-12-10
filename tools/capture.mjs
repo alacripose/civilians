@@ -64,7 +64,8 @@ if (process.env.CIV_PERF) {
     ],
   });
   const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 });
-  const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=240';
+  const frames = process.env.CIV_PERF_FRAMES || '240';
+  const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=' + frames;
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
