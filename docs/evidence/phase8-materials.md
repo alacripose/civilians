@@ -88,9 +88,47 @@ maps and the Phong material.
 The palette is still desaturated (5.2 line 324): every tint in the table is a low-saturation grey,
 and the only saturated colour in the stills is the lamp and the emergency light.
 
+## Playthrough
+
+`node tools/play.mjs` on the same deployed build, with real input: a click to take the view, the mouse
+to look, `KeyW` to walk, `KeyE` at what the body stands at, and a route planned on the page's own
+collision world. The log is `docs/evidence/phase8-play-materials.log`, and the run exited 0.
+
+```
+spawn: (0.00, 9.50) yaw 0.000 locked true found 0 central false
+collision world: 234 x 167 cells at 0.3 m, 1423 solid
+...
+end: found 4, central true, save 596 bytes, at (33.01, -5.81)
+reload: found 4 -> 4, save 596 -> 572 bytes, central true
+entity live: (-1.36, 9.12) -> (-3.53, 9.96), 2.33 m in 2 s
+```
+
+All four discoveries were reached and activated (`KeyE at the card in the tin: found 1, save 361` …
+`KeyE at the sweeper's tin: found 4, central true, save 572`), the story is central at the end, and
+the save comes back after a reload with no discovery lost. The exit code is 0 only when the reload is
+central and four or more discoveries survive it (`tools/play.mjs` line 429).
+
+The one route change this needed is in `tools/play.mjs`: the fitter's tin is entered through a 1.4 m
+opening with no leaf, so the aim loop had no door to centre on, and the stand point was moved inside
+the discovery's 1.2 m reach.
+
+## Commits
+
+| Commit | Change |
+|---|---|
+| `bc03084` | the A/D sign, fixed in `motion::wish_direction` with a probe that fails on the old code |
+| `291b38f` | every surface read from its `pbr.vfx` `.vmat` |
+| `a0f2ae8` | the contract test that fails on a `.vmat` naming a texture not in the tree |
+| `04180d4` | the boot probe that says why a page drew black |
+| `440cbc0` | the outline as ink, the floor slab, the rim in the surface's colour |
+| `5829145` | the before/after stills, the generated table and the receipts |
+
+CI (`pages`) is green on `5829145`, run `48609456306`.
+
 ## What is not done
 
-- A playthrough on this build is running; its log is `docs/evidence/phase8-play-materials.log`.
 - The old canvas surface maps are still in `src/visual.ts`'s `MAP_DRAW`; they are no longer used by
   any surface and their removal is a separate cleanup.
 - Metalness and roughness are carried in the `.vmat` and unread, as the family's shader leaves them.
+- The `?albedo` branch in `src/vmat.ts` is a debug view of `diffuseColor`; it draws only when the
+  query string asks for it.

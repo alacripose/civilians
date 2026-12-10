@@ -37,7 +37,11 @@ const DOORS = [
 // `low`: the card is under the bunk, and the core refuses a low discovery to a body that is standing
 // (`:477`), so the body crouches to reach it. The other three are at standing height.
 // Each stop is a list of corridor points and then the discovery itself. The corridor points are the
-// openings the collision map shows (`tools/play-map.mjs`), and A* fills in between them.
+// openings the collision map shows (`tools/play-map.mjs`), and A* fills in between them. A point in
+// the middle of an opening matters: measured 2026-12-10, the fitter's alcove is entered by a 1.4 m
+// opening with no leaf, so the aim loop had no door to centre on and walked into the wall beside it;
+// the last two points thread that opening. The stand point is inside the discovery's 1.2 m reach and
+// not at its edge: the fitter's tin 1.19 m away failed on a 0.4 m miss.
 // The ruin is second, not last: its leg is short and clean from the hall, and the leg that is long
 // is left at the end where the run stops. Measured 2026-12-10: the long return from the far
 // district, followed by the ruin, was the leg that kept failing.
@@ -54,9 +58,9 @@ const STOPS = [
     "the fitter's tin",
     // The tin is reached from the corridor, not from inside its nook: the discovery's reach is
     // 1.2 m, and a body that walks into the nook cannot turn round in it.
-    [[0.0, 14.5], [0.0, 11.6], [0.0, 8.0], [0.0, 5.6], [0.0, 3.0], [0.0, -3.0], [0.0, -5.5], [-6.2, -9.0], [-8.8, -9.0], [-11.6, -11.2], [-12.3, -13.2]],
-    -12.3,
-    -14.35,
+    [[0.0, 14.5], [0.0, 11.6], [0.0, 8.0], [0.0, 5.6], [0.0, 3.0], [0.0, -3.0], [0.0, -5.5], [-6.2, -9.0], [-8.8, -9.0], [-11.6, -11.2], [-12.3, -13.2], [-14.0, -13.5], [-13.7, -14.7]],
+    -12.6,
+    -14.8,
     false,
   ],
   [
