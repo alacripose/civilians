@@ -5,6 +5,7 @@ pub mod level;
 pub mod machines;
 pub mod motion;
 pub mod save;
+pub mod story;
 pub mod threat;
 pub mod world;
 

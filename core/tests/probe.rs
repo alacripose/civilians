@@ -651,6 +651,71 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn discoveries_can_be_found_in_any_order() {
+    // Phase 6 `:1436` major discoveries can occur in different orders, and `:1435` they are spread
+    // over the districts. Two worlds, the same four places, walked in opposite orders.
+    use civilians_core::story::DISCOVERIES;
+    let mut a = world();
+    let mut b = world();
+    let dt = 1.0 / 60.0;
+    let places: Vec<[f64; 3]> = DISCOVERIES.iter().map(|d| d.at).collect();
+    let mut walk = |w: &mut World, order: &[usize]| {
+        for i in order {
+            let p = places[*i];
+            // A low discovery needs a low body, so the body is crouched before it goes there.
+            w.step(dt, 0.0, 0.0, false, true);
+            w.teleport(p[0] as f32, 0.0, p[2] as f32, 0.0);
+            let got = w.discover_at();
+            println!("at ({:.2}, {:.2}) found {got:?}", p[0], p[2]);
+        }
+    };
+    walk(&mut a, &[0, 1, 2, 3]);
+    walk(&mut b, &[3, 2, 1, 0]);
+    println!(
+        "order a {:?}; order b {:?}; districts {:?}",
+        a.story.order,
+        b.story.order,
+        a.story.districts()
+    );
+    assert_eq!(a.story.order.len(), 4, "a world did not find all four");
+    assert_eq!(b.story.order.len(), 4);
+    assert_ne!(a.story.order, b.story.order, "the order was not the civilian's own");
+    assert!(a.story.central() && b.story.central());
+    assert_eq!(a.story.districts().len(), 4, "the discoveries are not spread over districts");
+    // One place is one discovery: standing there again finds nothing new.
+    a.teleport(places[0][0] as f32, 0.0, places[0][2] as f32, 0.0);
+    assert_eq!(a.discover_at(), None, "a discovery was found twice");
+}
+
+#[test]
+fn the_central_story_stands_without_the_optional_ones() {
+    // `:1438` the central story remains understandable without all optional discoveries.
+    use civilians_core::story::District;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    w.step(dt, 0.0, 0.0, false, true);
+    w.teleport(-8.05, 0.0, 5.35, 0.0);
+    let got = w.discover_at();
+    println!(
+        "found {got:?}; story {:?}; central {}; optional {:?}; districts {:?}",
+        w.story.order,
+        w.story.central(),
+        w.story.optional_found(),
+        w.story.districts()
+    );
+    assert_eq!(got, Some(0), "the central discovery was not found");
+    assert!(w.story.central(), "the central story does not stand on its own");
+    assert!(
+        w.story.optional_found().is_empty(),
+        "an optional discovery was found without being reached"
+    );
+    assert_eq!(w.story.districts(), vec![District::Intake]);
+    // The card still does what it did: the room reads differently and the porter gains a stop.
+    assert!(w.found_card);
+    assert_eq!(w.machines.list[0].stops.len(), 13);
+}
+
+#[test]
 fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
     // `:488` noise is a detection factor. A crouched walk is quiet and a walk is not, and what the
     // entity gets from a sound is the place the sound was at, not the place the civilian is at.

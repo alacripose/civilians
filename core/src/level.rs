@@ -783,6 +783,7 @@ pub fn test_facility() -> World {
         found_card: false,
         hiding: crate::hiding::Hiding::default(),
         bang: None,
+        story: crate::story::Story::default(),
         // The entity starts in the hall, at the far end from the civilian's bay. `:1404`
         // Its first errand is the hatch at the west wall of the intake hall, so the body is seen
         // folding into an opening it cannot walk into (`:1420`).

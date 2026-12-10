@@ -1,0 +1,52 @@
+Phase 6, from `:1428`. Stage 1: the discovery register, spread over districts, with the central
+story standing without the optional ones.
+
+New module `core/src/story.rs`. Four discoveries, each with a district, a place, a reach and
+whether it is optional:
+
+| id | district | place | optional |
+|---|---|---|---|
+| `card` | intake | the tin under the porter's bunk | no |
+| `fitter-tin` | pump | the tin on the fitter's alcove floor | yes |
+| `sweeper-tin` | foundry | the tin in the sweeper's alcove | yes |
+| `ruin-tally` | ruin | the rubble ramp in the ruined wing | yes |
+
+`World::discover_at` is the reach: standing at a place finds it, and the low one needs a low body.
+`Story` keeps the order, so the order is a value a test can read. `Story::central` is every
+non-optional discovery found; `Story::optional_found` and `Story::districts` are the rest.
+
+Test `discoveries_can_be_found_in_any_order` (`:1436`, `:1435`):
+
+    at (-8.05, 5.35) found Some(0)
+    at (-12.95, -15.35) found Some(1)
+    at (38.45, -2.95) found Some(2)
+    at (4.20, 20.60) found Some(3)
+    at (4.20, 20.60) found Some(3)
+    at (38.45, -2.95) found Some(2)
+    at (-12.95, -15.35) found Some(1)
+    at (-8.05, 5.35) found Some(0)
+    order a ["card", "fitter-tin", "sweeper-tin", "ruin-tally"];
+    order b ["ruin-tally", "sweeper-tin", "fitter-tin", "card"]; districts [Intake, Pump, Foundry, Ruin]
+
+Two worlds, the same four places, walked in opposite orders: both end with all four, the orders
+differ, and the discoveries are in four districts. Standing at a place a second time finds nothing
+new.
+
+Test `the_central_story_stands_without_the_optional_ones` (`:1438`):
+
+    found Some(0); story ["card"]; central true; optional []; districts [Intake]
+
+The card alone makes the central story stand, and no optional discovery is found without being
+reached. The card still does what it did: the room reads differently and the porter's route gains
+the board stop (13 stops).
+
+Still: docs/evidence/38-fitter-tin.png. The fitter's alcove in the pump district, with its bench
+and the tin on the floor. The still shows the district and the place; a discovery is a reach and
+has no visible change of its own, so the finding itself is in the test output and not in the
+picture.
+
+Not done in this stage, and not claimed: the story is not in the save yet, so a reload forgets what
+was found; the discoveries do not yet reinterpret each other (`:1437`); and there is no ending.
+Those are the next stages of Phase 6.
+
+Suite after this stage: 6 lib tests and 53 probe tests, all pass.

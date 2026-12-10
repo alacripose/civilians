@@ -196,6 +196,8 @@ pub struct World {
     pub hiding: crate::hiding::Hiding,
     /// The last door that shut: where it was and when. A shut door is a noise. `:488`.
     pub bang: Option<([f64; 3], f64)>,
+    /// What the civilian has found, and in what order. Phase 6, `:1428`.
+    pub story: crate::story::Story,
     pub pack: Vec<f32>,
 }
 
@@ -218,6 +220,7 @@ impl Default for World {
             entity: crate::threat::Entity::default(),
             hiding: crate::hiding::Hiding::default(),
             bang: None,
+            story: crate::story::Story::default(),
             pack: Vec::new(),
         }
     }
@@ -445,6 +448,35 @@ impl World {
         best
     }
 
+    /// Reach for whatever is at the civilian's feet. A discovery is found by standing at it, and
+    /// the low ones need a low body. `:1435` discoveries are places, `:1436` the order is the
+    /// civilian's own.
+    pub fn discover_at(&mut self) -> Option<usize> {
+        let feet = self.body.motion.feet;
+        for (i, d) in crate::story::DISCOVERIES.iter().enumerate() {
+            if self.story.has(d.id) {
+                continue;
+            }
+            if d.low && !self.crouched {
+                continue;
+            }
+            let dx = feet[0] - d.at[0];
+            let dz = feet[2] - d.at[2];
+            if (dx * dx + dz * dz).sqrt() > d.reach {
+                continue;
+            }
+            self.story.find(d.id);
+            // The card under the bunk is the one that changes what the room means and what the
+            // porter does, so it keeps its own consequences. `:1399`, `:1401`.
+            if d.id == "card" {
+                self.found_card = true;
+                self.after_discovery();
+            }
+            return Some(i);
+        }
+        None
+    }
+
     /// The hiding place the civilian is in, if any. A place holds a body only if the body fits
     /// under its clearance, so entering one is a posture and not a label. `:483`, `:490`.
     pub fn hide_spot(&self) -> Option<usize> {
@@ -568,24 +600,15 @@ impl World {
     }
 
     pub fn interact(&mut self) -> i32 {
-        // A card in a tin is reached by standing at it low, not by looking at it from the door.
-        // This is checked before a lamp, because the tin sits under a lamp: measured 2026-12-10,
-        // the lamp in the alcove took the key press and the card was never reached.
-        if !self.found_card && self.crouched {
-            let eye = self.eye();
-            let (lo, hi) = PORTER_CARD;
-            let cx = ((lo[0] + hi[0]) * 0.5) as f64;
-            let cz = ((lo[2] + hi[2]) * 0.5) as f64;
-            let reach = ((cx - eye[0]).powi(2) + (cz - eye[2]).powi(2)).sqrt();
-            // The eye is above the tin; the hand is not. The body's feet decide the reach.
-            let feet_gap = ((cx - self.body.motion.feet[0]).powi(2)
-                + (cz - self.body.motion.feet[2]).powi(2))
-            .sqrt();
-            if feet_gap < FIND_REACH as f64 && reach < 2.0 {
-                self.found_card = true;
-                self.after_discovery();
-                return 2000;
-            }
+        // A discovery is reached by standing at it, and the low ones by standing at them low. This
+        // is checked before a lamp, because the tin sits under a lamp: measured 2026-12-10, the
+        // lamp in the alcove took the key press and the card was never reached.
+        if let Some(i) = self.discover_at() {
+            return if crate::story::DISCOVERIES[i].id == "card" {
+                2000
+            } else {
+                3000 + i as i32
+            };
         }
         // A lamp in reach is switched next. It is what the civilian is standing at, and the
         // change is what `:1335` asks to be observable.
