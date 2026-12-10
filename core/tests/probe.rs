@@ -510,6 +510,68 @@ fn each_machine_has_a_personal_space_with_its_own_belongings() {
 }
 
 #[test]
+fn the_civilian_can_shut_the_locker_and_it_stays_shut() {
+    // `:1390` persistent room changes, acceptance `:1400` civilian actions can permanently change
+    // a room. The locker was left open; the civilian stands at it, shuts it, and finds it shut
+    // after a save and a load.
+    use civilians_core::world::LOCKER_DOOR;
+    let mut w = world();
+    let closest = |w: &World| -> usize {
+        let mut best = 0usize;
+        let mut best_d = f32::MAX;
+        for (i, door) in w.doors.iter().enumerate() {
+            let b = w.brushes[door.brush];
+            let c = [(b.min[0] + b.max[0]) * 0.5, (b.min[1] + b.max[1]) * 0.5, (b.min[2] + b.max[2]) * 0.5];
+            let d = ((c[0] - LOCKER_DOOR[0]).powi(2)
+                + (c[1] - LOCKER_DOOR[1]).powi(2)
+                + (c[2] - LOCKER_DOOR[2]).powi(2))
+            .sqrt();
+            if d < best_d {
+                best_d = d;
+                best = i;
+            }
+        }
+        best
+    };
+    let locker = closest(&w);
+    println!(
+        "locker door {locker}: open {:.2}, target {:.2}",
+        w.doors[locker].open, w.doors[locker].target
+    );
+    assert!(
+        w.doors[locker].open > 0.5,
+        "the locker is not left open at the start, so there is nothing to shut"
+    );
+    w.teleport(3.3, 0.0, 9.6, -1.5708); // forward = +x, facing the bank
+    machine_tick(&mut w, 0.3);
+    println!("door in reach: {} (the locker is {})", w.near_door, locker);
+    assert_eq!(
+        w.near_door as usize, locker,
+        "the locker door is not the door the civilian is standing at"
+    );
+    assert_eq!(w.interact() as usize, locker, "the shutter did not reach the locker");
+    machine_tick(&mut w, 2.0);
+    println!("after shutting it: open {:.2}", w.doors[locker].open);
+    assert!(
+        w.doors[locker].open < 0.1,
+        "the locker did not shut: open {:.2}",
+        w.doors[locker].open
+    );
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    assert!(civilians_core::save::load(&mut fresh, &blob), "the save did not load");
+    let again = closest(&fresh);
+    println!(
+        "after a reload the locker door {again} is open {:.2}",
+        fresh.doors[again].open
+    );
+    assert!(
+        fresh.doors[again].open < 0.1,
+        "the room came back the way it was before the civilian changed it"
+    );
+}
+
+#[test]
 fn two_records_of_the_same_shift_disagree() {
     // `:1388` records and `:1389` contradictory evidence; acceptance `:1398` multiple evidence
     // sources can contradict one another. Two records of one shift, read from the world's own
@@ -534,7 +596,11 @@ fn two_records_of_the_same_shift_disagree() {
     };
     let pegs = count(MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]);
     let cards = count(MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]);
-    let open_door = count(MAT_TRACE_LOCKER, [4.15, 0.0, 9.2], [4.35, 1.3, 10.0]);
+    let open_door = w
+        .doors
+        .iter()
+        .filter(|d| w.brushes[d.brush].mat == MAT_TRACE_LOCKER && d.open > 0.5)
+        .count();
     let signed_rows = pegs / 4;
     println!(
         "board: {pegs} pegs -> {signed_rows} rows signed; rack: {cards} cards punched; \
@@ -580,8 +646,23 @@ fn the_shift_board_records_a_shift_that_never_signed() {
     };
     let pegs = count(MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]);
     let cards = count(MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]);
-    let bodies = count(MAT_TRACE_LOCKER, [4.4, 0.0, 8.3], [5.05, 1.3, 10.8]);
-    let open = count(MAT_TRACE_LOCKER, [4.15, 0.0, 9.2], [4.35, 1.3, 10.0]);
+    // The locker bank is three solid bodies; its leaf is a door and counted as one below.
+    let bodies = w
+        .brushes
+        .iter()
+        .filter(|b| {
+            b.mat == MAT_TRACE_LOCKER
+                && b.kind == civilians_core::world::KIND_SOLID
+                && (b.min[0] + b.max[0]) * 0.5 > 4.4
+                && (b.min[2] + b.max[2]) * 0.5 > 8.3
+                && (b.min[2] + b.max[2]) * 0.5 < 10.8
+        })
+        .count();
+    let open = w
+        .doors
+        .iter()
+        .filter(|d| w.brushes[d.brush].mat == MAT_TRACE_LOCKER && d.open > 0.5)
+        .count();
     println!(
         "board: {pegs} pegs in {SHIFT_SLOTS} slots; rack: {cards} cards in {PUNCH_SLOTS} slots; \
          lockers: {bodies} bodies with {open} door left open (want {LOCKERS} and {LOCKERS_OPEN})"

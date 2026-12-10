@@ -165,6 +165,8 @@ const SHOTS: Record<string, Shot> = {
   'traces': { pos: [1.6, 0.0, 9.4], yaw: 1.5708, pitch: 0.01, crouch: false },
   // Both records of one shift in one frame: the card rack at the left, the board at the right.
   'records': { pos: [2.6, 0.0, 8.4], yaw: 1.62, pitch: 0.0, crouch: false },
+  // The locker bank from the floor, at the reach of a hand: the civilian can shut the open leaf.
+  'locker': { pos: [3.3, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";

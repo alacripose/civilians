@@ -1,0 +1,7 @@
+Phase 4 step 4 - persistent room changes. civilians_game_contract.md:1390, acceptance :1400.
+Probe: cargo test --release --test probe the_civilian_can_shut_the_locker_and_it_stays_shut
+locker door 9: open 1.00, target 1.00 at the start (left open by the last person)
+door in reach 9; interact shut it; after 2 s open 0.00
+after a reload the locker door 9 is open 0.00: the room came back changed, not reset
+The locker leaf is a real KIND_DOOR brush, so the civilian changes furniture with the same E the doors use, and the door state is already in the CIV3 save.
+Stills: docs/evidence/26-locker-shut.png (after a real E at the leaf) and 27-locker-after-reload.png (a fresh load), from the local build of this commit.

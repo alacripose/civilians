@@ -49,6 +49,9 @@ const SHOTS = [
   { name: 'traces', file: '24-institutional-traces.png', query: '?shot=traces', ready: SHOT_READY },
   // Phase 4 step 3: the two records of one shift, side by side in one frame.
   { name: 'records', file: '25-records-disagree.png', query: '?shot=records', ready: SHOT_READY },
+  // Phase 4 step 4: the locker shut with a real E at the leaf, then found shut after a reload.
+  { name: 'locker-shut', file: '26-locker-shut.png', query: '?shot=locker&press=KeyE', ready: SHOT_READY },
+  { name: 'locker-reload', file: '27-locker-after-reload.png', query: '?shot=locker', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

@@ -708,12 +708,22 @@ pub fn test_facility() -> World {
     for z in [8.4f32, 9.2, 10.0] {
         slab(&mut l, [4.5, 0.0, z], [4.98, 1.25, z + 0.7], MAT_TRACE_LOCKER);
     }
-    slab(&mut l, [4.24, 0.1, 9.3], [4.3, 1.2, 9.9], MAT_TRACE_LOCKER);
+    // The leaf of the second locker, left slid aside by the last person in the room. It is a real
+    // door, so the civilian can shut it and the room stays changed afterwards (`:1390`).
+    let _ = l.push([4.44, 0.1, 9.3], [4.5, 1.2, 9.9], KIND_DOOR, MAT_TRACE_LOCKER);
 
     let mut doors = Vec::new();
     for (i, b) in l.brushes.iter().enumerate() {
         if b.kind == KIND_DOOR {
             doors.push(Door { id: b.id, brush: i, open: 0.0, target: 0.0 });
+        }
+    }
+    // The locker's leaf starts slid aside: somebody left it open, and it is the civilian's to
+    // shut (`:1390`).
+    for door in &mut doors {
+        if l.brushes[door.brush].mat == MAT_TRACE_LOCKER {
+            door.open = 1.0;
+            door.target = 1.0;
         }
     }
 
