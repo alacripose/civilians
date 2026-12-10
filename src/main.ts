@@ -6,11 +6,12 @@
 
 import * as THREE from 'three';
 import { makeAudio } from './audio';
+import { attachOutline, loadSurfaces, surface as vmatSurface } from './vmat';
 // The material vocabulary, the palette, the models, the detail and the dust are the visual
 // production pass's (`src/visual.ts`); this file keeps the world, the camera and the input.
 import {
   LAMP_TONE,
-  MAT_COLOR,
+  MAT_CONCRETE,
   MAT_DOOR,
   MAT_DOOR_FOUNDRY,
   MAT_DOOR_PUMP,
@@ -25,6 +26,7 @@ import {
   makeEntity,
   makeLampFixture,
   makeMachine,
+  SURFACES,
   poseEntity,
   surface,
   type BrushRec,
@@ -318,12 +320,17 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       continue;
     }
 
-    let materialForMesh = surface(mat);
+    // A thin concrete slab is the floor: `floor.vmat` is the surface a civilian stands on, and
+    // every other concrete brush is a wall.
+    const slab = mat === MAT_CONCRETE && kind === 0 && size[1] <= 0.06;
+    let materialForMesh = slab ? vmatSurface('floor') : surface(mat);
     if (kind === KIND_LADDER) materialForMesh = ladderSurface();
 
     const mesh = new THREE.Mesh(geometry, materialForMesh);
     mesh.position.copy(center);
     add(mesh);
+    // The `.vmat` decides whether this surface has an ink outline; the mesh only gives it a shape.
+    attachOutline(mesh, Math.hypot(size[0], size[1], size[2]));
 
     if (kind === KIND_DOOR) {
       const axis: 'x' | 'z' = size[0] >= size[2] ? 'x' : 'z';
@@ -567,6 +574,10 @@ async function main() {
   const lock = document.querySelector<HTMLElement>('#lock');
 
   const civ = await loadWasm();
+  // The material reader is the `.vmat` files': every surface the level draws with is read and its
+  // textures decoded before a single brush is built, so a missing surface stops the page instead of
+  // drawing a guessed colour.
+  await loadSurfaces(SURFACES);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
   // `:330` darkness must not be a black screen or a universal visibility penalty: the far fog is a
@@ -592,6 +603,11 @@ async function main() {
   let doors = buildScene(scene, civ);
   const machines = buildMachines(scene, civ);
   const entityRig = buildEntity(scene, civ);
+  // The entity's own `.vmat` carries the outline flag; a body that is rarely seen whole (`:355`)
+  // must still read as a body at the edge of a frame.
+  entityRig.root.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) attachOutline(o as THREE.Mesh, 0.4);
+  });
   // Where each machine stood last frame, so its wheels turn at the speed it actually travels.
   const lastMachinePos = machines.map((m) => m.mesh.position.clone());
   // Dust in the air, carried in a box around the viewer (`:1231`).
@@ -1007,7 +1023,7 @@ async function main() {
     const lampCount = civ.civ_lamp_count();
     for (let i = 0; i < lampLights.length && i < lampCount; i++) {
       const on = civ.civ_lamp_on(i) !== 0;
-      const tone = lampTone[i] ?? { power: 12, bulb: MAT_COLOR[MAT_LAMP] };
+      const tone = lampTone[i] ?? { power: 12, bulb: LAMP_TONE[MAT_LAMP].bulb };
       lampLights[i].intensity = on ? tone.power : 0;
       const material = lampMeshes[i].material as THREE.MeshBasicMaterial;
       material.color.set(on ? tone.bulb : 0x1c1f22);

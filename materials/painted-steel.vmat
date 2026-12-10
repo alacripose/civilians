@@ -1,0 +1,94 @@
+// CIVILIANS — painted steel: plates and seams, the door leaves, machine skins, lockers.
+// One `Layer0` of `pbr.vfx` in the family's shape. The reader this follows is
+// `alacripose-landing/tools/build_npr_materials.py` (families, channel names, tint vectors).
+// `:310` painted steel, `:316` painterly with strong shapes, not noise.
+Layer0
+{
+	shader "pbr.vfx"
+
+	//---- NPR ----
+	F_SOLID_COLOR_OUTLINE 1
+	F_USE_NPR_LIGHTING 1
+	F_SELF_ILLUM 0
+	F_DETAIL 0
+	F_USE_STATUS_EFFECTS_PROXY 1
+
+	//---- Alt Textures ----
+	g_flAltTextureAmount "0.000"
+	TextureAltColor1 "materials/default/default_mask.png"
+
+	//---- Color ----
+	g_bMaskColorTint1 "1"
+	g_vColorTint1 "[0.460000 0.500000 0.530000 1.000000]"
+	TextureColor1 "materials/painted-steel_color.png"
+	TextureTintMask1 "materials/painted-steel_mask.png"
+
+	//---- Metalness ----
+	TextureMetalness1 "[0.200000 0.200000 0.200000 0.000000]"
+
+	//---- Normal and Roughness ----
+	g_vNormalAndRoughnessScrollSpeed1 "[0.000 0.000]"
+	TextureNormal1 "materials/painted-steel_normal.png"
+	TextureRoughness1 "materials/painted-steel_rough.png"
+
+	//---- NPR ----
+	g_fSolidOutlineVertexColorTint "0.000"
+	g_vSolidOutlineTint "[0.090196 0.090196 0.098039 1.000000]"
+	g_vSolidOutlineAdditive "[0.000000 0.000000 0.000000 1.000000]"
+	TextureNprOutlineMask1 "materials/painted-steel_mask.png"
+	TextureRimLightMask1 "materials/painted-steel_mask.png"
+
+	//---- Occlusion ----
+	g_bAcceptSsao "1"
+	TextureAmbientOcclusion1 "materials/painted-steel_ao.png"
+
+	//---- Self Illum ----
+	g_flSelfIllumScale1 "0.000"
+	g_vSelfIllumTint1 "[1.000000 1.000000 1.000000 0.000000]"
+	TextureSelfIllumMask1 "materials/default/default_mask.png"
+
+	VariableState
+	{
+		"Alt Textures"
+		{
+		}
+		"Color"
+		{
+			"Uvs" 0
+		}
+		"Detail"
+		{
+		}
+		"Fog"
+		{
+		}
+		"Metalness"
+		{
+		}
+		"Normal and Roughness"
+		{
+			"UVs" 0
+		}
+		"NPR"
+		{
+			"NPR Outline" 1
+			"NPR Rim Light" 1
+			"NPR Transmissive" 0
+		}
+		"Occlusion"
+		{
+		}
+		"Rendering"
+		{
+		}
+		"Self Illum"
+		{
+			"Fresnel Mask" 0
+			"UVs" 0
+		}
+		"Texture Coordinates"
+		{
+			"Scale" 0
+		}
+	}
+}

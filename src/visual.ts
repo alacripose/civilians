@@ -21,6 +21,7 @@
 // Everything is deterministic (a seeded generator), so two captures of one pose are one image.
 
 import * as THREE from 'three';
+import { surface as vmatSurface } from './vmat';
 
 // The core's material vocabulary, in the core's numbering (`core/src/world.rs`).
 export const MAT_CONCRETE = 0;
@@ -49,29 +50,45 @@ export const MAT_TRACE_LOCKER = 22;
 
 export const KIND_DOOR = 1;
 
-/// The palette, desaturated (`:325`): the districts differ by material and light, not by hue.
-export const MAT_COLOR: Record<number, number> = {
-  [MAT_CONCRETE]: 0x5f666c,
-  [MAT_STEEL]: 0x8b949c,
-  [MAT_GRATE]: 0x7ea2b4,
-  [MAT_DOOR]: 0xcfae74,
-  [MAT_LAMP]: 0xffe7b8,
-  [MAT_PUMP]: 0x50635f,
-  [MAT_FOUNDRY]: 0x6a554c,
-  [MAT_RUINED]: 0x4a473f,
-  [MAT_SIGN]: 0xe8e3d4,
-  [MAT_MAP]: 0x9cb4c6,
-  [MAT_DOOR_PUMP]: 0x6d9c95,
-  [MAT_DOOR_FOUNDRY]: 0xb98a58,
-  [MAT_PERSONAL_WOOD]: 0x8a6a45,
-  [MAT_PERSONAL_CLOTH]: 0x6f7c63,
-  [MAT_PERSONAL_TIN]: 0xb9b0a0,
-  [MAT_LAMP_PERSONAL]: 0xffd9a0,
-  [MAT_TRACE_BOARD]: 0x7d5a3a,
-  [MAT_TRACE_PEG]: 0xd9cfae,
-  [MAT_TRACE_CARD]: 0xe4dfd0,
-  [MAT_TRACE_LOCKER]: 0x6d7378,
+/// Which surface each of the core's material numbers draws with. The value is a `.vmat` name under
+/// `materials/`: a surface's colour, tint, roughness, metalness and flags live there, and nothing
+/// in this file holds them (`:310`-`:312` the material language).
+export const SURFACE: Record<number, string> = {
+  [MAT_CONCRETE]: 'industrial-concrete',
+  [MAT_STEEL]: 'painted-steel',
+  [MAT_GRATE]: 'riveted-metal',
+  [MAT_DOOR]: 'painted-steel',
+  [MAT_LAMP]: 'cast-iron',
+  [MAT_PUMP]: 'cast-iron',
+  [MAT_FOUNDRY]: 'riveted-metal',
+  [MAT_RUINED]: 'industrial-concrete',
+  [MAT_SIGN]: 'institutional-furnishing',
+  [MAT_MAP]: 'institutional-furnishing',
+  [MAT_LAMP_SODIUM]: 'cast-iron',
+  [MAT_LAMP_COOL]: 'cast-iron',
+  [MAT_LAMP_RED]: 'cast-iron',
+  [MAT_DOOR_PUMP]: 'painted-steel',
+  [MAT_DOOR_FOUNDRY]: 'painted-steel',
+  [MAT_PERSONAL_WOOD]: 'institutional-furnishing',
+  [MAT_PERSONAL_CLOTH]: 'cable-sheathing',
+  [MAT_PERSONAL_TIN]: 'painted-steel',
+  [MAT_LAMP_PERSONAL]: 'cast-iron',
+  [MAT_TRACE_BOARD]: 'institutional-furnishing',
+  [MAT_TRACE_PEG]: 'institutional-furnishing',
+  [MAT_TRACE_CARD]: 'institutional-furnishing',
+  [MAT_TRACE_LOCKER]: 'painted-steel',
 };
+
+/// Every `.vmat` the level draws with, so the reader loads them before the world is built. The
+/// last four are not a brush material's own name: the floor slab, the entity, the pipe a prop run
+/// wears and the paint a machine part wears.
+export const SURFACES: string[] = [
+  ...new Set(Object.values(SURFACE)),
+  'floor',
+  'entity',
+  'pipe',
+  'mechanical-assembly',
+];
 
 /// What a district's light gives: the panel colour, the light colour, its power and its reach.
 export type LampTone = { bulb: number; light: number; power: number; range: number };
@@ -81,14 +98,6 @@ export const LAMP_TONE: Record<number, LampTone> = {
   [MAT_LAMP_COOL]: { bulb: 0xe4eaee, light: 0xd6e0e6, power: 14, range: 24 },
   [MAT_LAMP_RED]: { bulb: 0xff8a76, light: 0xff6a52, power: 7, range: 12 },
   [MAT_LAMP_PERSONAL]: { bulb: 0xffd9a0, light: 0xffc27a, power: 6, range: 9 },
-};
-
-/// The three machines' paint, so a role reads at a distance: light grey porter, ochre fitter,
-/// green sweeper. `:1361` roles, `:1227` machine models.
-export const MACHINE_COLOR: Record<number, number> = {
-  0: 0x87939c,
-  1: 0xa8845c,
-  2: 0x7c9280,
 };
 
 const TILE = 2.0;
@@ -577,62 +586,22 @@ export function map(name: string): THREE.Texture {
   return t;
 }
 
-type Look = { tex: string; shininess: number; specular: number; bump: number };
-
-/// What each material family answers the light with. Painted steel and cast metal take a low
-/// sheen; concrete, ruin, wood and cloth stay matte, so a domestic object never reads as a
-/// machine (`:319`).
-const LOOK: Record<number, Look> = {
-  [MAT_CONCRETE]: { tex: 'concrete', shininess: 2, specular: 0x101315, bump: 0.05 },
-  [MAT_STEEL]: { tex: 'steel', shininess: 28, specular: 0x3a444a, bump: 0.02 },
-  [MAT_GRATE]: { tex: 'grate', shininess: 18, specular: 0x40484c, bump: 0.02 },
-  [MAT_DOOR]: { tex: 'door', shininess: 26, specular: 0x39424a, bump: 0.02 },
-  [MAT_PUMP]: { tex: 'rivet', shininess: 10, specular: 0x222a2b, bump: 0.04 },
-  [MAT_FOUNDRY]: { tex: 'iron', shininess: 14, specular: 0x2a2a28, bump: 0.05 },
-  [MAT_RUINED]: { tex: 'concrete', shininess: 2, specular: 0x121413, bump: 0.06 },
-  [MAT_SIGN]: { tex: 'plate', shininess: 8, specular: 0x1c1f20, bump: 0.01 },
-  [MAT_MAP]: { tex: 'plan', shininess: 4, specular: 0x151a1c, bump: 0.01 },
-  [MAT_DOOR_PUMP]: { tex: 'door', shininess: 26, specular: 0x39424a, bump: 0.02 },
-  [MAT_DOOR_FOUNDRY]: { tex: 'door', shininess: 26, specular: 0x39424a, bump: 0.02 },
-  [MAT_PERSONAL_WOOD]: { tex: 'wood', shininess: 4, specular: 0x141210, bump: 0.02 },
-  [MAT_PERSONAL_CLOTH]: { tex: 'cloth', shininess: 1, specular: 0x101210, bump: 0.02 },
-  [MAT_PERSONAL_TIN]: { tex: 'tin', shininess: 22, specular: 0x33393a, bump: 0.02 },
-  [MAT_TRACE_BOARD]: { tex: 'board', shininess: 6, specular: 0x1a1714, bump: 0.01 },
-  [MAT_TRACE_PEG]: { tex: 'wood', shininess: 6, specular: 0x1a1714, bump: 0.01 },
-  [MAT_TRACE_CARD]: { tex: 'card', shininess: 2, specular: 0x14130f, bump: 0.01 },
-  [MAT_TRACE_LOCKER]: { tex: 'locker', shininess: 24, specular: 0x353d40, bump: 0.02 },
-};
-
-const MATERIALS = new Map<number, THREE.Material>();
-
-/// One material per brush family, so the palette is data and not a per-mesh decision.
+/// One material per brush family. The material is the `.vmat`'s (`src/vmat.ts`), so this is a name
+/// lookup and not a catalog of colours.
 export function surface(mat: number): THREE.Material {
-  let m = MATERIALS.get(mat);
-  if (m) return m;
-  const look = LOOK[mat] ?? LOOK[MAT_CONCRETE];
-  const mMap = map(look.tex);
-  m = new THREE.MeshPhongMaterial({
-    color: MAT_COLOR[mat] ?? 0x777777,
-    map: mMap,
-    bumpMap: mMap,
-    bumpScale: look.bump,
-    shininess: look.shininess,
-    specular: look.specular,
-  });
-  MATERIALS.set(mat, m);
-  return m;
+  return vmatSurface(SURFACE[mat] ?? 'industrial-concrete');
 }
 
 /// The ladder is the one drawn thing that is seen through: it collides as a grate, and the bars
 /// are the map's own bars.
 export function ladderSurface(): THREE.Material {
-  const m = new THREE.MeshLambertMaterial({
-    color: MAT_COLOR[MAT_GRATE],
-    map: map('grate'),
-    transparent: true,
-    opacity: 0.85,
-    side: THREE.DoubleSide,
-  });
+  // The lattice is the core's grate. Its colour and roughness are still the `.vmat`'s; only the
+  // see-through, which the ladder needs and the surface does not carry, is set here.
+  const m = vmatSurface('riveted-metal').clone();
+  m.transparent = true;
+  m.opacity = 0.85;
+  m.side = THREE.DoubleSide;
+  m.depthWrite = false;
   return m;
 }
 
@@ -680,8 +649,8 @@ export type Adder = (o: THREE.Object3D) => void;
 /// The runs that make a wall a wall: a conduit and a cable at the height a fitter lays them, on
 /// both faces, so a corridor reads as a service route and not as two planes (`:307` cables, pipes).
 function wallRuns(recs: BrushRec[], add: Adder): void {
-  const steel = new THREE.MeshPhongMaterial({ color: 0x5d6568, shininess: 34, specular: 0x2e3538 });
-  const cable = new THREE.MeshLambertMaterial({ color: 0x24282c });
+  const steel = vmatSurface('riveted-metal');
+  const cable = vmatSurface('cable-sheathing');
   for (const b of recs) {
     if (b.kind !== 0 || !WALL_MATS.has(b.mat)) continue;
     const sx = b.max[0] - b.min[0];
@@ -828,9 +797,9 @@ export function doorMark(mat: number): THREE.Mesh {
 /// instrument panel with its electrical indicators, and the emergency light in the ruin. They are
 /// fixtures, so they add no colliding geometry and no new control (`:285`).
 function fixtures(add: Adder): void {
-  const housing = new THREE.MeshPhongMaterial({ color: 0x3d4145, shininess: 30, specular: 0x22282b });
-  const cage = new THREE.MeshPhongMaterial({ color: 0x2c3033, shininess: 20, specular: 0x1a1f21 });
-  const panel = new THREE.MeshPhongMaterial({ color: 0x5d666b, shininess: 18, specular: 0x272d30 });
+  const housing = vmatSurface('cast-iron');
+  const cage = vmatSurface('riveted-metal');
+  const panel = vmatSurface('painted-steel');
 
   const beacon = (x: number, y: number, z: number, facing: number) => {
     const g = new THREE.Group();
@@ -909,8 +878,8 @@ function fixtures(add: Adder): void {
 /// Mechanical assemblies the facility is made of, at the places a still stands: a ceiling pipe run
 /// in the machine hall, the pump house's risers, and the foundry's gantry.
 function props(add: Adder): void {
-  const pipe = new THREE.MeshPhongMaterial({ color: 0x646d6e, shininess: 36, specular: 0x2b3234 });
-  const rusty = new THREE.MeshPhongMaterial({ color: 0x6a5a4a, shininess: 8, specular: 0x201b16 });
+  const pipe = vmatSurface('pipe');
+  const rusty = vmatSurface('cast-iron');
   const add2 = (mn: [number, number, number], mx: [number, number, number], m: THREE.Material) => {
     const w = mx[0] - mn[0];
     const h = mx[1] - mn[1];
@@ -947,14 +916,10 @@ export function buildDetail(recs: BrushRec[], add: Adder): void {
 
 // ---- Machines ------------------------------------------------------------------------------
 
-const PART_MATS = new Map<number, THREE.Material>();
-function partMaterial(colour: number, shininess = 30): THREE.Material {
-  let m = PART_MATS.get(colour);
-  if (!m) {
-    m = new THREE.MeshPhongMaterial({ color: colour, shininess, specular: 0x2c3439 });
-    PART_MATS.set(colour, m);
-  }
-  return m;
+/// A machine part's material. A role's paint is a surface like any other, so it is named by its
+/// `.vmat` and not by a number here (`:1227` machine models, `:311` mechanical assemblies).
+function partMaterial(name: string): THREE.Material {
+  return vmatSurface(name);
 }
 
 export type MachineRig = { group: THREE.Group; spin: (distance: number) => void };
@@ -964,10 +929,10 @@ export type MachineRig = { group: THREE.Group; spin: (distance: number) => void 
 /// the identity, so a still names the role with no label (`:1361`, `:1227`).
 export function makeMachine(role: number, half: [number, number, number]): MachineRig {
   const group = new THREE.Group();
-  const paint = partMaterial(MACHINE_COLOR[role] ?? 0x8a8f94);
-  const dark = partMaterial(0x3c4145, 16);
-  const metal = partMaterial(0x8d9498, 44);
-  const rubber = partMaterial(0x22262a, 6);
+  const paint = partMaterial('mechanical-assembly');
+  const dark = partMaterial('cast-iron');
+  const metal = partMaterial('riveted-metal');
+  const rubber = partMaterial('cable-sheathing');
   const lamp = new THREE.MeshBasicMaterial({ color: 0xffd79a });
 
   const box = (
@@ -1046,7 +1011,7 @@ export function makeMachine(role: number, half: [number, number, number]): Machi
     spinParts.push({ mesh: drum, radius: 0.145 });
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
-      const bristle = new THREE.Mesh(boxGeometry(0.36, 0.03, 0.03, 0.5), partMaterial(0xb9ac8e, 4));
+      const bristle = new THREE.Mesh(boxGeometry(0.36, 0.03, 0.03, 0.5), partMaterial('institutional-furnishing'));
       bristle.position.set(0, Math.cos(a) * 0.14, Math.sin(a) * 0.14);
       bristle.rotation.x = a;
       drum.add(bristle);
@@ -1088,8 +1053,8 @@ export type EntityRig = {
 /// is mostly jaw. Thin and dark, so a corridor shows it as an outline and a limb (`:355`).
 export function makeEntity(): EntityRig {
   const root = new THREE.Group();
-  const skin = new THREE.MeshPhongMaterial({ color: 0x1e1613, shininess: 34, specular: 0x33231d });
-  const bone = new THREE.MeshPhongMaterial({ color: 0x2b211c, shininess: 18, specular: 0x241a15 });
+  const skin = vmatSurface('entity');
+  const bone = vmatSurface('entity');
   const part = (
     w: number,
     h: number,
@@ -1216,7 +1181,7 @@ export type LampRig = { group: THREE.Group; setOn: (on: boolean) => void };
 export function makeLampFixture(tone: LampTone, centre: THREE.Vector3): LampRig {
   const group = new THREE.Group();
   group.position.copy(centre);
-  const metal = new THREE.MeshPhongMaterial({ color: 0x454b4d, shininess: 30, specular: 0x262c2e });
+  const metal = vmatSurface('cast-iron');
   const housing = new THREE.Mesh(boxGeometry(0.46, 0.1, 0.46, 0.5), metal);
   housing.position.y = 0.16;
   group.add(housing);
