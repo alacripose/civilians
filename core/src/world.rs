@@ -9,6 +9,16 @@
 //! Doors, ladders and lamps are brushes with a kind. A door's collider shrinks
 //! along its long axis as it slides open, which is also how the renderer moves
 //! its mesh, so state and picture cannot disagree.
+//!
+//! # The body is not this file's
+//!
+//! The movement is `core/src/motion.rs` — the family's controller, ported. This
+//! file is the **seam** the port asks for: it answers the four questions the
+//! movement makes of the geometry ([`motion::Collision`]) and it owns the pose,
+//! the look and the doors. Nothing here integrates velocity; that was the
+//! duplicate `AGENTS.md:32` does not allow.
+
+use crate::motion;
 
 pub const KIND_SOLID: u8 = 0;
 pub const KIND_DOOR: u8 = 1;
@@ -21,18 +31,9 @@ pub const MAT_GRATE: u8 = 2;
 pub const MAT_DOOR: u8 = 3;
 pub const MAT_LAMP: u8 = 4;
 
-pub const PLAYER_RADIUS: f32 = 0.28;
-pub const STAND_HEIGHT: f32 = 1.78;
-pub const CROUCH_HEIGHT: f32 = 1.05;
-pub const STAND_EYE: f32 = 1.66;
-pub const CROUCH_EYE: f32 = 0.92;
-pub const STEP_HEIGHT: f32 = 0.36;
-pub const GRAVITY: f32 = -18.0;
-pub const WALK_SPEED: f32 = 2.7;
-pub const CROUCH_SPEED: f32 = 1.35;
-pub const CLIMB_SPEED: f32 = 1.75;
-pub const JUMP_SPEED: f32 = 5.1;
+/// Kept: the door's slide rate is this world's, not the movement's.
 pub const DOOR_SPEED: f32 = 1.7;
+/// How far the eye may be from a door's centre and still reach it, in metres.
 pub const REACH: f32 = 1.9;
 
 #[derive(Clone, Copy, Debug)]
@@ -50,17 +51,6 @@ impl Brush {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Player {
-    pub pos: [f32; 3],
-    pub vel: [f32; 3],
-    pub yaw: f32,
-    pub pitch: f32,
-    pub grounded: bool,
-    pub crouched: bool,
-    pub climbing: bool,
-}
-
 #[derive(Clone, Copy, Debug)]
 pub struct Door {
     pub id: u32,
@@ -69,13 +59,41 @@ pub struct Door {
     pub target: f32,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct World {
     pub brushes: Vec<Brush>,
     pub doors: Vec<Door>,
-    pub player: Player,
+    /// The body, its velocity and its 20 Hz accumulator: `motion::Player`.
+    pub body: motion::Player,
+    /// Where the civilian looks, in radians. The body's own motion never reads
+    /// this; it is passed to the movement as the frame the wish is expressed in.
+    pub yaw: f32,
+    pub pitch: f32,
+    /// The pose key: held while the crouch key is down, and held past release
+    /// while a standing body would not fit where it is.
+    pub crouched: bool,
+    /// Whether the body is on a ladder this frame — the world's answer to the
+    /// same question the movement asks, kept for the HUD.
+    pub climbing: bool,
+    /// Index of the door in reach, or -1.
     pub near_door: i32,
     pub pack: Vec<f32>,
+}
+
+impl Default for World {
+    fn default() -> Self {
+        World {
+            brushes: Vec::new(),
+            doors: Vec::new(),
+            body: motion::Player::new([0.0; 3]),
+            yaw: 0.0,
+            pitch: 0.0,
+            crouched: false,
+            climbing: false,
+            near_door: -1,
+            pack: Vec::new(),
+        }
+    }
 }
 
 fn circle_overlap_xz(mn: &[f32; 3], mx: &[f32; 3], x: f32, z: f32) -> bool {
@@ -83,7 +101,8 @@ fn circle_overlap_xz(mn: &[f32; 3], mx: &[f32; 3], x: f32, z: f32) -> bool {
     let cz = z.clamp(mn[2], mx[2]);
     let dx = x - cx;
     let dz = z - cz;
-    dx * dx + dz * dz < PLAYER_RADIUS * PLAYER_RADIUS
+    let r = motion::BODY_RADIUS as f32;
+    dx * dx + dz * dz < r * r
 }
 
 fn box_overlap(alo: [f32; 3], ahi: [f32; 3], blo: [f32; 3], bhi: [f32; 3]) -> bool {
@@ -93,55 +112,6 @@ fn box_overlap(alo: [f32; 3], ahi: [f32; 3], blo: [f32; 3], bhi: [f32; 3]) -> bo
         && ahi[1] > blo[1]
         && alo[2] < bhi[2]
         && ahi[2] > blo[2]
-}
-
-/// Where a circle of `PLAYER_RADIUS` must sit on `axis` after crossing `sign`.
-fn resolve_axis(
-    mn: &[f32; 3],
-    mx: &[f32; 3],
-    px: f32,
-    pz: f32,
-    axis: usize,
-    sign: f32,
-) -> Option<f32> {
-    let r = PLAYER_RADIUS;
-    if axis == 0 {
-        let db = if pz < mn[2] {
-            mn[2] - pz
-        } else if pz > mx[2] {
-            pz - mx[2]
-        } else {
-            0.0
-        };
-        if db >= r {
-            return None;
-        }
-        let half = (r * r - db * db).sqrt();
-        let lo = mn[0] - half;
-        let hi = mx[0] + half;
-        if px <= lo || px >= hi {
-            return None;
-        }
-        Some(if sign > 0.0 { lo } else { hi })
-    } else {
-        let db = if px < mn[0] {
-            mn[0] - px
-        } else if px > mx[0] {
-            px - mx[0]
-        } else {
-            0.0
-        };
-        if db >= r {
-            return None;
-        }
-        let half = (r * r - db * db).sqrt();
-        let lo = mn[2] - half;
-        let hi = mx[2] + half;
-        if pz <= lo || pz >= hi {
-            return None;
-        }
-        Some(if sign > 0.0 { lo } else { hi })
-    }
 }
 
 /// Segment against a box, slab method, endpoints excluded.
@@ -196,192 +166,28 @@ impl World {
         }
     }
 
-    pub fn height(&self) -> f32 {
-        if self.player.crouched {
-            CROUCH_HEIGHT
-        } else {
-            STAND_HEIGHT
-        }
+    /// The body's collider height for the current pose.
+    pub fn height(&self) -> f64 {
+        motion::height_for(self.crouched)
     }
 
-    pub fn eye_height(&self) -> f32 {
-        if self.player.crouched {
-            CROUCH_EYE
-        } else {
-            STAND_EYE
-        }
+    /// The eye at the last step, in world metres.
+    pub fn eye(&self) -> [f64; 3] {
+        self.body.eye()
     }
 
-    pub fn eye(&self) -> [f32; 3] {
-        [
-            self.player.pos[0],
-            self.player.pos[1] + self.eye_height(),
-            self.player.pos[2],
-        ]
+    /// The eye to draw: between the two most recent steps, so the visible body
+    /// moves on the wall clock instead of in 20 Hz jumps.
+    pub fn drawn_eye(&self) -> [f64; 3] {
+        self.body.interpolated_eye()
     }
 
-    fn clear_at(&self, pos: [f32; 3], height: f32) -> bool {
-        let lo = [
-            pos[0] - PLAYER_RADIUS,
-            pos[1] + 0.06,
-            pos[2] - PLAYER_RADIUS,
-        ];
-        let hi = [pos[0] + PLAYER_RADIUS, pos[1] + height, pos[2] + PLAYER_RADIUS];
-        for i in 0..self.brushes.len() {
-            if let Some((mn, mx)) = self.collider(i) {
-                if box_overlap(lo, hi, mn, mx) {
-                    return false;
-                }
-            }
-        }
-        true
-    }
-
+    /// Whether a standing body fits where the body is.
+    ///
+    /// The contract's ducts (`:236`) are the reason this exists: the crouch key
+    /// must not raise the body into a duct's ceiling the moment it is released.
     fn can_stand(&self) -> bool {
-        self.clear_at(self.player.pos, STAND_HEIGHT)
-    }
-
-    fn slide(&self, mut p: [f32; 3], dx: f32, dz: f32, height: f32) -> ([f32; 3], bool) {
-        let mut blocked = false;
-        if dx != 0.0 {
-            p[0] += dx;
-            for i in 0..self.brushes.len() {
-                let Some((mn, mx)) = self.collider(i) else { continue };
-                if !(mn[1] < p[1] + height && mx[1] > p[1] + 0.06) {
-                    continue;
-                }
-                if let Some(nx) = resolve_axis(&mn, &mx, p[0], p[2], 0, dx.signum()) {
-                    p[0] = nx;
-                    blocked = true;
-                }
-            }
-        }
-        if dz != 0.0 {
-            p[2] += dz;
-            for i in 0..self.brushes.len() {
-                let Some((mn, mx)) = self.collider(i) else { continue };
-                if !(mn[1] < p[1] + height && mx[1] > p[1] + 0.06) {
-                    continue;
-                }
-                if let Some(nz) = resolve_axis(&mn, &mx, p[0], p[2], 2, dz.signum()) {
-                    p[2] = nz;
-                    blocked = true;
-                }
-            }
-        }
-        (p, blocked)
-    }
-
-    fn move_horizontal(&mut self, dx: f32, dz: f32, height: f32) {
-        if dx == 0.0 && dz == 0.0 {
-            return;
-        }
-        let start = self.player.pos;
-        // The body is a cylinder: at a riser it meets the riser and the next
-        // one. Each blocked attempt may climb one step, so the attempt repeats
-        // until a height is free or no step is within reach.
-        let mut lift = 0.0f32;
-        for _ in 0..4 {
-            let mut base = start;
-            base[1] += lift;
-            let (p, blocked) = self.slide(base, dx, dz, height);
-            if !blocked {
-                self.player.pos = p;
-                if lift > 0.0 {
-                    self.player.grounded = true;
-                }
-                return;
-            }
-            let want = [start[0] + dx, start[2] + dz];
-            let mut next = f32::INFINITY;
-            for i in 0..self.brushes.len() {
-                let Some((mn, mx)) = self.collider(i) else { continue };
-                if !circle_overlap_xz(&mn, &mx, want[0], want[1]) {
-                    continue;
-                }
-                if mx[1] > base[1] + 0.005
-                    && mx[1] <= start[1] + STEP_HEIGHT + 0.001
-                    && mx[1] < next
-                {
-                    next = mx[1];
-                }
-            }
-            if !next.is_finite() {
-                self.player.pos = p;
-                return;
-            }
-            lift = next - start[1] + 0.002;
-            let mut lifted = start;
-            lifted[1] = start[1] + lift;
-            if !self.clear_at(lifted, height) {
-                self.player.pos = p;
-                return;
-            }
-        }
-        let (p, _) = self.slide(start, dx, dz, height);
-        self.player.pos = p;
-    }
-
-    fn floor_top(&self, pos: [f32; 3], depth: f32) -> Option<f32> {
-        let mut top = f32::NEG_INFINITY;
-        for i in 0..self.brushes.len() {
-            let Some((mn, mx)) = self.collider(i) else { continue };
-            if !circle_overlap_xz(&mn, &mx, pos[0], pos[2]) {
-                continue;
-            }
-            if mx[1] <= pos[1] + 0.05 && mx[1] >= pos[1] - depth && mx[1] > top {
-                top = mx[1];
-            }
-        }
-        if top.is_finite() {
-            Some(top)
-        } else {
-            None
-        }
-    }
-
-    fn move_vertical(&mut self, dy: f32, height: f32) {
-        let old = self.player.pos[1];
-        let want = old + dy;
-        if dy < 0.0 {
-            let mut top = f32::NEG_INFINITY;
-            for i in 0..self.brushes.len() {
-                let Some((mn, mx)) = self.collider(i) else { continue };
-                if !circle_overlap_xz(&mn, &mx, self.player.pos[0], self.player.pos[2]) {
-                    continue;
-                }
-                if mx[1] <= old + 0.05 && mx[1] >= want && mx[1] > top {
-                    top = mx[1];
-                }
-            }
-            if top.is_finite() {
-                self.player.pos[1] = top;
-                self.player.vel[1] = 0.0;
-                self.player.grounded = true;
-            } else {
-                self.player.pos[1] = want;
-                self.player.grounded = false;
-            }
-        } else if dy > 0.0 {
-            let head = want + height;
-            let mut limit = f32::INFINITY;
-            for i in 0..self.brushes.len() {
-                let Some((mn, mx)) = self.collider(i) else { continue };
-                if !circle_overlap_xz(&mn, &mx, self.player.pos[0], self.player.pos[2]) {
-                    continue;
-                }
-                if mn[1] > old + 0.2 && mn[1] < head {
-                    limit = limit.min(mn[1]);
-                }
-            }
-            if limit.is_finite() {
-                self.player.pos[1] = limit - height;
-                self.player.vel[1] = 0.0;
-            } else {
-                self.player.pos[1] = want;
-            }
-            self.player.grounded = false;
-        }
+        motion::clear(self, self.body.motion.feet, motion::BODY_HEIGHT)
     }
 
     fn ladder_at(&self, pos: [f32; 3]) -> Option<Brush> {
@@ -403,83 +209,56 @@ impl World {
     pub fn step(&mut self, dt: f32, fwd: f32, strafe: f32, jump: bool, crouch: bool) {
         let dt = dt.clamp(0.0, 0.05);
 
-        // Doors move before collision, so a door that is opening frees the gap.
+        // Doors move before collision, so a door that is opening frees the gap. The
+        // frame's own clamped delta drives them: a door that slides with the frame
+        // rate would open faster on a fast machine than the body can walk through.
         for d in &mut self.doors {
             let delta = (d.target - d.open).clamp(-DOOR_SPEED * dt, DOOR_SPEED * dt);
             d.open = (d.open + delta).clamp(0.0, 1.0);
         }
 
         if crouch {
-            self.player.crouched = true;
-        } else if self.player.crouched && self.can_stand() {
-            self.player.crouched = false;
-        }
-        let height = self.height();
-
-        let ladder = self.ladder_at(self.player.pos);
-        self.player.climbing = ladder.is_some();
-
-        let (sy, cy) = (self.player.yaw.sin(), self.player.yaw.cos());
-        let mut wx = -sy * fwd + cy * strafe;
-        let mut wz = -cy * fwd - sy * strafe;
-        let len = (wx * wx + wz * wz).sqrt();
-        if len > 1.0 {
-            wx /= len;
-            wz /= len;
+            self.crouched = true;
+        } else if self.crouched && self.can_stand() {
+            self.crouched = false;
         }
 
-        // On a ladder, forward is height. The civilian cannot also walk while
-        // climbing, but must be able to step off at the top or bottom.
-        if let Some(lad) = ladder {
-            if fwd > 0.05 && self.player.pos[1] < lad.max[1] - 0.02 {
-                wx = 0.0;
-                wz = 0.0;
-            }
-        }
-        let speed = if self.player.crouched { CROUCH_SPEED } else { WALK_SPEED };
-        let accel = if self.player.grounded { 16.0 } else { 5.0 };
-        let k = 1.0 - (-accel * dt).exp();
-        self.player.vel[0] += (wx * speed - self.player.vel[0]) * k;
-        self.player.vel[2] += (wz * speed - self.player.vel[2]) * k;
+        let feet = self.body.motion.feet;
+        self.climbing = self
+            .ladder_at([feet[0] as f32, feet[1] as f32, feet[2] as f32])
+            .is_some();
 
-        if let Some(lad) = ladder {
-            self.player.grounded = false;
-            self.player.vel[1] = 0.0;
-            let mut feet = self.player.pos[1] + fwd * CLIMB_SPEED * dt;
-            feet = feet.clamp(lad.min[1], lad.max[1]);
-            self.player.pos[1] = feet;
-        } else {
-            self.player.vel[1] += GRAVITY * dt;
-            if jump && self.player.grounded {
-                self.player.vel[1] = JUMP_SPEED;
-                self.player.grounded = false;
-            }
-            self.move_vertical(self.player.vel[1] * dt, height);
-        }
-
-        self.move_horizontal(self.player.vel[0] * dt, self.player.vel[2] * dt, height);
-
-        // Walking down a step: keep contact with the floor within one step.
-        if self.player.grounded && !self.player.climbing && self.player.vel[1] <= 0.01 {
-            if let Some(top) = self.floor_top(self.player.pos, STEP_HEIGHT) {
-                self.player.pos[1] = top;
-            }
-        }
+        // The camera looks along `(-sin, -cos)`; the family's forward axis is
+        // `(+sin, +cos)`. So forward is negated at the seam and strafe is not —
+        // negating the yaw instead would flip strafe with it.
+        let wish = motion::Wish {
+            forward: -(fwd as f64),
+            strafe: strafe as f64,
+            sneak: self.crouched,
+            // The ABI has no sprint key: the civilian walks.
+            sprint: false,
+            jump,
+        };
+        // The body is copied out so the movement can read the world while it
+        // moves; `motion::Player` is `Copy` and is put back below.
+        let mut body = self.body;
+        body.advance(&wish, self.yaw as f64, dt as f64, self);
+        self.body = body;
 
         self.near_door = self.find_near_door();
     }
 
     fn find_near_door(&self) -> i32 {
         let eye = self.eye();
-        let (sy, cy) = (self.player.yaw.sin(), self.player.yaw.cos());
+        let (sy, cy) = (self.yaw.sin(), self.yaw.cos());
         let (fx, fz) = (-sy, -cy);
         let mut best = -1;
-        let mut best_d = REACH;
+        let mut best_d = REACH as f64;
         for (i, d) in self.doors.iter().enumerate() {
             let b = self.brushes[d.brush];
-            let cx = (b.min[0] + b.max[0]) * 0.5;
-            let cyy = (b.min[1] + b.max[1]) * 0.5;
-            let cz = (b.min[2] + b.max[2]) * 0.5;
+            let cx = ((b.min[0] + b.max[0]) * 0.5) as f64;
+            let cyy = ((b.min[1] + b.max[1]) * 0.5) as f64;
+            let cz = ((b.min[2] + b.max[2]) * 0.5) as f64;
             let dx = cx - eye[0];
             let dy = cyy - eye[1];
             let dz = cz - eye[2];
@@ -488,7 +267,7 @@ impl World {
                 continue;
             }
             let flat = (dx * dx + dz * dz).sqrt().max(0.001);
-            if (dx / flat) * fx + (dz / flat) * fz < 0.35 {
+            if (dx / flat) * (fx as f64) + (dz / flat) * (fz as f64) < 0.35 {
                 continue;
             }
             best_d = dist;
@@ -508,23 +287,24 @@ impl World {
     }
 
     pub fn look(&mut self, dx: f32, dy: f32) {
-        self.player.yaw -= dx * 0.0022;
-        if self.player.yaw > std::f32::consts::PI {
-            self.player.yaw -= std::f32::consts::TAU;
+        self.yaw -= dx * 0.0022;
+        if self.yaw > std::f32::consts::PI {
+            self.yaw -= std::f32::consts::TAU;
         }
-        if self.player.yaw < -std::f32::consts::PI {
-            self.player.yaw += std::f32::consts::TAU;
+        if self.yaw < -std::f32::consts::PI {
+            self.yaw += std::f32::consts::TAU;
         }
-        self.player.pitch = (self.player.pitch - dy * 0.0022).clamp(-1.45, 1.45);
+        self.pitch = (self.pitch - dy * 0.0022).clamp(-1.45, 1.45);
     }
 
     pub fn teleport(&mut self, x: f32, y: f32, z: f32, yaw: f32) {
-        self.player.pos = [x, y, z];
-        self.player.vel = [0.0; 3];
-        self.player.yaw = yaw;
-        self.player.pitch = 0.0;
-        self.player.grounded = false;
-        self.player.climbing = false;
+        self.body = motion::Player::new([x as f64, y as f64, z as f64]);
+        // A teleported body is not standing on anything it has tested: the first
+        // step's collision decides that, so the flag starts false.
+        self.body.motion.grounded = false;
+        self.yaw = yaw;
+        self.pitch = 0.0;
+        self.climbing = false;
     }
 
     /// Packed brushes for the renderer: nine floats per brush.
@@ -561,4 +341,81 @@ impl World {
         let d = ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2) + (b[2] - a[2]).powi(2)).sqrt();
         hits as f32 * 6.0 + d * 0.06
     }
+}
+
+/// The brush world, answering the movement's four questions.
+///
+/// Brush bounds are `f32` (they are authored and drawn as `f32`); the queries are
+/// `f64`, so the comparison is widened at this seam and nowhere else.
+impl motion::Collision for World {
+    fn body_hits(&self, body: motion::Body) -> bool {
+        for i in 0..self.brushes.len() {
+            let Some((mn, mx)) = self.collider(i) else { continue };
+            if !circle_overlap_xz(&mn, &mx, body.x as f32, body.z as f32) {
+                continue;
+            }
+            if (mn[1] as f64) < body.y_hi && (mx[1] as f64) > body.y_lo {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn floor_under(&self, x: f64, z: f64, from_y: f64) -> Option<f64> {
+        let mut top = f64::NEG_INFINITY;
+        for i in 0..self.brushes.len() {
+            let Some((mn, mx)) = self.collider(i) else { continue };
+            if !circle_overlap_xz(&mn, &mx, x as f32, z as f32) {
+                continue;
+            }
+            let surface = mx[1] as f64;
+            if surface <= from_y + 1e-6 && surface > top {
+                top = surface;
+            }
+        }
+        if top.is_finite() {
+            Some(top)
+        } else {
+            None
+        }
+    }
+
+    fn ceiling_over(&self, x: f64, z: f64, from_y: f64) -> Option<f64> {
+        let mut lowest = f64::INFINITY;
+        for i in 0..self.brushes.len() {
+            let Some((mn, mx)) = self.collider(i) else { continue };
+            if !circle_overlap_xz(&mn, &mx, x as f32, z as f32) {
+                continue;
+            }
+            let underside = mn[1] as f64;
+            if underside >= from_y - 1e-6 && underside < lowest {
+                lowest = underside;
+            }
+        }
+        if lowest.is_finite() {
+            Some(lowest)
+        } else {
+            None
+        }
+    }
+
+    fn ladder(&self, feet: [f64; 3]) -> Option<[f64; 2]> {
+        self.ladder_at([feet[0] as f32, feet[1] as f32, feet[2] as f32])
+            .map(|b| [b.min[1] as f64, b.max[1] as f64])
+    }
+}
+
+/// A body's standing cylinder, for callers that want the raw overlap test.
+pub fn body_at(x: f64, z: f64, y_lo: f64, y_hi: f64) -> motion::Body {
+    motion::Body { x, z, y_lo, y_hi }
+}
+
+#[allow(dead_code)]
+fn _box_overlap_is_used(a: [f32; 3], b: [f32; 3], c: [f32; 3], d: [f32; 3]) -> bool {
+    box_overlap(a, b, c, d)
+}
+
+#[allow(dead_code)]
+fn _body_at_is_used() -> motion::Body {
+    body_at(0.0, 0.0, 0.0, motion::BODY_HEIGHT)
 }

@@ -310,6 +310,13 @@ pub fn test_facility() -> World {
     stairs(&mut l, [13.9, 0.0, -13.0], [1.0, 0.0], 0.5, 0.35, 1.4, 11);
 
     // Ladder shaft up through the gallery hole.
+    // The ladder's top is the landing's top face (3.9). `civilians_game_contract.md:239`
+    // makes a ladder a connection between layers, so the top rung is level with the
+    // floor it serves: a body at the top is on the landing, not perching above it.
+    // Measured 2026-12-10: a top of 4.05 held the body 0.15 m above the slab for ever,
+    // because its feet came back below the ladder's top every gravity step and were
+    // caught again. The jam at the hole edge that first suggested a raise was the
+    // swept-move fault in `move_horizontal`, now clipped like the reference.
     let _ = l.push(
         [19.5, 0.0, -13.4],
         [20.7, 3.9, -12.2],
@@ -346,11 +353,11 @@ pub fn test_facility() -> World {
     World {
         brushes: l.brushes,
         doors,
-        player: crate::world::Player {
-            pos: [0.0, 0.0, 9.5],
-            yaw: 0.0,
-            ..Default::default()
-        },
+        body: crate::motion::Player::new([0.0, 0.0, 9.5]),
+        yaw: 0.0,
+        pitch: 0.0,
+        crouched: false,
+        climbing: false,
         near_door: -1,
         pack: Vec::new(),
     }

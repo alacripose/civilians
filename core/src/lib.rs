@@ -1,6 +1,7 @@
 //! C ABI for the CIVILIANS core. One door for the renderer and for probes.
 
 pub mod level;
+pub mod motion;
 pub mod world;
 
 pub use world::*;
@@ -69,13 +70,13 @@ pub extern "C" fn civ_tick(dt_ms: f32, fwd: f32, strafe: f32, jump: u32, crouch:
     let w = state();
     w.step(dt_ms / 1000.0, fwd, strafe, jump != 0, crouch != 0);
     let mut flags = 0;
-    if w.player.grounded {
+    if w.body.motion.grounded {
         flags |= FLAG_GROUNDED;
     }
-    if w.player.climbing {
+    if w.climbing {
         flags |= FLAG_CLIMBING;
     }
-    if w.player.crouched {
+    if w.crouched {
         flags |= FLAG_CROUCHED;
     }
     if w.near_door >= 0 {
@@ -106,33 +107,40 @@ pub extern "C" fn civ_teleport(x: f32, y: f32, z: f32, yaw: f32) {
 
 #[no_mangle]
 pub extern "C" fn civ_player_x() -> f32 {
-    state().player.pos[0]
+    state().body.motion.feet[0] as f32
 }
 
 #[no_mangle]
 pub extern "C" fn civ_player_y() -> f32 {
-    state().player.pos[1]
+    state().body.motion.feet[1] as f32
 }
 
 #[no_mangle]
 pub extern "C" fn civ_player_z() -> f32 {
-    state().player.pos[2]
+    state().body.motion.feet[2] as f32
 }
 
 #[no_mangle]
 pub extern "C" fn civ_player_yaw() -> f32 {
-    state().player.yaw
+    state().yaw
 }
 
 #[no_mangle]
 pub extern "C" fn civ_player_pitch() -> f32 {
-    state().player.pitch
+    state().pitch
 }
 
+/// The eye at the last step: the physics number, in the pose that step ran with.
 #[no_mangle]
 pub extern "C" fn civ_eye_y() -> f32 {
-    let w = state();
-    w.player.pos[1] + w.eye_height()
+    state().eye()[1] as f32
+}
+
+/// The eye the frame is drawn at: between the two most recent steps, so 20 Hz
+/// physics does not look like 20 Hz stutter.
+#[no_mangle]
+pub extern "C" fn civ_drawn_eye_y() -> f32 {
+    state().drawn_eye()[1] as f32
 }
 
 #[no_mangle]
