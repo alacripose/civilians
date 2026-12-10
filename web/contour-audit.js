@@ -10,11 +10,11 @@
   const run = () => {
     contour.fillContours(document);
     const refused = contour.auditSurfaces(document);
+    // The audit result belongs in the log, not on the page: a player reads the page, and a
+    // refusal count is not something they can act on. The body dataset stays, so a probe
+    // reads the same result without the page painting it.
     document.body.dataset.contourAudit = refused ? 'refused:' + refused : 'held';
-    if (refused) {
-      const state = document.getElementById('state');
-      if (state) state.textContent = 'contour refused: ' + refused;
-    }
+    if (refused) console.warn('contour refused: ' + refused + ' painted surface(s) carry no contour');
   };
   if (document.readyState === 'complete') run();
   else window.addEventListener('load', run, { once: true });
