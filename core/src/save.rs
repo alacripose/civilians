@@ -87,7 +87,7 @@ pub fn save(w: &World) -> Vec<u8> {
     for lamp in &w.lamps {
         out.push(u8::from(lamp.on));
     }
-    // `CIV3` adds world time and the machines: `civilians_game_contract.md:1369` asks machine
+    // `CIV3` adds world time and the machines: `civilians_game_contract.md:1380` asks machine
     // behaviour to persist across revisits and save/load, so a machine is part of the save and
     // not a decoration the page rebuilds.
     put_f32(&mut out, w.time as f32);

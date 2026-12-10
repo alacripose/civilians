@@ -451,7 +451,7 @@ fn each_district_carries_its_own_materials() {
 
 // ---- Phase 3 — machine simulation. `civilians_game_contract.md:1356`. ----
 //
-// `:1357` identities, `:1358` roles, `:1359` routines, `:1360` destinations, `:1361` movement.
+// `:1360` identities, `:1361` roles, `:1362` routines, `:1363` destinations, `:1364` movement.
 // Each step is ticked through the same `World::step` the page runs, so a machine that walks in a
 // test walks in the built page.
 
@@ -520,7 +520,7 @@ fn a_closed_door_stops_a_machine() {
 
 #[test]
 fn a_machine_works_while_the_civilian_is_away() {
-    // `:1363` machines perform routines without the civilian being present. The civilian is put
+    // `:1373` machines perform routines without the civilian being present. The civilian is put
     // in the ruined wing and gives no input; the world clock runs on without them.
     let mut w = world();
     for d in &mut w.doors {
@@ -567,7 +567,7 @@ fn a_machine_works_while_the_civilian_is_away() {
 
 #[test]
 fn machines_form_relationships_at_the_place_they_share() {
-    // `:1364` machines can form and change relationships. Vesna the porter and Tamsin the sweeper
+    // `:1375` machines can form and change relationships. Vesna the porter and Tamsin the sweeper
     // both work the intake hall; Oskar the fitter works the pump house and shares nothing.
     let mut w = world();
     for d in &mut w.doors {
@@ -626,7 +626,7 @@ fn machines_form_relationships_at_the_place_they_share() {
 
 #[test]
 fn machines_disagree_and_keep_working() {
-    // `:1365` machines can disagree while continuing ordinary duties. The disagreement is a count
+    // `:1376` machines can disagree while continuing ordinary duties. The disagreement is a count
     // on the machine and the routine does not stop for it.
     let mut w = world();
     for d in &mut w.doors {
@@ -646,7 +646,7 @@ fn machines_disagree_and_keep_working() {
 
 #[test]
 fn a_machine_keeps_a_responsibility_that_costs_its_duty() {
-    // `:1366` at least one machine has a personal responsibility that conflicts with its assigned
+    // `:1377` at least one machine has a personal responsibility that conflicts with its assigned
     // work. The measurement is a pair: the same five minutes with the responsibility, and without
     // it. The duty covers less ground when it is kept.
     let mut kept_world = world();
@@ -676,7 +676,7 @@ fn a_machine_keeps_a_responsibility_that_costs_its_duty() {
 
 #[test]
 fn a_machine_keeps_a_ritual_whose_reason_is_forgotten() {
-    // `:1367` a machine can preserve a ritual after forgetting its original reason.
+    // `:1378` a machine can preserve a ritual after forgetting its original reason.
     let mut w = world();
     for d in &mut w.doors {
         d.open = 1.0;
@@ -697,7 +697,7 @@ fn a_machine_keeps_a_ritual_whose_reason_is_forgotten() {
 
 #[test]
 fn a_mundane_machine_has_no_invented_story() {
-    // `:1368` a mundane machine exists without an invented hidden narrative.
+    // `:1379` a mundane machine exists without an invented hidden narrative.
     let w = world();
     let vesna = &w.machines.list[0];
     println!("{}: duty {:?}, personal {:?}, ritual {:?}", vesna.name, vesna.duty, vesna.personal, vesna.ritual);
@@ -708,7 +708,7 @@ fn a_mundane_machine_has_no_invented_story() {
 
 #[test]
 fn machines_keep_their_routine_across_a_reload() {
-    // `:1369` machine behaviour persists across revisits and save/load.
+    // `:1380` machine behaviour persists across revisits and save/load.
     let mut w = world();
     for d in &mut w.doors {
         d.open = 1.0;

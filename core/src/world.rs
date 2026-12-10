@@ -122,7 +122,7 @@ pub struct World {
     /// The facility's machines: identities, roles and the routes their work takes them on.
     /// `civilians_game_contract.md:1356`.
     pub machines: Machines,
-    /// World time, in seconds: the clock the machines' routines run on. `:1363`.
+    /// World time, in seconds: the clock the machines' routines run on. `:1373`.
     pub time: f64,
     pub pack: Vec<f32>,
 }
@@ -390,7 +390,7 @@ impl World {
     }
 
     /// Let world time pass with nobody in the room. The machines work their routines on this
-    /// clock, so leaving a district does not pause it. `civilians_game_contract.md:1363`.
+    /// clock, so leaving a district does not pause it. `civilians_game_contract.md:1373`.
     pub fn advance_unobserved(&mut self, seconds: f64) {
         let mut machines = std::mem::take(&mut self.machines);
         machines.unobserved(self, seconds);

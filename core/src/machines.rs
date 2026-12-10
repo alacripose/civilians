@@ -55,7 +55,7 @@ impl Role {
 }
 
 /// A responsibility a machine keeps that its job does not cover. Keeping it costs the job time,
-/// which is the conflict `:1366` names.
+/// which is the conflict `:1377` names.
 pub struct Personal {
     pub what: &'static str,
     pub place: [f64; 3],
@@ -76,7 +76,7 @@ impl std::fmt::Debug for Personal {
     }
 }
 
-/// A routine a machine keeps after it has forgotten why. `:1367`.
+/// A routine a machine keeps after it has forgotten why. `:1378`.
 pub struct Ritual {
     pub what: &'static str,
     pub place: [f64; 3],
@@ -105,11 +105,11 @@ impl std::fmt::Debug for Ritual {
 
 #[derive(Clone, Debug)]
 pub struct Machine {
-    /// The job it was given. `:1358`.
+    /// The job it was given. `:1361`.
     pub duty: &'static str,
-    /// The responsibility it keeps that the job does not cover, if it has one. `:1366`.
+    /// The responsibility it keeps that the job does not cover, if it has one. `:1377`.
     pub personal: Option<Personal>,
-    /// The routine it keeps after forgetting its reason, if it has one. `:1367`.
+    /// The routine it keeps after forgetting its reason, if it has one. `:1378`.
     pub ritual: Option<Ritual>,
     /// Seconds it loses to its personal responsibility on each loop: the cost of the conflict.
     pub personal_cost: f64,
@@ -128,16 +128,16 @@ pub struct Machine {
     pub dwell: f64,
     pub wait: f64,
     /// How many stops it has arrived at, and how far it has walked: the record a routine leaves
-    /// when nobody is watching it, `:1363`.
+    /// when nobody is watching it, `:1373`.
     pub visited: u32,
     pub travel: f64,
     /// The places its work has taken it, remembered. Two machines that work the same place know
-    /// each other, which is how a relationship starts here: `:1364`.
+    /// each other, which is how a relationship starts here: `:1375`.
     pub met: Vec<[f64; 3]>,
     /// Who it knows, and how strongly: the other machine's id and an affinity.
     pub knows: Vec<(u32, i32)>,
     /// Times it has disagreed with another machine about the place they share, and carried on
-    /// working, `:1365`.
+    /// working, `:1376`.
     pub disagreements: u32,
 }
 
@@ -195,8 +195,8 @@ pub struct Machines {
 
 impl Machines {
     /// The three machines the blockout is furnished with: one per district, each with a role and
-    /// the places that role takes it. `:1357` identities, `:1358` roles, `:1359` routines,
-    /// `:1360` destinations.
+    /// the places that role takes it. `:1360` identities, `:1361` roles, `:1362` routines,
+    /// `:1363` destinations.
     pub fn facility() -> Self {
         let mut machines = Self {
             list: vec![
@@ -237,7 +237,7 @@ impl Machines {
                     // Round the foundry stair, which is solid to the top step: a straight line from
                     // the door to the far wall walks into it.
                     // She sweeps the intake hall too, so the porter and the sweeper work one place
-                    // and know each other: a relationship that comes from the work, `:1364`. Every
+                    // and know each other: a relationship that comes from the work, `:1375`. Every
                     // leg below is a leg through a doorway, not a line through a wall.
                     vec![
                         [0.0, 0.0, 6.5],
@@ -268,21 +268,21 @@ impl Machines {
             ],
         };
         // Oskar keeps a valve he was never assigned: two seconds of his duty, every loop, at the
-        // end of the pump hall. The responsibility is his and the job does not cover it, `:1366`.
+        // end of the pump hall. The responsibility is his and the job does not cover it, `:1377`.
         machines.list[1].personal = Some(Personal {
             what: "checks the valve nobody asked him to check",
             place: [-21.0, 0.0, -11.0],
             kept: 0,
         });
         // Tamsin sweeps the square at the intake door every loop. She has kept it long enough to
-        // have lost the reason, and keeps it anyway, `:1367`.
+        // have lost the reason, and keeps it anyway, `:1378`.
         machines.list[2].ritual = Some(Ritual {
             what: "sweeps the same square by the intake door",
             place: [0.0, 0.0, 6.5],
             reason: None,
             kept: 0,
         });
-        // Vesna is the mundane machine `:1368` names: a porter with a route, a load and no secret.
+        // Vesna is the mundane machine `:1379` names: a porter with a route, a load and no secret.
         // Her `personal` and `ritual` stay empty on purpose.
         machines
     }
@@ -317,7 +317,7 @@ impl Machines {
                     (place2[0] - place[0]).abs() < 0.6 && (place2[2] - place[2]).abs() < 0.6
                 };
                 // A responsibility the job does not cover, kept at a place the job passes. It is
-                // time out of the duty, which is the conflict `:1366` asks for.
+                // time out of the duty, which is the conflict `:1377` asks for.
                 if let Some(personal) = machine.personal {
                     if near(personal.place) {
                         if let Some(entry) = machine.personal.as_mut() {
@@ -326,7 +326,7 @@ impl Machines {
                         machine.wait += machine.personal_cost;
                     }
                 }
-                // A routine kept after the reason for it was lost. `:1367`.
+                // A routine kept after the reason for it was lost. `:1378`.
                 if let Some(ritual) = machine.ritual {
                     if near(ritual.place) {
                         if let Some(entry) = machine.ritual.as_mut() {
@@ -371,13 +371,13 @@ impl Machines {
             }
         }
         // Memory becomes relationship after the walk, not during it: a machine that stopped to
-        // socialise would not be working, and `:1365` asks it to disagree and keep working.
+        // socialise would not be working, and `:1376` asks it to disagree and keep working.
         self.relate();
     }
 
     /// Read the memories into relationships. Two machines that have worked the same place know
     /// each other; the same role counts for more than two different roles, and two different roles
-    /// on one place disagree once and carry on. `:1364`, `:1365`.
+    /// on one place disagree once and carry on. `:1375`, `:1376`.
     pub fn relate(&mut self) {
         let places: Vec<Vec<[f64; 3]>> = self.list.iter().map(|m| m.met.clone()).collect();
         let roles: Vec<Role> = self.list.iter().map(|m| m.role).collect();
@@ -415,7 +415,7 @@ impl Machines {
 
     /// Let time pass in coarse steps. A routine is not driven by the frame rate or by the
     /// civilian: the same walk runs at a quarter-second step, so an hour away is an hour of work
-    /// and not a frozen world. `:1363` machines work without the civilian present.
+    /// and not a frozen world. `:1373` machines work without the civilian present.
     pub fn unobserved(&mut self, world: &crate::world::World, seconds: f64) {
         let mut left = seconds.max(0.0);
         while left > 0.0 {

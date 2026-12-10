@@ -1,4 +1,4 @@
-Phase 3 step 3 - relationships and disagreement. civilians_game_contract.md:1364, :1365
+Phase 3 step 3 - relationships and disagreement. civilians_game_contract.md:1375, :1376
 Probe: cargo test --release --test probe machines_form_relationships_at_the_place_they_share
 Probe: machines_disagree_and_keep_working
 porter Vesna: met 5 places, knows [(2, 3)], disagreements 3

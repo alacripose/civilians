@@ -1,4 +1,4 @@
-Phase 3 step 2 - routines without the civilian present. civilians_game_contract.md:1363
+Phase 3 step 2 - routines without the civilian present. civilians_game_contract.md:1373
 Probe: cargo test --release --test probe a_machine_works_while_the_civilian_is_away
 Civilian standing in the ruined wing, no input for the whole run.
 world time 0.0 -> 180.0 s away
