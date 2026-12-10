@@ -549,6 +549,70 @@ fn the_entity_walks_valid_routes_and_cannot_teleport() {
 }
 
 #[test]
+fn a_folded_body_goes_through_the_hatch() {
+    // `:1420` "it can use its articulated body to enter appropriately sized openings". The hatch in
+    // the intake hall's west wall is 1.3 m clear, which is under the standing body's 1.95 m. The half that fails when the entity stays tall
+    // is the same walk with folding turned off: it is stopped by the same opening.
+    use civilians_core::motion;
+    use civilians_core::threat::{Entity, ENTITY_HEIGHT, ENTITY_LOW};
+    let w = world();
+    let dt = 1.0 / 60.0;
+    let mut tall = Entity::new([0.0, 0.0, 10.6]);
+    tall.duck = false;
+    tall.target = [-6.6, 0.0, 10.6];
+    for _ in 0..900 {
+        tall.walk(&w, dt);
+    }
+    let mut folded = Entity::new([0.0, 0.0, 10.6]);
+    folded.target = [-6.6, 0.0, 10.6];
+    let mut first_folded: Option<[f64; 3]> = None;
+    for _ in 0..900 {
+        folded.walk(&w, dt);
+        if folded.folded && first_folded.is_none() {
+            first_folded = Some(folded.feet);
+        }
+    }
+    println!(
+        "tall ended at ({:.2}, {:.2}); folded ended at ({:.2}, {:.2}) at height {:.2}, folded {}; \
+         first folded at {:?}",
+        tall.feet[0], tall.feet[2], folded.feet[0], folded.feet[2], folded.height, folded.folded,
+        first_folded.map(|f| [f[0].round(), f[2].round()])
+    );
+    for x in [-4.4f64, -4.6, -4.8, -5.0, -5.2, -5.6, -6.0, -6.6] {
+        println!(
+            "x {x:.1}: standing {}, folded {}",
+            motion::clear(&w, [x, 0.0, 10.6], ENTITY_HEIGHT),
+            motion::clear(&w, [x, 0.0, 10.6], ENTITY_LOW)
+        );
+    }
+    assert!(
+        tall.feet[0] > -4.9,
+        "a body that cannot fold went through a 1.3 m hatch: it is at x {:.2}",
+        tall.feet[0]
+    );
+    assert!(
+        folded.feet[0] < -5.1,
+        "the folded body did not get through the hatch: it is at x {:.2}",
+        folded.feet[0]
+    );
+    let d = ((folded.feet[0] + 6.6).powi(2) + (folded.feet[2] - 10.6).powi(2)).sqrt();
+    assert!(d < 0.6, "the folded body stopped {d:.2} m from its place in the stub");
+    assert!(folded.folded,         "the body stood up inside the 1.3 m stub");
+    assert!(
+        !motion::clear(&w, folded.feet, ENTITY_HEIGHT),
+        "the place the folded body reached is not one only a folded body fits"
+    );
+    assert!(motion::clear(&w, folded.feet, ENTITY_LOW));
+    // The rule of the opening, stated without the walk: a 1.3 m gap is a way for a body that
+    // folds and a wall for a body that does not.
+    assert!(Entity::new([0.0, 0.0, 0.0]).fits(1.3));
+    let mut no_duck = Entity::new([0.0, 0.0, 0.0]);
+    no_duck.duck = false;
+    assert!(!no_duck.fits(1.3));
+    assert!(!Entity::new([0.0, 0.0, 0.0]).fits(0.4), "a 0.4 m gap is a wall for everyone");
+}
+
+#[test]
 fn the_entity_searches_where_it_last_saw_the_civilian() {
     // `:1422` it can search a last-known location rather than automatically knowing where the
     // civilian is, and `:1426` its knowledge is bounded by its own eyes.

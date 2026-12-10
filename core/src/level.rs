@@ -310,6 +310,9 @@ pub fn test_facility() -> World {
             opening(Side::S, 0.0, 1.8, 0.0, 2.6, false),
             // The porter's alcove, west of the hall and clear of the plan on the wall (`:1386`).
             opening(Side::W, 5.7, 1.4, 0.0, 2.2, false),
+            // A low service hatch, 0.9 m clear: a standing body is refused and a folded one goes
+            // through. `:1420` the entity's own body is the key, not a key.
+            opening(Side::W, 10.6, 0.8, 0.0, 1.3, false),
         ],
         0.3,
         true,
@@ -695,6 +698,33 @@ pub fn test_facility() -> World {
     slab(&mut l, [36.2, 0.0, -0.9], [36.6, 0.45, -0.5], MAT_PERSONAL_WOOD);
     lamp_with(&mut l, [37.0, 2.3, -1.6], MAT_LAMP_PERSONAL);
 
+    // ---- Phase 5 step 2: a sized opening. `:1420`. ----
+    // The service stub behind the intake hall's hatch: 0.9 m clear the whole way, walls on three
+    // sides, so the only way in is the hatch and the only body that goes in is a folded one.
+    room(
+        &mut l,
+        [-7.6, 0.0, 9.9],
+        [-5.0, 1.3, 11.3],
+        &[Side::N, Side::S, Side::W],
+        // The duct's mouth in the stub's west wall, so the stub is a passage.
+        &[opening(Side::W, 10.6, 0.8, 0.0, 1.3, false)],
+        0.3,
+        true,
+    );
+    // The duct behind it, same clearance, so the stub is a passage and not a cupboard.
+    room(
+        &mut l,
+        [-9.2, 0.0, 10.0],
+        [-7.6, 1.3, 11.2],
+        &[Side::N, Side::S, Side::W],
+        &[],
+        0.2,
+        true,
+    );
+    // The lamp is at the far end of the duct, not in the hatch's sight line: measured
+    // 2026-12-10, a lamp in the stub filled the frame and hid the body coming through it.
+    lamp_with(&mut l, [-6.2, 1.2, 10.35], MAT_LAMP_PERSONAL);
+
     // ---- Phase 4 step 2: institutional traces. `:1387`. ----
     // The shift board keeps a peg for each slot that was signed and a hole for each that was not;
     // the card rack keeps a card for each punch; the locker bank keeps one door left open. The
@@ -752,7 +782,14 @@ pub fn test_facility() -> World {
         time: 0.0,
         found_card: false,
         // The entity starts in the hall, at the far end from the civilian's bay. `:1404`
-        entity: crate::threat::Entity::new([0.0, 0.0, 8.6]),
+        // Its first errand is the hatch at the west wall of the intake hall, so the body is seen
+        // folding into an opening it cannot walk into (`:1420`).
+        entity: {
+            let mut e = crate::threat::Entity::new([0.0, 0.0, 8.6]);
+            // It stops in the hatch itself, so the folded body is where the opening is.
+            e.target = [-5.2, 0.0, 10.6];
+            e
+        },
         body: crate::motion::Player::new([0.0, 0.0, 9.5]),
         yaw: 0.0,
         pitch: 0.0,

@@ -1,0 +1,34 @@
+Phase 5, line `:1420`: "it can use its articulated body to enter appropriately sized openings".
+
+Built for it: a low service hatch in the intake hall's west wall, 0.8 m wide and 1.3 m clear,
+with a service stub and a duct behind it at the same clearance. A standing body is 1.95 m and
+is refused; a folded body is 0.82 m and goes through.
+
+Test: `a_folded_body_goes_through_the_hatch` (core/tests/probe.rs),
+`cargo test --release --test probe a_folded_body -- --nocapture`:
+
+    tall ended at (-4.41, 10.60); folded ended at (-6.27, 10.60) at height 0.82, folded true
+    x -4.4: standing true, folded true
+    x -4.6: standing false, folded true
+    x -5.0: standing false, folded true
+    x -6.6: standing false, folded true
+    test result: ok. 1 passed; 0 failed
+
+The failing half of the test is the same walk with folding turned off: the body that stays tall
+stops at x -4.41, at the wall, and never reaches the stub. The body that folds walks the same
+line and ends inside at x -6.27 with its height at 0.82. The test also asserts that the place it
+reached is not one a standing body fits (`motion::clear` at 1.95 is false, at 0.82 is true) and
+that the rule holds without the walk: `fits(1.3)` true for a body that folds, false for a body
+that does not, and `fits(0.4)` false for both.
+
+Measured fault on the way, fixed in this commit: the first stub was 0.4 m wide inside its own
+walls, so the folded body was refused by the stub walls and not by the hatch. The stub and duct
+are now 1.4 m in z with 0.3 m walls, which is 0.8 m clear.
+
+Still: docs/evidence/33-entity-folded-in-the-hatch.png. Taken from inside the duct, looking east
+at the hatch. The folded body is the red block in the opening, and the capture reports where it
+was: `entity=-4.43,10.30,0.82`, so the still states both the place and the height. The ceiling
+line of the duct is in frame, which is what makes the opening read as low.
+
+Not met by this line and not claimed: the entity folds for an opening it wants to cross. Ducking
+to hide, and a helper's different body, are separate lines.

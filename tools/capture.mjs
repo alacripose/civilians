@@ -59,6 +59,7 @@ const SHOTS = [
   { name: 'card-taken', file: '29-card-taken.png', query: '?shot=discovery&press=KeyE', ready: SHOT_READY },
   { name: 'rack-filled', file: '30-rack-filled.png', query: '?shot=rack', ready: SHOT_READY },
   { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity', ready: SHOT_READY },
+  { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
   { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
 ];
 
@@ -105,12 +106,14 @@ try {
         lamps: lamps.slice(0, 1).join('') + '/' + lamps.length,
         save: probe.__civSave ? probe.__civSave() : 0,
         interact: probe.__civInteractResult ?? null,
+        entity: probe.__civEntity ?? null,
       };
     });
     seen[shot.name] = hud;
     await page.screenshot({ path: join(outDir, shot.file) });
     console.log(
-      `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save} interact=${hud.interact}`,
+      `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save} interact=${hud.interact} entity=${
+        hud.entity ? hud.entity.map((v) => v.toFixed(2)).join(',') : '-'}`,
     );
   }
 

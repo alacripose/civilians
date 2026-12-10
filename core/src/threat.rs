@@ -12,6 +12,11 @@ use crate::world::World;
 /// How tall the entity stands. Taller than the civilian's body, so a duct the civilian crouches
 /// into is not a duct the entity walks into. `:1420`.
 pub const ENTITY_HEIGHT: f64 = 1.95;
+/// How tall it is when it has folded its body to go through a low opening. `:1420` the body is
+/// articulated, so an opening the standing body is refused is a way through for it and not a wall.
+pub const ENTITY_LOW: f64 = 0.82;
+/// The lowest clear height a folded body goes through. Below this it is a wall for everyone.
+pub const ENTITY_CLEARANCE: f64 = 0.85;
 /// How far it sees down an open sight line. `:1426`.
 pub const SIGHT: f64 = 9.0;
 /// The half-angle of what it sees in front of itself: it does not see behind its own head.
@@ -39,6 +44,11 @@ pub struct Entity {
     pub looked: u32,
     /// How tall it is standing, which is the body it must fit. `:1420` a body that can go low.
     pub height: f64,
+    /// Its body is folded, so it is inside an opening only a folded body fits. `:1420`.
+    pub folded: bool,
+    /// Whether it can fold at all. A body that cannot is refused by the same opening, which is
+    /// what `:1420` means by an articulated body: the way through depends on the body.
+    pub duck: bool,
 }
 
 impl Default for Entity {
@@ -51,6 +61,8 @@ impl Default for Entity {
             walked: Vec::new(),
             looked: 0,
             height: ENTITY_HEIGHT,
+            folded: false,
+            duck: true,
         }
     }
 }
@@ -97,8 +109,15 @@ impl Entity {
     }
 
     /// Walk one step toward the target. The step is never longer than `ENTITY_SPEED * dt`, and a
-    /// step into a wall is a step along the wall or no step at all: `:1418`, `:1419`.
+    /// step into a wall is a step along the wall or no step at all: `:1418`, `:1419`. A step the
+    /// standing body is refused, but a folded body clears, folds the body: `:1420`.
     pub fn walk(&mut self, world: &World, dt: f64) -> bool {
+        // Stand up where there is room, before deciding how to move: a body that stayed folded
+        // after the opening would be a body with no reason to be small.
+        if self.folded && motion::clear(world, self.feet, ENTITY_HEIGHT) {
+            self.folded = false;
+            self.height = ENTITY_HEIGHT;
+        }
         let (dx, dz) = (self.target[0] - self.feet[0], self.target[2] - self.feet[2]);
         let distance = (dx * dx + dz * dz).sqrt();
         if distance < ARRIVE {
@@ -109,6 +128,12 @@ impl Entity {
         self.facing = uz.atan2(ux);
         let candidate = [self.feet[0] + ux * step, self.feet[1], self.feet[2] + uz * step];
         let next = if motion::clear(world, candidate, self.height) {
+            candidate
+        } else if self.duck && motion::clear(world, candidate, ENTITY_LOW) {
+            // The standing body is refused and the folded body clears: go through folded, and
+            // stay folded until there is room to stand. `:1420`.
+            self.folded = true;
+            self.height = ENTITY_LOW;
             candidate
         } else if motion::clear(world, [candidate[0], self.feet[1], self.feet[2]], self.height) {
             [candidate[0], self.feet[1], self.feet[2]]
@@ -134,5 +159,14 @@ impl Entity {
     pub fn tick(&mut self, world: &World, civilian: [f64; 3], dt: f64) {
         self.look(world, civilian);
         self.walk(world, dt);
+    }
+
+    /// Whether an opening of this clear height is a way through for this body. `:1420` a duct is
+    /// not a wall for everyone and not a door for everyone.
+    pub fn fits(&self, clear: f64) -> bool {
+        if clear >= ENTITY_HEIGHT {
+            return true;
+        }
+        self.duck && clear >= ENTITY_CLEARANCE
     }
 }

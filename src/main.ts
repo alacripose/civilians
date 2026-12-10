@@ -177,6 +177,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The folded body in the low hatch, seen from inside the service stub (`:1420`).
+  'hatch': { pos: [-8.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.0, crouch: true },
   // The entity that comes looking, seen across the hall (`:1404`).
   'entity': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
   // The porter's rounds bring it to the board once the card is out (`:1401`).
@@ -797,6 +799,13 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines);
     updateEntity(civ, entityMesh);
+    // Where the entity is, for a still to report: a still that cannot see it can then say where
+    // it was instead of implying it was in frame.
+    (window as unknown as { __civEntity: number[] }).__civEntity = [
+      civ.civ_entity_x(),
+      civ.civ_entity_z(),
+      civ.civ_entity_height(),
+    ];
     placeCamera();
     paintHud(flags);
     applyLamps();
@@ -822,6 +831,13 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines);
     updateEntity(civ, entityMesh);
+    // Where the entity is, for a still to report: a still that cannot see it can then say where
+    // it was instead of implying it was in frame.
+    (window as unknown as { __civEntity: number[] }).__civEntity = [
+      civ.civ_entity_x(),
+      civ.civ_entity_z(),
+      civ.civ_entity_height(),
+    ];
     placeCamera();
     paintHud(flags);
     applyLamps();
