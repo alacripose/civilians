@@ -177,6 +177,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // Inside a hiding place, looking out: §7.4 `:483`, `:496`, `:498`.
+  'hiding': { pos: [-6.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.02, crouch: true },
   // The folded body in the low hatch, seen from inside the service stub (`:1420`).
   'hatch': { pos: [-8.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.0, crouch: true },
   // The entity that comes looking, seen across the hall (`:1404`).

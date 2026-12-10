@@ -192,6 +192,8 @@ pub struct World {
     pub found_card: bool,
     /// The entity that comes looking. `:1404`.
     pub entity: crate::threat::Entity,
+    /// The hiding places and what has been looked into. `:481`-`:498`.
+    pub hiding: crate::hiding::Hiding,
     pub pack: Vec<f32>,
 }
 
@@ -212,6 +214,7 @@ impl Default for World {
             time: 0.0,
             found_card: false,
             entity: crate::threat::Entity::default(),
+            hiding: crate::hiding::Hiding::default(),
             pack: Vec::new(),
         }
     }
@@ -380,6 +383,10 @@ impl World {
         let civilian = [self.body.motion.feet[0], self.body.motion.feet[1], self.body.motion.feet[2]];
         entity.tick(self, civilian, dt as f64);
         self.entity = entity;
+        // A helper that walks within arm's length of a hiding place has looked into it, and what it
+        // found stays found for the body that cannot reach it. `:1424`.
+        let places: Vec<[f64; 3]> = self.machines.list.iter().map(|m| m.feet).collect();
+        self.hiding.sweep(&places);
         self.time += dt as f64;
 
         self.near_door = self.find_near_door();
@@ -433,6 +440,21 @@ impl World {
             best = i as i32;
         }
         best
+    }
+
+    /// The hiding place the civilian is in, if any. A place holds a body only if the body fits
+    /// under its clearance, so entering one is a posture and not a label. `:483`, `:490`.
+    pub fn hide_spot(&self) -> Option<usize> {
+        let feet = self.body.motion.feet;
+        // A crouched body is lower; `World::crouched` is the pose the civilian is holding.
+        let body = if self.crouched { 1.0 } else { 1.8 };
+        crate::hiding::SPOTS.iter().position(|s| s.holds(feet, body))
+    }
+
+    /// The civilian is moving, which is one of the things that gives a body away. `:489`.
+    pub fn moving(&self) -> bool {
+        let v = self.body.motion.velocity;
+        (v[0] * v[0] + v[2] * v[2]).sqrt() > 0.15
     }
 
     /// What the room says now. `:1399` a later discovery can put a new reading on a place that was

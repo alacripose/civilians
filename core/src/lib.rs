@@ -1,5 +1,6 @@
 //! C ABI for the CIVILIANS core. One door for the renderer and for probes.
 
+pub mod hiding;
 pub mod level;
 pub mod machines;
 pub mod motion;

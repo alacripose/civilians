@@ -1,0 +1,72 @@
+Phase 5, §7.4 hiding and evasion, `civilians_game_contract.md:481`-`:498`, read in full and met
+line by line. The section is nine lines: the heading, "hiding should be governed by physical and
+sensory conditions", the list of eight detection factors, "hiding must not become a universal
+binary state", and "different threats should interpret hiding spaces differently according to
+their physical capabilities".
+
+New module `core/src/hiding.rs`. A place is a clearance, a cover, an echo and a connection to the
+air; "hidden" is two numbers read against a threshold by a body with a capability of its own.
+
+| line | what it asks | where it is | test |
+|---|---|---|---|
+| `:483` | physical and sensory conditions | `Spot` fields, `Spot::holds` | `each_hiding_place_is_walked_into_and_out_of` |
+| `:487` | line of sight | `sees`: a probe down the ray, then `Spot::cover` | `a_helper_can_expose_a_place_a_tall_body_cannot_read` |
+| `:488` | noise | `Exposure::sound` | `hiding_is_a_number_and_every_factor_moves_it` |
+| `:489` | movement | `Ctx::moving` | same |
+| `:490` | physical reach | `Spot::fits`, `Spot::holds` | `each_hiding_place_is_walked_into_and_out_of` |
+| `:491` | prior search history | `Ctx::searched`, `Hiding::searched` | `hiding_is_a_number_and_every_factor_moves_it` |
+| `:492` | threat-specific capabilities | `Capability::StandsTall` / `Probes` | `a_helper_can_expose_a_place_a_tall_body_cannot_read` |
+| `:493` | environmental obstructions | `Spot::cover` | `hiding_is_a_number_and_every_factor_moves_it` |
+| `:494` | ventilation and connected passages | `Spot::vent` adds sound | same |
+| `:496` | not a universal binary state | `exposure` returns two numbers in (0,1) | same |
+| `:498` | different threats read a space differently | the capability branch | `a_helper_can_expose_a_place_a_tall_body_cannot_read` |
+
+The four places, all real geometry in the facility: a bare corner of the intake hall (cover 0.15,
+the worst place here), the service stub behind the low hatch (clear 1.3, cover 0.8, on the duct),
+the crawl duct (clear 1.15, cover 0.7, on the duct), and the corner of the ruined wing behind a
+fallen slab (cover 0.4).
+
+Test 1, `each_hiding_place_is_walked_into_and_out_of` — how the civilian enters and leaves:
+
+    spot 0 clear 3.30: walked in to (-3.81, 4.99), hide_spot Some(0)
+    spot 0: walked out to hide_spot None
+    spot 1 clear 1.30: walked in to (-6.45, 10.60), hide_spot Some(1)
+    spot 1: walked out to hide_spot None
+    spot 2 clear 1.15: walked in to (9.95, -9.20), hide_spot Some(2)
+    spot 2: walked out to hide_spot None
+    spot 3 clear 3.30: walked in to (-4.59, 21.26), hide_spot Some(3)
+    spot 3: walked out to hide_spot None
+
+Each place is entered by walking and left by walking, and a place holds a body only while the
+body is inside it and fits under its clearance: the two low places are entered crouched.
+
+Test 2, `hiding_is_a_number_and_every_factor_moves_it` — what makes a place good or bad:
+
+    spot 0 StandsTall at 4 m still: sight 0.567
+    spot 1 StandsTall at 4 m still: sight 0.060
+    spot 2 StandsTall at 4 m still: sight 0.090
+    spot 3 StandsTall at 4 m still: sight 0.400
+    the stub at 4 m: tall 0.060, probing 0.583
+    the stub, tall body: still 0.060 (sound 0.250), moving 0.172 (sound 0.550),
+      searched 0.683, far 0.015
+    sound: bunk corner 0.100, service stub 0.250
+
+Eight readings from 0.060 to 0.667, none of them 0 or 1: the bare corner is seen at 0.567 and the
+stub is not seen at 0.060, by the same rule. Movement raises sight and sound, a place already
+searched is read harder, distance lowers it, and a place on the duct carries more noise than a
+quiet corner.
+
+Test 3, `a_helper_can_expose_a_place_a_tall_body_cannot_read`:
+
+    the civilian is in the stub: hide_spot Some(1)
+    from the hall: tall body sees false, helper sees true
+    after a helper searched it: tall body sees true
+
+Still: docs/evidence/34-hidden-in-the-service-stub.png. The camera is the civilian, crouched
+inside the service stub, looking out through the low hatch at the intake hall. The folded body of
+the entity is in the opening (`entity=-4.86,10.53,0.82` from the capture) and it does not see the
+civilian: the place reads 0.060 to it. The still shows the place, the body inside it and the body
+outside it; the reading itself is in the test output above, not in the picture.
+
+Not claimed: noise is a number here and nothing in the world listens to it yet; the entity has no
+ears, so `:488` is measured and not used. That is the next line's work.

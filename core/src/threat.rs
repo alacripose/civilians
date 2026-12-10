@@ -86,21 +86,18 @@ impl Entity {
         let ahead = ahead.min(std::f64::consts::TAU - ahead);
         let within = ahead < SIGHT_CONE;
         let near = flat < SIGHT;
-        // A thin probe down the sight line: the walls between the eye and the civilian are what
-        // stops the look, and the entity has no other sense.
-        let steps = 8.max((flat / 0.5) as usize);
-        let mut open = true;
-        for i in 1..steps {
-            let t = i as f64 / steps as f64;
-            let x = self.feet[0] + dx * t;
-            let z = self.feet[2] + dz * t;
-            let y = self.feet[1] + 0.6;
-            if world.solid_at(x as f32, y as f32, z as f32) {
-                open = false;
-                break;
-            }
-        }
-        let seen = near && within && open;
+        // The sight line and the place the civilian is standing in: `hiding` holds both, so the
+        // entity and a helper read the same place with the same rule and different bodies.
+        // `:487`, `:492`, `:496`, `:498`.
+        let seen = near
+            && within
+            && crate::hiding::sees(
+                world,
+                self.feet,
+                civilian,
+                crate::hiding::Capability::StandsTall,
+                world.moving(),
+            );
         if seen {
             self.last_known = Some(civilian);
             self.target = civilian;

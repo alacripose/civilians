@@ -549,6 +549,135 @@ fn the_entity_walks_valid_routes_and_cannot_teleport() {
 }
 
 #[test]
+fn each_hiding_place_is_walked_into_and_out_of() {
+    // `:483` hiding is governed by physical conditions and `:490` physical reach: a place holds a
+    // body only when the body is inside it and fits under its clearance, and the way in and out
+    // is a walk. No place is a flag the world sets.
+    use civilians_core::hiding::SPOTS;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    for (i, s) in SPOTS.iter().enumerate() {
+        // The movement's forward axis is `(-sin yaw, -cos yaw)`, so the way to face a place from
+        // its approach is that of the vector between them.
+        let yaw = (-(s.at[0] - s.approach[0])).atan2(-(s.at[2] - s.approach[2])) as f32;
+        w.teleport(
+            s.approach[0] as f32,
+            s.approach[1] as f32,
+            s.approach[2] as f32,
+            yaw,
+        );
+        let crouch = s.clear < 1.6;
+        // Walk in until the place holds the body: the way in is the walk, and the walk is the
+        // mechanism, so the test stops where the world first says the body is in the place.
+        let mut inside = None;
+        for _ in 0..500 {
+            w.step(dt, 1.0, 0.0, false, crouch);
+            if let Some(i) = w.hide_spot() {
+                inside = Some(i);
+                break;
+            }
+        }
+        let inside = inside;
+        let feet = w.body.motion.feet;
+        println!(
+            "spot {i} clear {:.2}: walked in to ({:.2}, {:.2}), hide_spot {inside:?}",
+            s.clear, feet[0], feet[2]
+        );
+        assert_eq!(inside, Some(i), "spot {i} does not hold a body that walked into it");
+        for _ in 0..500 {
+            w.step(dt, -1.0, 0.0, false, crouch);
+            if w.hide_spot().is_none() {
+                break;
+            }
+        }
+        println!("spot {i}: walked out to hide_spot {:?}", w.hide_spot());
+        assert_eq!(w.hide_spot(), None, "spot {i} still holds a body that walked out of it");
+    }
+}
+
+#[test]
+fn hiding_is_a_number_and_every_factor_moves_it() {
+    // `:485`-`:494` the detection factors one by one, and `:496` not a binary state: the same body
+    // at the same distance reads two places differently, and the same place differently as the
+    // conditions around it change.
+    use civilians_core::hiding::{exposure, Capability, Ctx, SEEN, SPOTS};
+    let still = Ctx { distance: 4.0, moving: false, searched: false };
+    let table: Vec<(usize, Capability, f64)> = SPOTS
+        .iter()
+        .enumerate()
+        .flat_map(|(i, s)| {
+            [Capability::StandsTall, Capability::Probes]
+                .into_iter()
+                .map(move |c| (i, c, exposure(s, c, &still).sight))
+        })
+        .collect();
+    for (i, c, sight) in &table {
+        println!("spot {i} {c:?} at 4 m still: sight {sight:.3}");
+    }
+    let mut values: Vec<String> = table.iter().map(|(_, _, v)| format!("{v:.3}")).collect();
+    values.sort();
+    values.dedup();
+    assert!(values.len() >= 4, "the places read the same: {values:?}");
+    // `:498` the same place reads differently to a body that can go in and look. Spot 1 is the
+    // 1.3 m service stub.
+    let stub = &SPOTS[1];
+    let tall = exposure(stub, Capability::StandsTall, &still).sight;
+    let probe = exposure(stub, Capability::Probes, &still).sight;
+    println!("the stub at 4 m: tall {tall:.3}, probing {probe:.3}");
+    assert!(probe > tall, "a helper reads a low place no better than a tall body");
+    assert!(tall < SEEN && probe > SEEN, "the low place is a flag, not a reading");
+    // Movement `:489`, prior search `:491`, and distance `:487` each move the reading.
+    let moving = Ctx { distance: 4.0, moving: true, searched: false };
+    let searched = Ctx { distance: 4.0, moving: false, searched: true };
+    let far = Ctx { distance: 10.0, moving: false, searched: false };
+    let e_moving = exposure(stub, Capability::StandsTall, &moving);
+    let e_searched = exposure(stub, Capability::StandsTall, &searched);
+    let e_far = exposure(stub, Capability::StandsTall, &far).sight;
+    let e_still = exposure(stub, Capability::StandsTall, &still);
+    println!(
+        "the stub, tall body: still {:.3} (sound {:.3}), moving {:.3} (sound {:.3}), \
+         searched {:.3}, far {:.3}",
+        e_still.sight, e_still.sound, e_moving.sight, e_moving.sound, e_searched.sight, e_far
+    );
+    assert!(e_moving.sight > e_still.sight && e_moving.sound > e_still.sound);
+    assert!(e_searched.sight > e_still.sight);
+    assert!(e_far < e_still.sight);
+    // `:494` a place joined to the air is a place that carries sound: the stub is on the duct, the
+    // corner behind the bunk is not, and at the same distance and the same body they differ.
+    let quiet = exposure(&SPOTS[0], Capability::StandsTall, &still).sound;
+    let ducted = exposure(stub, Capability::StandsTall, &still).sound;
+    println!("sound: bunk corner {quiet:.3}, service stub {ducted:.3}");
+    assert!(ducted > quiet, "the vented place does not carry noise");
+}
+
+#[test]
+fn a_helper_can_expose_a_place_a_tall_body_cannot_read() {
+    // `:1424` helpers can expose hiding places: the entity cannot read into the low stub, and a
+    // helper that has looked into it makes the place readable for the entity. `:483`, `:498`.
+    use civilians_core::hiding::{sees, Capability, SPOTS};
+    let mut w = world();
+    let spot = &SPOTS[1];
+    w.teleport(-6.9, 0.0, 10.6, 0.0);
+    let dt = 1.0 / 60.0;
+    for _ in 0..30 {
+        w.step(dt, 0.0, 0.0, false, true);
+    }
+    println!("the civilian is in the stub: hide_spot {:?}", w.hide_spot());
+    assert_eq!(w.hide_spot(), Some(1), "the crouched civilian is not in the stub");
+    let looker = [-2.9, 0.0, 10.6];
+    let tall_before = sees(&w, looker, spot.at, Capability::StandsTall, false);
+    let helper = sees(&w, looker, spot.at, Capability::Probes, false);
+    println!("from the hall: tall body sees {tall_before}, helper sees {helper}");
+    assert!(!tall_before, "the entity read a covered low place without going in");
+    assert!(helper, "a helper could not see into the place it can enter");
+    // The helper walks past the place; from then on the entity knows where to look.
+    w.hiding.sweep(&[spot.at]);
+    let tall_after = sees(&w, looker, spot.at, Capability::StandsTall, false);
+    println!("after a helper searched it: tall body sees {tall_after}");
+    assert!(tall_after, "a searched hiding place is still unreadable to the entity");
+}
+
+#[test]
 fn a_folded_body_goes_through_the_hatch() {
     // `:1420` "it can use its articulated body to enter appropriately sized openings". The hatch in
     // the intake hall's west wall is 1.3 m clear, which is under the standing body's 1.95 m. The half that fails when the entity stays tall
