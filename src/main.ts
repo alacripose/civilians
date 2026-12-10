@@ -29,6 +29,12 @@ type Wasm = {
   civ_player_yaw(): number;
   civ_player_pitch(): number;
   civ_eye_y(): number;
+  civ_drawn_eye_x(): number;
+  civ_drawn_eye_y(): number;
+  civ_drawn_eye_z(): number;
+  civ_vel_x(): number;
+  civ_vel_y(): number;
+  civ_vel_z(): number;
   civ_save(): number;
   civ_save_ptr(): number;
   civ_load(ptr: number, len: number): number;
@@ -62,6 +68,18 @@ const MAT_COLOR: Record<number, number> = {
 type DoorMesh = { brush: number; mesh: THREE.Mesh; axis: 'x' | 'z'; length: number; center: THREE.Vector3 };
 
 type Shot = { pos: [number, number, number]; yaw: number; pitch: number; crouch: boolean };
+
+/// One frame of the walk measurement: the delta, the drawn eye and the body velocity.
+type WalkSample = {
+  t: number;
+  dt: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+};
 
 // Evidence poses. Each one stands where the feature it shows is visible.
 const SHOTS: Record<string, Shot> = {
@@ -330,7 +348,11 @@ async function main() {
   scene.add(new THREE.HemisphereLight(0x94a9bd, 0x241f1a, 0.8));
   scene.add(new THREE.AmbientLight(0x404a52, 0.5));
 
-  const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 220);
+  // The family lens: 70 degrees vertical and a 0.1 m near plane (`Camera::standard`,
+  // `shploingus-clean/crates/voxel-client/src/camera.rs:96-100`). The far plane stays this
+  // facility own, because the family one is derived from its level-of-detail ladder and this
+  // world has none.
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 220);
   camera.rotation.order = 'YXZ';
 
   civ.civ_init();
@@ -403,6 +425,38 @@ async function main() {
     civ.civ_player_x(),
     civ.civ_player_z(),
   ];
+  // The walk measurement: one real W key held for a stated time, sampled every frame, so the
+  // delta, the position step and the velocity are read as numbers and not guessed from a still.
+  // `legacy` draws from the step eye, which is what the page did before the port, so one build
+  // measures both.
+  let samples: WalkSample[] | null = null;
+  const walkProbe = probe as unknown as {
+    __civRecord?: (
+      seconds: number,
+      legacy: boolean,
+      at?: [number, number, number],
+    ) => Promise<WalkSample[]>;
+  };
+  walkProbe.__civRecord = (seconds, legacy, at) =>
+    new Promise((resolve) => {
+      legacyEye = legacy;
+      samples = [];
+      if (at) civ.civ_teleport(at[0], 0, at[1], at[2]);
+      keys.add("KeyW");
+      const start = performance.now();
+      const poll = () => {
+        if (performance.now() - start < seconds * 1000) {
+          requestAnimationFrame(poll);
+          return;
+        }
+        keys.delete("KeyW");
+        const out = samples ?? [];
+        samples = null;
+        legacyEye = false;
+        resolve(out);
+      };
+      requestAnimationFrame(poll);
+    });
   void restored;
   resize(renderer, camera);
   window.addEventListener('resize', () => resize(renderer, camera));
@@ -443,12 +497,30 @@ async function main() {
   });
 
   const camPos = new THREE.Vector3();
+  // The drawn camera, in the family terms. The eye is the **interpolated** eye of the two
+  // most recent steps (`motion::Player::interpolated_eye`), so 20 Hz physics is not drawn as
+  // 20 Hz jumps — that was the assumption that made the walk stutter. The orientation is the
+  // family basis `(right, up, forward)` (`camera.rs::basis`), which at zero roll is a look-at
+  // with the world up, rather than a Three.js Euler.
+  const camTarget = new THREE.Vector3();
+  let legacyEye = false;
   const placeCamera = () => {
-    camPos.set(civ.civ_player_x(), civ.civ_eye_y(), civ.civ_player_z());
+    if (legacyEye) {
+      // What the page did before the port: the step eye and the step position.
+      camPos.set(civ.civ_player_x(), civ.civ_eye_y(), civ.civ_player_z());
+    } else {
+      camPos.set(civ.civ_drawn_eye_x(), civ.civ_drawn_eye_y(), civ.civ_drawn_eye_z());
+    }
     camera.position.copy(camPos);
-    camera.rotation.y = civ.civ_player_yaw();
-    camera.rotation.x = civ.civ_player_pitch();
-    camera.rotation.z = 0;
+    const yaw = civ.civ_player_yaw();
+    const pitch = civ.civ_player_pitch();
+    const sy = Math.sin(yaw);
+    const cy = Math.cos(yaw);
+    const sp = Math.sin(pitch);
+    const cp = Math.cos(pitch);
+    camTarget.set(camPos.x + sy * cp, camPos.y + sp, camPos.z + cy * cp);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(camTarget);
   };
 
   const readState = (flags: number) => {
@@ -538,7 +610,10 @@ async function main() {
   let last = performance.now();
   let flags = 0;
   const frame = (now: number) => {
-    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    // The frame delta goes to the core as it is: Player::advance banks it up to
+    // motion::MAX_DT and spends it in whole steps. The 50 ms clamp here was this port in
+    // assumption, and it is the other half of the stutter.
+    const dt = Math.max(0.0005, (now - last) / 1000);
     last = now;
     const fwd = (isDown('KeyW', 'ArrowUp') ? 1 : 0) - (isDown('KeyS', 'ArrowDown') ? 1 : 0);
     const strafe = (isDown('KeyD', 'ArrowRight') ? 1 : 0) - (isDown('KeyA', 'ArrowLeft') ? 1 : 0);
@@ -551,6 +626,18 @@ async function main() {
     applyLamps();
     audio.place();
     renderer.render(scene, camera);
+    if (samples) {
+      samples.push({
+        t: now,
+        dt,
+        x: camPos.x,
+        y: camPos.y,
+        z: camPos.z,
+        vx: civ.civ_vel_x(),
+        vy: civ.civ_vel_y(),
+        vz: civ.civ_vel_z(),
+      });
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

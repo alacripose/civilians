@@ -36,6 +36,15 @@ pub const DOOR_SPEED: f32 = 1.7;
 /// How far the eye may be from a door's centre and still reach it, in metres.
 pub const REACH: f32 = 1.9;
 
+/// Radians of camera turn per unit of pointer motion. **The family value**, read from
+/// `shploingus-clean/crates/shploingus/src/main.rs:321` (`LOOK_RAD_PER_MOTION_UNIT`), not
+/// chosen here.
+pub const LOOK_RAD_PER_MOTION_UNIT: f32 = 0.0022;
+
+/// Where the pitch stops, just short of the pole — **the family limit**
+/// (`shploingus-clean/crates/voxel-client/src/camera.rs:70`, `MAX_PITCH_RAD`).
+pub const MAX_PITCH_RAD: f32 = 1.569_051_2;
+
 #[derive(Clone, Copy, Debug)]
 pub struct Brush {
     pub min: [f32; 3],
@@ -223,7 +232,10 @@ impl World {
     }
 
     pub fn step(&mut self, dt: f32, fwd: f32, strafe: f32, jump: bool, crouch: bool) {
-        let dt = dt.clamp(0.0, 0.05);
+        // The family banks the frame delta up to `motion::MAX_DT` and spends it in whole
+        // steps. Clamping to 50 ms here was an assumption, and it threw away the rest of a
+        // slow frame, so the walk lost time exactly when the machine was busy.
+        let dt = dt.clamp(0.0, crate::motion::MAX_DT as f32);
 
         // Doors move before collision, so a door that is opening frees the gap. The
         // frame's own clamped delta drives them: a door that slides with the frame
@@ -333,15 +345,15 @@ impl World {
         i
     }
 
+    /// The camera look, in the family terms: the yaw **accumulates without a wrap**
+    /// (its `Camera` stores an unbounded yaw, `camera.rs:47`), the pitch is taken away
+    /// from the pointer delta and clamped at `MAX_PITCH_RAD`, and the sensitivity is
+    /// the family constant. Wrapping the yaw was this port in assumption, and it is
+    /// what made a slow turn jump at the seam.
     pub fn look(&mut self, dx: f32, dy: f32) {
-        self.yaw -= dx * 0.0022;
-        if self.yaw > std::f32::consts::PI {
-            self.yaw -= std::f32::consts::TAU;
-        }
-        if self.yaw < -std::f32::consts::PI {
-            self.yaw += std::f32::consts::TAU;
-        }
-        self.pitch = (self.pitch - dy * 0.0022).clamp(-1.45, 1.45);
+        self.yaw -= dx * LOOK_RAD_PER_MOTION_UNIT;
+        self.pitch =
+            (self.pitch - dy * LOOK_RAD_PER_MOTION_UNIT).clamp(-MAX_PITCH_RAD, MAX_PITCH_RAD);
     }
 
     pub fn teleport(&mut self, x: f32, y: f32, z: f32, yaw: f32) {

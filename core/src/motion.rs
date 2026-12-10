@@ -966,3 +966,89 @@ fn falling_into_water(world: &impl Collision, m: &Motion, height: f64) -> bool {
         y_hi: m.feet[1] + dy + height,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+
+    /// A floor and nothing else: solid at or below one height, everywhere. The height is
+    /// a `Cell` so a test can raise it without rebuilding the world.
+    struct Floor {
+        top: Cell<i32>,
+    }
+
+    impl Collision for Floor {
+        fn body_hits(&self, body: Body) -> bool {
+            body.y_lo < (self.top.get() + 1) as f64
+        }
+        fn floor_under(&self, _x: f64, _z: f64, from_y: f64) -> Option<f64> {
+            let top = (self.top.get() + 1) as f64;
+            if from_y + 1e-9 >= top {
+                Some(top)
+            } else {
+                None
+            }
+        }
+        fn ceiling_over(&self, _x: f64, _z: f64, _from_y: f64) -> Option<f64> {
+            None
+        }
+    }
+
+    const FORWARD: Wish = Wish {
+        forward: 1.0,
+        ..Wish::STILL
+    };
+
+    /// **The drawn eye is between the two most recent steps.** This is the reading the page
+    /// was missing: physics moves on a whole step, and the frame draws the interval, so the
+    /// movement is smooth at any frame rate and the body is never moved to fake it.
+    #[test]
+    fn the_drawn_eye_is_between_the_two_most_recent_steps() {
+        let world = Floor { top: Cell::new(0) };
+        let mut p = Player::new([0.5, 1.0, 0.5]);
+        // Two whole steps, so the body has an interval to draw between.
+        for _ in 0..2 {
+            p.advance(&FORWARD, 0.0, PLAYER_STEP, &world);
+        }
+        let stepped = p.motion.feet[2];
+        assert!(
+            p.interpolated_eye()[2] > p.previous.feet[2] + 1e-6,
+            "the drawn eye is inside the interval, past the step before"
+        );
+        assert!(
+            p.interpolated_eye()[2] < stepped + 1e-12,
+            "the drawn eye never draws past the newest step"
+        );
+        // A quarter of a step arrives: the bank does not fire, so the physics holds, and
+        // the drawn eye walks the rest of the interval on the wall clock.
+        let drawn_before = p.interpolated_eye()[2];
+        p.advance(&FORWARD, 0.0, PLAYER_STEP * 0.25, &world);
+        assert!(
+            (p.motion.feet[2] - stepped).abs() < 1e-12,
+            "the physics eye moves only on a whole step"
+        );
+        assert!(
+            p.interpolated_eye()[2] > drawn_before + 1e-6,
+            "the drawn eye advances between steps, which is the smoothness"
+        );
+    }
+
+    /// **One second is one second at any frame rate.** The accumulator spends whole steps, so
+    /// 144 frames of 1/144 s and 60 frames of 1/60 s walk the same distance.
+    #[test]
+    fn the_walk_covers_the_same_ground_at_two_frame_rates() {
+        let world = Floor { top: Cell::new(0) };
+        let mut fast = Player::new([0.5, 1.0, 0.5]);
+        let mut slow = Player::new([0.5, 1.0, 0.5]);
+        for _ in 0..144 {
+            fast.advance(&FORWARD, 0.0, 1.0 / 144.0, &world);
+        }
+        for _ in 0..60 {
+            slow.advance(&FORWARD, 0.0, 1.0 / 60.0, &world);
+        }
+        let a = fast.motion.feet[2];
+        let b = slow.motion.feet[2];
+        assert!((a - b).abs() < 1e-9, "144 Hz walked {a} m, 60 Hz walked {b} m");
+    }
+}

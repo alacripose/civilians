@@ -168,6 +168,32 @@ pub extern "C" fn civ_drawn_eye_y() -> f32 {
 }
 
 #[no_mangle]
+pub extern "C" fn civ_drawn_eye_x() -> f32 {
+    state().drawn_eye()[0] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_drawn_eye_z() -> f32 {
+    state().drawn_eye()[2] as f32
+}
+
+/// The body velocity, in m/s: the walk measurement reads this to draw its curve.
+#[no_mangle]
+pub extern "C" fn civ_vel_x() -> f32 {
+    state().body.motion.velocity[0] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_vel_y() -> f32 {
+    state().body.motion.velocity[1] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_vel_z() -> f32 {
+    state().body.motion.velocity[2] as f32
+}
+
+#[no_mangle]
 pub extern "C" fn civ_sound_loss(ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32) -> f32 {
     state().sound_loss([ax, ay, az], [bx, by, bz])
 }
