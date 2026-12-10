@@ -560,11 +560,38 @@ pub fn step(m: &mut Motion, wish: &Wish, yaw_rad: f64, world: &impl Collision) {
     gravity(m);
 }
 
-/// The unit wish direction in world space, from the input and the yaw.
+/// The camera's own basis for a yaw, in world metres: forward `(x, z)` and right `(x, z)`.
+///
+/// **There is one basis.** `src/main.ts::placeCamera` aims the page's camera with these two
+/// vectors, through `civ_camera_basis`, and [`wish_direction`] builds the walk from the same two.
+/// A second copy of sine and cosine is what let W and S point backwards after A and D were fixed:
+/// each fix moved one axis of a basis the other copy did not share.
+pub struct CameraBasis {
+    pub forward: [f64; 2],
+    pub right: [f64; 2],
+}
+
+/// The camera basis at a yaw: forward `(sin yaw, cos yaw)`, right `(-cos yaw, sin yaw)`.
+///
+/// This is the page's camera exactly — its look-at target is `eye + forward`, and with the world
+/// up its screen-right is `forward × up`, which is `(-cos yaw, 0, sin yaw)`. The two are square,
+/// so a forgetful of one sign cannot pass unnoticed.
+pub fn camera_basis(yaw_rad: f64) -> CameraBasis {
+    let (sin_yaw, cos_yaw) = yaw_rad.sin_cos();
+    CameraBasis {
+        forward: [sin_yaw, cos_yaw],
+        right: [-cos_yaw, sin_yaw],
+    }
+}
+
+/// The unit wish direction in world space, from the input and the camera basis at that yaw.
 ///
 /// The reference normalises the input so a diagonal is not faster; below unit length
 /// it is scaled **up** to the unit circle (its `if speed < 1.0 { 1.0 }`), which is
 /// what makes a slight diagonal a full-speed diagonal.
+///
+/// The direction is built from [`camera_basis`] and nothing else: W is the camera's forward, D
+/// its right, and there is no second pair of signs to disagree with.
 pub fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     let length_sq = wish.forward * wish.forward + wish.strafe * wish.strafe;
     let scale = if length_sq <= 0.0 {
@@ -579,16 +606,10 @@ pub fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     };
     let forward = wish.forward * scale;
     let strafe = wish.strafe * scale;
-    let (sin_yaw, cos_yaw) = yaw_rad.sin_cos();
-    // **Right is the camera's right, not its negative.** The camera looks along
-    // `(sin yaw, 0, cos yaw)` (`src/main.ts::placeCamera`), so with the world up its
-    // screen-right is `up × forward` = `(-cos yaw, 0, sin yaw)`. The earlier pairing
-    // moved `+strafe` along `(+cos yaw, 0, -sin yaw)`, which is the opposite vector: D
-    // walked left and A walked right. Measured and reported by Ala on the live page,
-    // 2026-12-10. The fix is here, at the source, and not in the key codes.
+    let basis = camera_basis(yaw_rad);
     (
-        forward * sin_yaw - strafe * cos_yaw,
-        forward * cos_yaw + strafe * sin_yaw,
+        forward * basis.forward[0] + strafe * basis.right[0],
+        forward * basis.forward[1] + strafe * basis.right[1],
     )
 }
 
@@ -769,8 +790,8 @@ fn shark(
 /// vertical, and **no gravity** — a body on a ladder is supported, exactly as a
 /// sharking body is.
 ///
-/// `wish.forward` is the caller's forward, and the caller has already put it in this
-/// file's yaw convention, so climbing is `-forward`: pressing forward climbs up.
+/// `wish.forward` is the camera's forward, because the one basis is `camera_basis` on both
+/// sides of the seam, so forward is up the ladder: pressing W climbs.
 fn climb(
     m: &mut Motion,
     wish: &Wish,
@@ -782,7 +803,7 @@ fn climb(
     world: &impl Collision,
 ) {
     let [bottom, top] = range;
-    let up = -wish.forward;
+    let up = wish.forward;
 
     m.velocity[1] = 0.0;
     m.grounded = false;

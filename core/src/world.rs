@@ -361,11 +361,13 @@ impl World {
             .ladder_at([feet[0] as f32, feet[1] as f32, feet[2] as f32])
             .is_some();
 
-        // The camera looks along `(-sin, -cos)`; the family's forward axis is
-        // `(+sin, +cos)`. So forward is negated at the seam and strafe is not —
-        // negating the yaw instead would flip strafe with it.
+        // **No sign is changed here.** A key's `+1` forward is the camera's forward, because the
+        // page's camera and this wish take both their axes from `motion::camera_basis`, through
+        // `civ_camera_basis`. The negation that used to stand here was a second opinion about
+        // which way the camera looks: A and D were fixed against it, then W and S went backwards
+        // against the page. One basis, taken once.
         let wish = motion::Wish {
-            forward: -(fwd as f64),
+            forward: fwd as f64,
             strafe: strafe as f64,
             sneak: self.crouched,
             // The ABI has no sprint key: the civilian walks.
@@ -439,8 +441,8 @@ impl World {
 
     fn find_near_door(&self) -> i32 {
         let eye = self.eye();
-        let (sy, cy) = (self.yaw.sin(), self.yaw.cos());
-        let (fx, fz) = (-sy, -cy);
+        // The camera's forward, from the one basis and not a fourth copy of it.
+        let [fx, fz] = motion::camera_basis(self.yaw as f64).forward;
         let mut best = -1;
         let mut best_d = REACH as f64;
         for (i, d) in self.doors.iter().enumerate() {
@@ -456,7 +458,7 @@ impl World {
                 continue;
             }
             let flat = (dx * dx + dz * dz).sqrt().max(0.001);
-            if (dx / flat) * (fx as f64) + (dz / flat) * (fz as f64) < 0.35 {
+            if (dx / flat) * fx + (dz / flat) * fz < 0.35 {
                 continue;
             }
             best_d = dist;

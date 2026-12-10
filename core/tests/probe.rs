@@ -72,6 +72,8 @@ fn a_closed_door_stops_the_civilian_and_an_open_one_does_not() {
     // civilian's body and the door, not about two bodies at the same leaf.
     w.entity.feet = [60.0, 0.0, 60.0];
     w.entity.last_known = None;
+    // The spawn, facing the hall door: the camera's forward at yaw pi is -z.
+    w.teleport(0.0, 0.0, 9.5, std::f32::consts::PI);
     walk(&mut w, 4.0, 1.0, 0.0, false);
     let stopped = feet(&w)[2];
     println!("closed door: stopped at z={stopped:.3}");
@@ -90,7 +92,7 @@ fn a_closed_door_stops_the_civilian_and_an_open_one_does_not() {
 #[test]
 fn a_wall_refuses_the_civilian() {
     let mut w = world();
-    w.teleport(-5.0, 0.0, -8.0, std::f32::consts::FRAC_PI_2); // forward = -x
+    w.teleport(-5.0, 0.0, -8.0, -std::f32::consts::FRAC_PI_2); // forward = -x
     settle(&mut w);
     walk(&mut w, 3.0, 1.0, 0.0, false);
     let x = feet(&w)[0];
@@ -102,7 +104,7 @@ fn a_wall_refuses_the_civilian() {
 #[test]
 fn a_closed_barrier_in_the_hall_refuses_the_civilian() {
     let mut w = world();
-    w.teleport(0.0, 0.0, -5.5, std::f32::consts::PI); // forward = +z
+    w.teleport(0.0, 0.0, -5.5, 0.0); // forward = +z
     settle(&mut w);
     walk(&mut w, 3.0, 1.0, 0.0, false);
     println!("hall door: z={:.3}", feet(&w)[2]);
@@ -119,7 +121,7 @@ fn a_closed_barrier_in_the_hall_refuses_the_civilian() {
 #[test]
 fn the_stairs_rise_to_the_gallery() {
     let mut w = world();
-    w.teleport(13.9, 0.0, -13.0, -std::f32::consts::FRAC_PI_2); // forward = +x
+    w.teleport(13.9, 0.0, -13.0, std::f32::consts::FRAC_PI_2); // forward = +x
     settle(&mut w);
     walk(&mut w, 9.0, 1.0, 0.0, false);
     let p = feet(&w);
@@ -134,7 +136,7 @@ fn the_stairs_rise_to_the_gallery() {
 #[test]
 fn the_ladder_climbs_to_the_gallery() {
     let mut w = world();
-    w.teleport(20.1, 0.0, -12.8, 0.0); // forward = -z, inside the ladder volume
+    w.teleport(20.1, 0.0, -12.8, std::f32::consts::PI); // forward = -z, inside the ladder volume
     settle(&mut w);
     walk(&mut w, 4.0, 1.0, 0.0, false);
     println!("ladder: y={:.2} climbing={}", feet(&w)[1], w.climbing);
@@ -150,14 +152,14 @@ fn the_ladder_climbs_to_the_gallery() {
 #[test]
 fn the_duct_needs_a_crouch() {
     let mut w = world();
-    w.teleport(5.5, 0.0, -9.175, -std::f32::consts::FRAC_PI_2); // forward = +x
+    w.teleport(5.5, 0.0, -9.175, std::f32::consts::FRAC_PI_2); // forward = +x
     settle(&mut w);
     walk(&mut w, 4.0, 1.0, 0.0, false);
     let standing_x = feet(&w)[0];
     println!("standing at duct: x={standing_x:.3}");
     assert!(standing_x < 6.7, "a standing civilian entered the duct");
 
-    w.teleport(5.5, 0.0, -9.175, -std::f32::consts::FRAC_PI_2);
+    w.teleport(5.5, 0.0, -9.175, std::f32::consts::FRAC_PI_2);
     walk(&mut w, 14.0, 1.0, 0.0, true);
     let p = feet(&w);
     println!("crouched: x={:.3} z={:.3} crouched={}", p[0], p[2], w.crouched);
@@ -564,7 +566,9 @@ fn each_hiding_place_is_walked_into_and_out_of() {
     for (i, s) in SPOTS.iter().enumerate() {
         // The movement's forward axis is `(-sin yaw, -cos yaw)`, so the way to face a place from
         // its approach is that of the vector between them.
-        let yaw = (-(s.at[0] - s.approach[0])).atan2(-(s.at[2] - s.approach[2])) as f32;
+        // The camera's basis is forward `(sin yaw, cos yaw)`, so a bearing to a point is
+        // `atan2(dx, dz)` and not its negative.
+        let yaw = (s.at[0] - s.approach[0]).atan2(s.at[2] - s.approach[2]) as f32;
         w.teleport(
             s.approach[0] as f32,
             s.approach[1] as f32,
@@ -677,7 +681,7 @@ fn a_civilian_who_plays_well_gets_out_of_the_chase() {
             if (dx * dx + dz * dz).sqrt() < 0.6 {
                 break;
             }
-            w.yaw = (-dx).atan2(-dz) as f32;
+            w.yaw = dx.atan2(dz) as f32;
             w.step(dt as f32, 1.0, 0.0, false, false);
             walked += dt;
         }
@@ -829,7 +833,7 @@ fn a_complete_playthrough_reaches_the_ending() {
             if d < 0.45 {
                 break;
             }
-            w.yaw = (-dx).atan2(-dz) as f32;
+            w.yaw = dx.atan2(dz) as f32;
             w.step(dt as f32, 1.0, 0.0, false, false);
             spent += dt;
         }
@@ -1026,7 +1030,7 @@ fn the_whole_world_can_be_walked_without_getting_stuck() {
                 arrived = true;
                 break;
             }
-            w.yaw = (-dx).atan2(-dz) as f32;
+            w.yaw = dx.atan2(dz) as f32;
             w.step(dt as f32, 1.0, 0.0, false, false);
             t += dt;
         }
@@ -1704,7 +1708,7 @@ fn a_shut_door_is_a_noise_the_entity_walks_to() {
         d.open = 1.0;
         d.target = 1.0;
     }
-    w.teleport(0.0, 0.0, 5.0, 0.0);
+    w.teleport(0.0, 0.0, 5.0, std::f32::consts::PI);
     for _ in 0..20 {
         w.step(dt as f32, 0.0, 0.0, false, false);
     }
@@ -2485,7 +2489,7 @@ fn the_civilian_can_shut_the_locker_and_it_stays_shut() {
         w.doors[locker].open > 0.5,
         "the locker is not left open at the start, so there is nothing to shut"
     );
-    w.teleport(3.3, 0.0, 9.6, -1.5708); // forward = +x, facing the bank
+    w.teleport(3.3, 0.0, 9.6, 1.5708); // forward = +x, facing the bank
     machine_tick(&mut w, 0.3);
     println!("door in reach: {} (the locker is {})", w.near_door, locker);
     assert_eq!(
@@ -2628,7 +2632,7 @@ fn the_shift_board_records_a_shift_that_never_signed() {
 fn the_porter_s_personal_space_is_walkable_from_the_intake_hall() {
     // A personal space that cannot be entered is a picture on a wall, so the door is walked.
     let mut w = world();
-    w.teleport(-3.0, 0.0, 5.7, std::f32::consts::FRAC_PI_2); // forward = -x, into the alcove
+    w.teleport(-3.0, 0.0, 5.7, -std::f32::consts::FRAC_PI_2); // forward = -x, into the alcove
     walk(&mut w, 2.5, 1.0, 0.0, false);
     let feet = w.body.motion.feet;
     println!("walked into the alcove to {:?}", feet);
@@ -3029,52 +3033,55 @@ fn machines_talk_and_change_what_they_do_next() {
     );
 }
 
-/// **D walks to the camera's right and A to its left.** The camera looks along
-/// `(sin yaw, 0, cos yaw)` (`src/main.ts::placeCamera`), so with the world up its screen-right is
-/// `up × forward` = `(-cos yaw, 0, sin yaw)`. Ala played the live page on 2026-12-10 and reported A
-/// and D flipped: the pairing in `wish_direction` was `(+cos yaw, -sin yaw)`, the exact negative.
-/// This test is written in the camera's terms, so it fails on that pairing at both yaws.
+/// **All four keys follow the camera, at four yaws, through the real input seam.**
+///
+/// Ala played the live page on 2026-12-10: D and A were flipped, the pairing in `wish_direction`
+/// was fixed, and the next pass had W and S flipped. Two copies of the basis were the cause, and
+/// the earlier test only checked strafe, so it could not see the forward pair go. This test walks
+/// the whole way a key takes: the page's numbers into `World::step`, one body on the floor of the
+/// intake hall, and the displacement compared with `motion::camera_basis` — the same function the
+/// page's camera is aimed with.
 #[test]
-fn d_moves_to_the_camera_right_and_a_to_its_left() {
-    for yaw in [0.0f64, 1.2f64] {
-        let (sin_yaw, cos_yaw) = yaw.sin_cos();
-        let camera_forward = (sin_yaw, cos_yaw);
-        let camera_right = (-cos_yaw, sin_yaw);
-        assert!(
-            (camera_forward.0 * camera_right.0 + camera_forward.1 * camera_right.1).abs() < 1e-12,
-            "the test's own basis is not square"
-        );
-
-        let (dx, dz) = motion::wish_direction(&Wish { strafe: 1.0, ..Wish::STILL }, yaw);
-        let d_dot = dx * camera_right.0 + dz * camera_right.1;
-        assert!(
-            d_dot > 0.99,
-            "at yaw {yaw}, D moved ({dx:.3}, {dz:.3}); its dot with the camera's right is {d_dot:.3}, not +1"
-        );
-        assert!(
-            d_dot < 1.0 + 1e-9,
-            "at yaw {yaw}, D's wish is longer than one unit: {d_dot}"
-        );
-
-        let (ax, az) = motion::wish_direction(&Wish { strafe: -1.0, ..Wish::STILL }, yaw);
-        let a_dot = ax * camera_right.0 + az * camera_right.1;
-        assert!(
-            a_dot < -0.99,
-            "at yaw {yaw}, A moved ({ax:.3}, {az:.3}); its dot with the camera's right is {a_dot:.3}, not -1"
-        );
-
-        // Forward is the camera's forward, on the axis and on the diagonal.
-        for wish in [
-            Wish { forward: 1.0, ..Wish::STILL },
-            Wish { forward: 1.0, strafe: 1.0, ..Wish::STILL },
-        ] {
-            let (fx, fz) = motion::wish_direction(&wish, yaw);
-            let f_dot = fx * camera_forward.0 + fz * camera_forward.1;
-            assert!(
-                f_dot > 0.7,
-                "at yaw {yaw}, forward kept only {f_dot:.3} of the camera's forward"
+fn the_four_keys_follow_the_camera_basis() {
+    for yaw in [0.0f64, 1.2, -2.2, 3.0] {
+        let basis = motion::camera_basis(yaw);
+        let square = basis.forward[0] * basis.right[0] + basis.forward[1] * basis.right[1];
+        assert!(square.abs() < 1e-12, "the camera basis is not square at yaw {yaw}");
+        let keys: [(&str, f32, f32, [f64; 2], f64); 4] = [
+            ("W", 1.0, 0.0, basis.forward, 1.0),
+            ("S", -1.0, 0.0, basis.forward, -1.0),
+            ("D", 0.0, 1.0, basis.right, 1.0),
+            ("A", 0.0, -1.0, basis.right, -1.0),
+        ];
+        // Every key at every yaw is measured before anything is asserted, so one run names all
+        // four fault lines and not only the first.
+        let mut faults = Vec::new();
+        for (name, fwd, strafe, axis, sign) in keys {
+            let mut w = world();
+            w.teleport(0.0, 0.0, 8.0, yaw as f32);
+            w.body.motion.velocity = [0.0; 3];
+            let from = w.body.motion.feet;
+            for _ in 0..30 {
+                w.step(1.0 / 60.0, fwd, strafe, false, false);
+            }
+            let to = w.body.motion.feet;
+            let (dx, dz) = (to[0] - from[0], to[2] - from[2]);
+            let distance = (dx * dx + dz * dz).sqrt();
+            if distance <= 0.05 {
+                faults.push(format!("{name} at yaw {yaw:.2} did not move: {distance:.3} m"));
+                continue;
+            }
+            let dot = (dx * axis[0] + dz * axis[1]) / distance;
+            println!(
+                "yaw {yaw:+.2} {name}: moved ({dx:+.3}, {dz:+.3}) m, dot with the camera axis {dot:+.4}"
             );
+            if !(dot * sign > 0.99) {
+                faults.push(format!(
+                    "{name} at yaw {yaw:.2}: its dot with the camera's axis is {dot:+.4}, not {sign:+.2}"
+                ));
+            }
         }
+        assert!(faults.is_empty(), "{}", faults.join("\n"));
     }
 }
 

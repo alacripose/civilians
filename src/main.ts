@@ -71,6 +71,7 @@ type Wasm = {
   civ_player_y(): number;
   civ_player_z(): number;
   civ_player_yaw(): number;
+  civ_camera_basis(yaw: number): number;
   civ_player_pitch(): number;
   civ_eye_y(): number;
   civ_drawn_eye_x(): number;
@@ -1007,13 +1008,16 @@ async function main() {
       camPos.set(civ.civ_drawn_eye_x(), civ.civ_drawn_eye_y(), civ.civ_drawn_eye_z());
     }
     camera.position.copy(camPos);
-    const yaw = civ.civ_player_yaw();
+    // The basis is the core's, not a copy: `civ_camera_basis` is the same function the walk
+    // reads, so the view and the keys cannot disagree. Four floats: forward x, forward z,
+    // right x, right z.
+    const basisPtr = civ.civ_camera_basis(civ.civ_player_yaw());
+    const basis = new Float32Array(civ.memory.buffer, basisPtr, 4);
+    const [fwdX, fwdZ] = basis;
     const pitch = civ.civ_player_pitch();
-    const sy = Math.sin(yaw);
-    const cy = Math.cos(yaw);
     const sp = Math.sin(pitch);
     const cp = Math.cos(pitch);
-    camTarget.set(camPos.x + sy * cp, camPos.y + sp, camPos.z + cy * cp);
+    camTarget.set(camPos.x + fwdX * cp, camPos.y + sp, camPos.z + fwdZ * cp);
     camera.up.set(0, 1, 0);
     camera.lookAt(camTarget);
   };

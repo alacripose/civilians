@@ -217,6 +217,27 @@ pub extern "C" fn civ_player_yaw() -> f32 {
     state().yaw
 }
 
+/// The one camera basis: four floats, forward x and z, then right x and z, for a yaw.
+///
+/// `src/main.ts::placeCamera` aims the camera with these two vectors and
+/// `motion::wish_direction` builds the walk from the same function, so W, S, A and D cannot
+/// disagree with the view. The buffer is module-owned, like the brush and machine packs, so the
+/// page reads one place instead of guessing how the basis is written.
+static mut CAMERA_BASIS: [f32; 4] = [0.0; 4];
+
+#[no_mangle]
+pub extern "C" fn civ_camera_basis(yaw: f32) -> *const f32 {
+    let basis = motion::camera_basis(yaw as f64);
+    unsafe {
+        let slot = std::ptr::addr_of_mut!(CAMERA_BASIS);
+        (*slot)[0] = basis.forward[0] as f32;
+        (*slot)[1] = basis.forward[1] as f32;
+        (*slot)[2] = basis.right[0] as f32;
+        (*slot)[3] = basis.right[1] as f32;
+        (*slot).as_ptr()
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn civ_player_pitch() -> f32 {
     state().pitch

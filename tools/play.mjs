@@ -193,7 +193,10 @@ const wrap = (a) => {
   while (a < -Math.PI) a += 2 * Math.PI;
   return a;
 };
-const want = (fx, fz, tx, tz) => Math.atan2(-(tx - fx), -(tz - fz));
+// The camera's basis is forward `(sin yaw, cos yaw)` (`motion::camera_basis`), so the yaw that
+// looks at a point is `atan2(dx, dz)`. The old negative form aimed the page's camera 180 degrees
+// off the walk it was making.
+const want = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
 
 let pointerX = 640;
 async function turn(delta) {
