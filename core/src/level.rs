@@ -21,7 +21,8 @@
 
 use crate::world::{
     Brush, Door, World, KIND_DOOR, KIND_LADDER, KIND_LAMP, KIND_SOLID, MAT_CONCRETE, MAT_DOOR,
-    MAT_GRATE, MAT_LAMP, MAT_STEEL,
+    MAT_FOUNDRY, MAT_GRATE, MAT_LAMP, MAT_LAMP_COOL, MAT_LAMP_RED, MAT_LAMP_SODIUM, MAT_MAP,
+    MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -181,7 +182,56 @@ fn room(
     }
 }
 
+/// A room whose floor carries one rectangular hole, for a shaft a ladder goes through.
+///
+/// `civilians_game_contract.md:1344` needs a layer joined by a ladder, and a ladder through a
+/// solid slab is a shaft with a hole in it: four slabs round the hole, so the floor stays one
+/// floor and the hole is a gap in it, not a second room.
+fn room_with_shaft(
+    l: &mut Level,
+    min: [f32; 3],
+    max: [f32; 3],
+    walls: &[Side],
+    ops: &[Opening],
+    thick: f32,
+    hole: [f32; 4],
+    floor_hole: bool,
+    mat: u8,
+) {
+    let [hx0, hz0, hx1, hz1] = hole;
+    let rings = |y0: f32, y1: f32| {
+        [
+            [min[0], y0, min[2], max[0], y1, hz0],
+            [min[0], y0, hz1, max[0], y1, max[2]],
+            [min[0], y0, hz0, hx0, y1, hz1],
+            [hx1, y0, hz0, max[0], y1, hz1],
+        ]
+    };
+    // `floor_hole` false cuts the hole in the roof instead: a collapsed ceiling is the same
+    // gap in a slab, and `:1347` asks for ruin that is still walkable under it.
+    let whole_slab = |y0: f32, y1: f32| vec![[min[0], y0, min[2], max[0], y1, max[2]]];
+    let (low, high): (Vec<[f32; 6]>, Vec<[f32; 6]>) = if floor_hole {
+        (rings(min[1] - 0.3, min[1]).to_vec(), whole_slab(max[1], max[1] + 0.3))
+    } else {
+        (whole_slab(min[1] - 0.3, min[1]), rings(max[1], max[1] + 0.3).to_vec())
+    };
+    for r in low.into_iter().chain(high) {
+        if r[3] > r[0] && r[5] > r[2] {
+            l.solid([r[0], r[1], r[2]], [r[3], r[4], r[5]], mat);
+        }
+    }
+    for side in walls {
+        wall_with_openings(l, *side, min, max, thick, ops);
+    }
+}
+
 fn slab(l: &mut Level, min: [f32; 3], max: [f32; 3], mat: u8) {
+    l.solid(min, max, mat);
+}
+
+/// A plaque or a plan on a wall: a thin solid with the signage material, so a landmark is a
+/// thing in the world a civilian can see and stand at, `civilians_game_contract.md:279-287`.
+fn sign(l: &mut Level, min: [f32; 3], max: [f32; 3], mat: u8) {
     l.solid(min, max, mat);
 }
 
@@ -213,13 +263,17 @@ fn stairs(
     }
 }
 
-fn lamp(l: &mut Level, at: [f32; 3]) {
+fn lamp_with(l: &mut Level, at: [f32; 3], mat: u8) {
     let _ = l.push(
         [at[0] - 0.22, at[1] - 0.08, at[2] - 0.22],
         [at[0] + 0.22, at[1] + 0.08, at[2] + 0.22],
         KIND_LAMP,
-        MAT_LAMP,
+        mat,
     );
+}
+
+fn lamp(l: &mut Level, at: [f32; 3]) {
+    lamp_with(l, at, MAT_LAMP);
 }
 
 /// The Phase 0 test facility: two rooms joined by a corridor, a machine hall,
@@ -227,13 +281,17 @@ fn lamp(l: &mut Level, at: [f32; 3]) {
 pub fn test_facility() -> World {
     let mut l = Level::new();
 
-    // A — intake hall. Spawn room. North door leads to the corridor.
+    // A — intake hall. Spawn room. North door leads to the corridor; the south wall has
+    // fallen in, and the ruin beyond it is a district, not a doorway to nothing (`:1347`).
     room(
         &mut l,
         [-5.0, 0.0, 4.0],
         [5.0, 3.3, 12.0],
         &[Side::N, Side::S, Side::W, Side::E],
-        &[opening(Side::N, 0.0, 1.6, 0.0, 2.4, true)],
+        &[
+            opening(Side::N, 0.0, 1.6, 0.0, 2.4, true),
+            opening(Side::S, 0.0, 1.8, 0.0, 2.6, false),
+        ],
         0.3,
         true,
     );
@@ -258,6 +316,11 @@ pub fn test_facility() -> World {
         &[
             opening(Side::S, 0.0, 1.6, 0.0, 2.4, true),
             opening(Side::E, -9.175, 0.85, 0.0, 1.15, false),
+            // The pump house's door: a district behind its own door, `:1343`.
+            opening(Side::W, -9.0, 1.6, 0.0, 2.4, true),
+            // A standing route to the stairwell. Measured 2026-12-10: with only the crawl duct
+            // between them, a standing body could not reach the stairwell at all.
+            opening(Side::E, -12.0, 1.6, 0.0, 2.4, true),
         ],
         0.3,
         true,
@@ -283,6 +346,11 @@ pub fn test_facility() -> World {
         &[
             opening(Side::W, -9.175, 0.85, 0.0, 1.15, false),
             opening(Side::E, -12.75, 1.4, 3.9, 6.1, true),
+            // The foundry's door and the duct to its mezzanine, both on this wall.
+            opening(Side::E, -8.0, 1.6, 0.0, 2.4, true),
+            opening(Side::E, -10.6, 1.15, 3.85, 5.0, false),
+            // The standing door from the machine hall, beside the crawl duct.
+            opening(Side::W, -12.0, 1.6, 0.0, 2.4, true),
         ],
         0.3,
         true,
@@ -342,6 +410,195 @@ pub fn test_facility() -> World {
     lamp(&mut l, [17.0, 6.6, -12.4]);
     lamp(&mut l, [23.4, 6.6, -12.0]);
     lamp(&mut l, [23.4, 6.6, -13.4]);
+
+    // ---- Phase 2: the facility's districts, layers, ducts and ruin. ----
+    // `contracts/civilians_game_contract.md:1338`. One set of boxes, no seam (`:1342`); a
+    // district is a wall material, a lamp material and a sign beside its door (`:1343`);
+    // layers are joined by stairs and ladders (`:1344`); the ducts bypass district doors and
+    // need a crouch (`:1345`); the ruin is part of a district that still walks (`:1347`).
+
+    // P — pump house, west of the machine hall, behind the machine hall's west door.
+    room_with_shaft(
+        &mut l,
+        [-26.0, 0.0, -14.0],
+        [-7.0, 4.0, -4.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[
+            opening(Side::E, -9.0, 1.6, 0.0, 2.4, true),
+            opening(Side::W, -9.0, 1.8, 0.0, 2.6, false),
+        ],
+        0.3,
+        [-24.0, -12.0, -18.0, -6.0],
+        true,
+        MAT_PUMP,
+    );
+
+    // The sump under the pump house: a lower layer joined by a ladder, not a lift (`:1344`).
+    room(
+        &mut l,
+        [-25.0, -3.4, -13.0],
+        [-17.0, 0.0, -5.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        // The duct leaves through this wall, so the gap is the duct's own lane.
+        &[opening(Side::E, -10.4, 1.15, 0.0, 1.15, false)],
+        0.3,
+        false,
+    );
+    let _ = l.push(
+        [-21.2, -3.4, -9.8],
+        [-20.0, 0.0, -8.6],
+        KIND_LADDER,
+        MAT_GRATE,
+    );
+
+    // The service duct: 0.85 m wide, 1.15 m clear, from the sump to the foundry's basement. It
+    // passes under two district doors, which is what `:1345` asks a maintenance route to do.
+    room(
+        &mut l,
+        [-17.0, -3.4, -11.0],
+        [27.0, -2.25, -9.85],
+        &[Side::N, Side::S],
+        &[],
+        0.15,
+        // Its own lid. Without one the duct is three metres tall and a standing body walks it;
+        // measured 2026-12-10, `motion::clear` at 1.78 m returned true inside it.
+        true,
+    );
+
+    // The foundry's basement: the duct's far end, reached by its own ladder.
+    room(
+        &mut l,
+        [27.0, -3.4, -16.0],
+        [41.0, -0.3, -4.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::W, -10.4, 1.15, 0.0, 1.15, false)],
+        0.3,
+        false,
+    );
+    let _ = l.push(
+        [33.4, -3.4, -11.6],
+        [34.6, 0.0, -10.4],
+        KIND_LADDER,
+        MAT_GRATE,
+    );
+
+    // F — foundry. Two storeys, its own rust walls and cold working light.
+    room_with_shaft(
+        &mut l,
+        [27.0, 0.0, -16.0],
+        [41.0, 7.2, -4.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[
+            opening(Side::W, -8.0, 1.6, 0.0, 2.4, true),
+            opening(Side::W, -10.6, 1.15, 3.85, 5.0, false),
+        ],
+        0.3,
+        [33.0, -12.0, 35.0, -10.0],
+        true,
+        MAT_FOUNDRY,
+    );
+
+    // The link between the machine hall and the stairwell: a standing corridor beside the crawl
+    // duct, so a district is reachable without crouching through a service route (`:1342`).
+    room(
+        &mut l,
+        [7.0, 0.0, -12.8],
+        [13.0, 2.4, -11.2],
+        &[Side::N, Side::S],
+        &[],
+        0.3,
+        true,
+    );
+
+    // The link between the stairwell and the foundry: six metres of corridor in the same set
+    // of boxes, because two rooms with a door each are not a connected complex (`:1342`).
+    room(
+        &mut l,
+        [21.0, 0.0, -8.8],
+        [27.0, 2.4, -7.2],
+        &[Side::N, Side::S],
+        &[],
+        0.3,
+        true,
+    );
+
+    // The mezzanine: a slab at 3.85 with the stair arriving at its edge, so the climb has
+    // headroom all the way up (`:1344`).
+    slab(&mut l, [27.0, 3.5, -16.0], [34.0, 3.85, -9.95], MAT_STEEL);
+    // The stair is set off the west wall, because its solid mass ran through the door lane:
+    // measured 2026-12-10, a body could not leave the link corridor into the foundry.
+    stairs(&mut l, [29.7, 0.0, -5.0], [0.0, -1.0], 0.45, 0.35, 1.4, 11);
+
+    // The duct from the stairwell gallery to the mezzanine, crouch height like the first.
+    room(
+        &mut l,
+        [21.0, 3.85, -11.18],
+        [27.0, 5.0, -10.02],
+        &[Side::N, Side::S],
+        &[],
+        0.15,
+        true,
+    );
+
+    // R — ruined wing south of the intake hall: the same district's walls, a fallen roof, a
+    // partition with a gap and a rubble ramp a body can still walk over (`:1347`).
+    room_with_shaft(
+        &mut l,
+        [-6.0, 0.0, 12.0],
+        [6.0, 3.3, 23.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::N, 0.0, 1.8, 0.0, 2.6, false)],
+        0.3,
+        [-3.0, 17.0, 1.0, 20.5],
+        false,
+        MAT_RUINED,
+    );
+    slab(&mut l, [-6.0, 0.0, 15.8], [-2.0, 2.6, 16.1], MAT_RUINED);
+    slab(&mut l, [1.0, 0.0, 15.8], [6.0, 2.6, 16.1], MAT_RUINED);
+    slab(&mut l, [2.8, 0.0, 19.0], [5.6, 0.25, 22.2], MAT_CONCRETE);
+    slab(&mut l, [3.2, 0.25, 19.4], [5.2, 0.5, 21.8], MAT_CONCRETE);
+    slab(&mut l, [3.6, 0.5, 19.8], [4.8, 0.75, 21.4], MAT_CONCRETE);
+
+    // The pump house's ruined end: the same district, collapsed, still walkable.
+    room_with_shaft(
+        &mut l,
+        [-34.0, 0.0, -13.0],
+        [-26.0, 3.3, -5.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::E, -9.0, 1.8, 0.0, 2.6, false)],
+        0.3,
+        [-33.0, -12.0, -30.0, -8.0],
+        false,
+        MAT_RUINED,
+    );
+    slab(&mut l, [-32.0, 0.0, -11.0], [-29.0, 1.2, -8.5], MAT_CONCRETE);
+
+    // Signs: a plaque by each district door and a plan on the intake wall. They are the aid a
+    // civilian navigates by, `:279-287`.
+    sign(&mut l, [-7.05, 2.45, -8.3], [-6.85, 2.95, -7.5], MAT_SIGN);
+    sign(&mut l, [26.85, 2.45, -7.3], [27.05, 2.95, -6.5], MAT_SIGN);
+    sign(&mut l, [-1.0, 2.6, 11.85], [1.0, 3.0, 12.05], MAT_SIGN);
+    sign(&mut l, [-4.85, 1.2, 7.6], [-4.65, 2.4, 9.6], MAT_MAP);
+
+    // District light: sodium in the pump house, cold light in the foundry, emergency red in
+    // the ruin.
+    lamp_with(&mut l, [-16.0, 3.7, -9.0], MAT_LAMP_SODIUM);
+    lamp_with(&mut l, [-22.0, 3.7, -12.0], MAT_LAMP_SODIUM);
+    lamp_with(&mut l, [-12.0, 3.7, -6.5], MAT_LAMP_SODIUM);
+    lamp_with(&mut l, [-20.0, 3.7, -6.5], MAT_LAMP_SODIUM);
+    lamp_with(&mut l, [-21.0, -0.6, -9.0], MAT_LAMP_SODIUM);
+    lamp_with(&mut l, [34.0, -1.0, -10.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [34.0, 6.9, -10.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [38.0, 6.9, -7.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [29.0, 6.9, -14.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [31.0, 6.9, -6.5], MAT_LAMP_COOL);
+    lamp_with(&mut l, [38.0, 6.9, -13.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [30.0, -1.0, -13.0], MAT_LAMP_COOL);
+    lamp_with(&mut l, [0.0, 3.0, 16.0], MAT_LAMP_RED);
+    lamp_with(&mut l, [-3.0, 3.0, 21.0], MAT_LAMP_RED);
+    lamp_with(&mut l, [2.5, 3.0, 20.0], MAT_LAMP_RED);
+    lamp_with(&mut l, [-4.0, 3.0, 17.5], MAT_LAMP_RED);
+    lamp_with(&mut l, [-30.0, 3.0, -9.0], MAT_LAMP_RED);
 
     let mut doors = Vec::new();
     for (i, b) in l.brushes.iter().enumerate() {

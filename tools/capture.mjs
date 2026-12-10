@@ -25,6 +25,14 @@ const SHOTS = [
   // What a player sees: the game, and nothing a player was not given.
   { name: 'page', file: '07-player-page.png', query: '', wait: 1500 },
   { name: 'game', file: '08-player-in-game.png', query: '?press=KeyW&hold=40', wait: 2200 },
+  // A still of the player mid-walk on the deployed page: the live base, one held key.
+  { name: 'live-walk', file: '14-live-walk.png', query: '?press=KeyW&hold=40', wait: 2200 },
+  // Phase 2, one still per step: the districts, the layer, the service duct and the ruin.
+  { name: 'pump-house', file: '15-pump-house.png', query: '?shot=pump-house', ready: 'window.__civShotReady === true' },
+  { name: 'foundry', file: '16-foundry.png', query: '?shot=foundry', ready: 'window.__civShotReady === true' },
+  { name: 'mezzanine', file: '17-foundry-mezzanine.png', query: '?shot=foundry-mezzanine', ready: 'window.__civShotReady === true' },
+  { name: 'service-duct', file: '18-service-duct.png', query: '?shot=service-duct', ready: 'window.__civShotReady === true' },
+  { name: 'ruin', file: '19-ruin.png', query: '?shot=ruin', ready: 'window.__civShotReady === true' },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

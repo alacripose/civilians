@@ -56,6 +56,15 @@ const MAT_STEEL = 1;
 const MAT_GRATE = 2;
 const MAT_DOOR = 3;
 const MAT_LAMP = 4;
+// District vocabulary, `civilians_game_contract.md:1343`: walls, signage and lamp tone.
+const MAT_PUMP = 5;
+const MAT_FOUNDRY = 6;
+const MAT_RUINED = 7;
+const MAT_SIGN = 8;
+const MAT_MAP = 9;
+const MAT_LAMP_SODIUM = 10;
+const MAT_LAMP_COOL = 11;
+const MAT_LAMP_RED = 12;
 
 const MAT_COLOR: Record<number, number> = {
   [MAT_CONCRETE]: 0x5f666c,
@@ -63,6 +72,21 @@ const MAT_COLOR: Record<number, number> = {
   [MAT_GRATE]: 0x7ea2b4,
   [MAT_DOOR]: 0xd8ab5e,
   [MAT_LAMP]: 0xffe7b8,
+  [MAT_PUMP]: 0x4d6f6a,
+  [MAT_FOUNDRY]: 0x6d4f44,
+  [MAT_RUINED]: 0x494540,
+  [MAT_SIGN]: 0xe8e3d4,
+  [MAT_MAP]: 0x9cb4c6,
+};
+
+/// What a district's light gives: the panel colour, the light colour, its power and its reach.
+/// A district's light identity is in the world, not in a label the page draws over it (`:285`).
+type LampTone = { bulb: number; light: number; power: number; range: number };
+const LAMP_TONE: Record<number, LampTone> = {
+  [MAT_LAMP]: { bulb: 0xffe7b8, light: 0xffdca8, power: 12, range: 20 },
+  [MAT_LAMP_SODIUM]: { bulb: 0xffc76b, light: 0xffb45a, power: 9, range: 16 },
+  [MAT_LAMP_COOL]: { bulb: 0xdfe9ff, light: 0xcfe0ff, power: 16, range: 24 },
+  [MAT_LAMP_RED]: { bulb: 0xff8a76, light: 0xff6a52, power: 7, range: 12 },
 };
 
 type DoorMesh = { brush: number; mesh: THREE.Mesh; axis: 'x' | 'z'; length: number; center: THREE.Vector3 };
@@ -90,6 +114,13 @@ const SHOTS: Record<string, Shot> = {
   // Under the intake lamp: close enough to reach its switch, eyes up at it, so the still shows
   // the light a lamp gives before and after it is switched.
   'lamp': { pos: [0.0, 0.0, 10.0], yaw: 0.0, pitch: 1.32, crouch: false },
+  // Phase 2 evidence poses. Each stands in the district it shows, facing what the district
+  // is: its wall, its light and its door. `civilians_game_contract.md:1338`.
+  'pump-house': { pos: [-16.5, 0.0, -9.0], yaw: 1.5708, pitch: -0.04, crouch: false },
+  'foundry': { pos: [36.5, 0.0, -8.0], yaw: 3.1416, pitch: -0.04, crouch: false },
+  'foundry-mezzanine': { pos: [33.5, 3.85, -13.0], yaw: 1.5708, pitch: -0.06, crouch: false },
+  'service-duct': { pos: [-10.0, -3.4, -10.4], yaw: -1.5708, pitch: 0.0, crouch: true },
+  'ruin': { pos: [0.0, 0.0, 14.0], yaw: 0.0, pitch: -0.06, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";
@@ -139,6 +170,9 @@ async function loadWasm(): Promise<Wasm> {
 // One mesh and one light per lamp, in brush order, so lamp index i in the core is entry i here.
 let lampMeshes: THREE.Mesh[] = [];
 let lampLights: THREE.PointLight[] = [];
+/// Each lamp's lit power and panel colour, so a switched lamp comes back to its district's own
+/// light and not to one warm value shared by every district.
+let lampTone: Array<{ power: number; bulb: number }> = [];
 
 function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   const count = civ.civ_brush_count();
@@ -161,6 +195,7 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   const doors: DoorMesh[] = [];
   lampMeshes.length = 0;
   lampLights.length = 0;
+  lampTone.length = 0;
   const solidGeo = new Map<string, THREE.BoxGeometry>();
   const boxGeo = (w: number, h: number, d: number) => {
     const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}`;
@@ -189,13 +224,14 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
     const geometry = boxGeo(size[0], size[1], size[2]);
 
     if (kind === KIND_LAMP) {
+      const tone = LAMP_TONE[mat] ?? LAMP_TONE[MAT_LAMP];
       const lamp = new THREE.Mesh(
         geometry,
-        new THREE.MeshBasicMaterial({ color: MAT_COLOR[MAT_LAMP] }),
+        new THREE.MeshBasicMaterial({ color: tone.bulb }),
       );
       lamp.position.copy(center);
       scene.add(lamp);
-      const light = new THREE.PointLight(0xffdca8, 12, 20, 2);
+      const light = new THREE.PointLight(tone.light, tone.power, tone.range, 2);
       light.position.copy(center);
       scene.add(light);
       // The switch lives in the core. The page keeps the two drawn things per lamp, in brush
@@ -203,6 +239,7 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       // save brings it back lit. `civilians_game_contract.md:1335`.
       lampMeshes.push(lamp);
       lampLights.push(light);
+      lampTone.push({ power: tone.power, bulb: tone.bulb });
       continue;
     }
 
@@ -345,8 +382,10 @@ async function main() {
   renderer.setClearColor(0x0a0d10, 1);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0a0d10, 18, 48);
-  scene.add(new THREE.HemisphereLight(0x94a9bd, 0x241f1a, 0.8));
-  scene.add(new THREE.AmbientLight(0x404a52, 0.5));
+  // Enough fill that a district's own walls, doors and lamps read at a glance, without a
+  // bright room look: the fill is the ambience, the district's light is the difference.
+  scene.add(new THREE.HemisphereLight(0x94a9bd, 0x241f1a, 1.0));
+  scene.add(new THREE.AmbientLight(0x404a52, 0.75));
 
   // The family lens: 70 degrees vertical and a 0.1 m near plane (`Camera::standard`,
   // `shploingus-clean/crates/voxel-client/src/camera.rs:96-100`). The far plane stays this
@@ -557,9 +596,10 @@ async function main() {
     const lampCount = civ.civ_lamp_count();
     for (let i = 0; i < lampLights.length && i < lampCount; i++) {
       const on = civ.civ_lamp_on(i) !== 0;
-      lampLights[i].intensity = on ? 12 : 0;
+      const tone = lampTone[i] ?? { power: 12, bulb: MAT_COLOR[MAT_LAMP] };
+      lampLights[i].intensity = on ? tone.power : 0;
       const material = lampMeshes[i].material as THREE.MeshBasicMaterial;
-      material.color.set(on ? MAT_COLOR[MAT_LAMP] : 0x1c1f22);
+      material.color.set(on ? tone.bulb : 0x1c1f22);
     }
   };
 

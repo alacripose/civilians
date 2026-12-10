@@ -41,7 +41,11 @@ fn feet(w: &World) -> [f32; 3] {
 fn the_facility_builds_with_doors() {
     let w = world();
     assert!(w.brushes.len() > 60, "brushes: {}", w.brushes.len());
-    assert_eq!(w.doors.len(), 3, "doors: {}", w.doors.len());
+    // Every door brush has its state and no state lacks a leaf. The count is the level's, so a
+    // district that adds a door does not have to edit this number: the invariant does not move.
+    let leaves = w.brushes.iter().filter(|b| b.kind == KIND_DOOR).count();
+    assert_eq!(w.doors.len(), leaves, "doors {} leaves {}", w.doors.len(), leaves);
+    assert!(leaves >= 3, "doors: {leaves}");
     assert_eq!(w.pack.len(), w.brushes.len() * 9, "pack: {}", w.pack.len());
     println!(
         "brushes={} doors={} pack_floats={}",
@@ -242,5 +246,203 @@ fn the_ladder_top_and_the_gallery_surface() {
                 b.kind, b.min[0], b.min[1], b.min[2], b.max[0], b.max[1], b.max[2], r - plan, v
             );
         }
+    }
+}
+
+// ---- Phase 2 — facility blockout. `contracts/civilians_game_contract.md:1338`. ----
+//
+// `:1342` one connected complex, `:1343` districts with their own vocabulary, `:1344` vertical
+// layers joined by stairs and ladders, `:1345` ducts that bypass district doors and need a
+// crouch, `:1347` pristine and ruined parts of one district that still walk. Each claim is
+// measured on the authored level with the same collision the body uses, not read off a list.
+
+use civilians_core::motion;
+use civilians_core::motion::Collision;
+
+const STEP: f64 = 0.25;
+
+fn cell(x: f64, z: f64, y: f64) -> (i32, i32, i32) {
+    (
+        (x / STEP).round() as i32,
+        (z / STEP).round() as i32,
+        (y * 8.0).round() as i32,
+    )
+}
+
+fn ladder_top(w: &World, x: f64, z: f64, above: f64) -> Option<f64> {
+    for b in &w.brushes {
+        if b.kind != KIND_LADDER {
+            continue;
+        }
+        if x > (b.min[0] as f64) - 0.2
+            && x < (b.max[0] as f64) + 0.2
+            && z > (b.min[2] as f64) - 0.2
+            && z < (b.max[2] as f64) + 0.2
+            && (b.max[1] as f64) > above + 0.1
+        {
+            return Some(b.max[1] as f64);
+        }
+    }
+    None
+}
+
+/// Flood the standing body's space from the spawn. A district is connected when the fill gets
+/// there, which is what `:1342` means by no artificial level transition.
+fn flood_standing(w: &World) -> Vec<(f64, f64, f64)> {
+    use std::collections::{HashSet, VecDeque};
+    let mut seen: HashSet<(i32, i32, i32)> = HashSet::new();
+    let mut list: Vec<(f64, f64, f64)> = Vec::new();
+    let mut queue: VecDeque<(f64, f64, f64)> = VecDeque::new();
+    let start = (0.0, 9.5, 0.0);
+    seen.insert(cell(start.0, start.1, start.2));
+    list.push(start);
+    queue.push_back(start);
+    while let Some((x, z, y)) = queue.pop_front() {
+        for (dx, dz) in [(STEP, 0.0), (-STEP, 0.0), (0.0, STEP), (0.0, -STEP)] {
+            let (nx, nz) = (x + dx, z + dz);
+            if let Some(top) = ladder_top(w, nx, nz, y) {
+                if motion::clear(w, [nx, top, nz], motion::BODY_HEIGHT)
+                    && seen.insert(cell(nx, nz, top))
+                {
+                    list.push((nx, nz, top));
+                    queue.push_back((nx, nz, top));
+                }
+            }
+            let Some(floor) = w.floor_under(nx, nz, y + 1.2) else {
+                continue;
+            };
+            if !motion::clear(w, [nx, floor, nz], motion::BODY_HEIGHT) {
+                continue;
+            }
+            if seen.insert(cell(nx, nz, floor)) {
+                list.push((nx, nz, floor));
+                queue.push_back((nx, nz, floor));
+            }
+        }
+    }
+    list
+}
+
+fn reached(cells: &[(f64, f64, f64)], x: f64, z: f64, y: f64) -> bool {
+    cells.iter().any(|(cx, cz, cy)| {
+        (cx - x).abs() <= 0.4 && (cz - z).abs() <= 0.4 && (cy - y).abs() <= 0.3
+    })
+}
+
+#[test]
+fn every_district_is_reachable_from_the_spawn() {
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let cells = flood_standing(&w);
+    println!("flood cells: {}", cells.len());
+    let places = [
+        ("pump house", -16.0, -9.0, 0.0),
+        ("sump", -21.0, -9.0, -3.4),
+        ("foundry basement", 34.0, -8.0, -3.4),
+        ("foundry floor", 38.0, -7.0, 0.0),
+        ("foundry mezzanine", 30.0, -12.0, 3.85),
+        ("stairwell gallery", 23.0, -12.0, 3.9),
+        ("ruined wing", 0.0, 19.0, 0.0),
+        ("pump house ruin", -30.0, -6.0, 0.0),
+    ];
+    println!(
+        "bounds x {:?}..{:?} z {:?}..{:?}",
+        cells.iter().map(|c| c.0).fold(f64::MAX, f64::min),
+        cells.iter().map(|c| c.0).fold(f64::MIN, f64::max),
+        cells.iter().map(|c| c.1).fold(f64::MAX, f64::min),
+        cells.iter().map(|c| c.1).fold(f64::MIN, f64::max),
+    );
+    let mut missing = Vec::new();
+    for (name, x, z, y) in places {
+        let ok = reached(&cells, x, z, y);
+        println!("{name}: {ok}");
+        if !ok {
+            missing.push(name);
+        }
+    }
+    assert!(missing.is_empty(), "not reachable: {missing:?}");
+}
+
+#[test]
+fn the_service_duct_takes_a_crouch() {
+    let w = world();
+    let inside = [0.0, -3.4, -10.4];
+    assert!(
+        w.floor_under(inside[0], inside[2], -2.0).is_some(),
+        "the duct has no floor"
+    );
+    println!(
+        "standing clear={} crouched clear={}",
+        motion::clear(&w, inside, motion::BODY_HEIGHT),
+        motion::clear(&w, inside, motion::height_for(true))
+    );
+    assert!(
+        !motion::clear(&w, inside, motion::BODY_HEIGHT),
+        "a standing body fits the 1.15 m duct"
+    );
+    assert!(
+        motion::clear(&w, inside, motion::height_for(true)),
+        "a crouched body does not fit the duct"
+    );
+    let first = [10.0, 0.0, -9.2];
+    assert!(
+        !motion::clear(&w, first, motion::BODY_HEIGHT),
+        "the first duct admits a standing body"
+    );
+
+    // The whole service run, crouched: the route is continuous, not a pocket of clear air.
+    let crouch = motion::height_for(true);
+    let mut x = -16.0;
+    let mut reached = 0;
+    while x <= 26.0 {
+        let feet = [x, -3.4, -10.4];
+        assert!(
+            motion::clear(&w, feet, crouch),
+            "the duct is blocked at x={x}"
+        );
+        reached += 1;
+        x += 1.0;
+    }
+    println!("service duct: {reached} stations clear at crouch height");
+    assert!(reached >= 40, "stations: {reached}");
+}
+
+#[test]
+fn the_ruined_part_of_a_district_is_walkable() {
+    let w = world();
+    for (x, z) in [
+        (0.0, 18.0),
+        (2.0, 20.0),
+        (4.0, 21.0),
+        (-3.0, 21.0),
+        (-30.0, -9.0),
+        (-22.0, -7.0),
+    ] {
+        let floor = w.floor_under(x, z, 5.0).expect("a floor in the ruin");
+        let clear = motion::clear(&w, [x, floor, z], motion::BODY_HEIGHT);
+        println!("ruin {x},{z}: floor {floor:.3} clear={clear}");
+        assert!(clear, "blocked at {x},{z}");
+    }
+}
+
+#[test]
+fn each_district_carries_its_own_materials() {
+    let w = world();
+    let count = |mat: u8| w.brushes.iter().filter(|b| b.mat == mat).count();
+    for (name, mat) in [
+        ("pump walls", MAT_PUMP),
+        ("foundry walls", MAT_FOUNDRY),
+        ("ruined walls", MAT_RUINED),
+        ("signage", MAT_SIGN),
+        ("plan", MAT_MAP),
+        ("sodium light", MAT_LAMP_SODIUM),
+        ("cold light", MAT_LAMP_COOL),
+        ("red light", MAT_LAMP_RED),
+    ] {
+        println!("{name}: {}", count(mat));
+        assert!(count(mat) > 0, "{name} absent");
     }
 }

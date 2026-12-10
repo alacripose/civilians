@@ -31,6 +31,21 @@ pub const MAT_GRATE: u8 = 2;
 pub const MAT_DOOR: u8 = 3;
 pub const MAT_LAMP: u8 = 4;
 
+// **District vocabulary.** `contracts/civilians_game_contract.md:1343` asks a district to
+// carry its own wall, door and light identity. A district is a material for its walls, a
+// material for its lamps and a sign by its door, so the difference is in the world and not
+// in a label the page draws over it (`:285` allows no screen element).
+pub const MAT_PUMP: u8 = 5;
+pub const MAT_FOUNDRY: u8 = 6;
+pub const MAT_RUINED: u8 = 7;
+/// Institutional signage: a plaque beside a door and a plan on a wall, `:279-287`.
+pub const MAT_SIGN: u8 = 8;
+pub const MAT_MAP: u8 = 9;
+/// Lamp materials, one per district's light: sodium, cold working light, emergency red.
+pub const MAT_LAMP_SODIUM: u8 = 10;
+pub const MAT_LAMP_COOL: u8 = 11;
+pub const MAT_LAMP_RED: u8 = 12;
+
 /// Kept: the door's slide rate is this world's, not the movement's.
 pub const DOOR_SPEED: f32 = 1.7;
 /// How far the eye may be from a door's centre and still reach it, in metres.
