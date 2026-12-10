@@ -202,6 +202,11 @@ function mountDom(): void {
     if (!el) {
       el = document.createElement('div');
       el.id = id;
+      // A slot the game paints is a surface, so it carries the family contour. The
+      // runtime refuses a painted element with no `data-contour` and strips its paint
+      // (`surface-not-nine-slice`), which is why a readout with its own background was
+      // refused by the page's own audit.
+      el.dataset.contour = 'card';
       body.append(el);
     }
     return el;
