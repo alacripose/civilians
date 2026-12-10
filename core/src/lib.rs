@@ -2,6 +2,7 @@
 
 pub mod level;
 pub mod motion;
+pub mod save;
 pub mod world;
 
 pub use world::*;
@@ -146,6 +147,47 @@ pub extern "C" fn civ_drawn_eye_y() -> f32 {
 #[no_mangle]
 pub extern "C" fn civ_sound_loss(ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32) -> f32 {
     state().sound_loss([ax, ay, az], [bx, by, bz])
+}
+
+/// The save and load foundation (`civilians_game_contract.md:1321`). The page writes the
+/// bytes from `civ_save` into its own storage and hands them back to `civ_load`, so a
+/// reloaded page continues from the pose it left. The buffer lives here so the renderer
+/// reads it once instead of copying it twice.
+static mut SAVE_BLOB: Option<Vec<u8>> = None;
+
+#[no_mangle]
+pub extern "C" fn civ_save() -> u32 {
+    let blob = save::save(state());
+    let len = blob.len() as u32;
+    unsafe {
+        SAVE_BLOB = Some(blob);
+    }
+    len
+}
+
+#[no_mangle]
+pub extern "C" fn civ_save_ptr() -> *const u8 {
+    unsafe {
+        // Reached through the static's address, not through a shared reference to it: a
+        // reference to a mutable static is what the compiler warns about, and the pointer
+        // is all the caller wants.
+        let slot = std::ptr::addr_of!(SAVE_BLOB);
+        match (*slot).as_ref() {
+            Some(blob) => blob.as_ptr(),
+            None => std::ptr::null(),
+        }
+    }
+}
+
+/// Load a blob written by `civ_save`. Returns 0 for a blob the core does not know, and in
+/// that case nothing in the world changes.
+#[no_mangle]
+pub extern "C" fn civ_load(ptr: *const u8, len: u32) -> u32 {
+    if ptr.is_null() || len == 0 {
+        return 0;
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
+    u32::from(save::load(state(), bytes))
 }
 
 #[no_mangle]
