@@ -640,11 +640,22 @@ pub fn test_facility() -> World {
         0.3,
         true,
     );
-    slab(&mut l, [-8.6, 0.0, 4.9], [-7.6, 0.35, 6.5], MAT_PERSONAL_WOOD);
+    // A bunk on four legs, not one solid box: a solid box has no space under it, and the tin
+    // under this one is the point of it (`:1391`). Measured 2026-12-10: a boxed bunk hid its own
+    // discovery inside its own geometry.
+    for (x, z) in [(-8.6f32, 4.9f32), (-7.8, 4.9), (-8.6, 6.3), (-7.8, 6.3)] {
+        slab(&mut l, [x, 0.0, z], [x + 0.2, 0.35, z + 0.2], MAT_PERSONAL_WOOD);
+    }
     slab(&mut l, [-8.6, 0.35, 4.9], [-7.6, 0.5, 6.5], MAT_PERSONAL_CLOTH);
-    slab(&mut l, [-6.6, 0.0, 5.0], [-6.1, 0.45, 5.5], MAT_PERSONAL_TIN);
-    slab(&mut l, [-6.4, 0.0, 5.9], [-6.0, 0.45, 6.3], MAT_PERSONAL_WOOD);
+    // Clear of the lane a machine walks through the doorway at z 5.7: measured 2026-12-10, a
+    // tin's corner at z 5.5 held the porter at the threshold for two minutes.
+    slab(&mut l, [-6.6, 0.0, 4.95], [-6.1, 0.45, 5.35], MAT_PERSONAL_TIN);
+    slab(&mut l, [-6.0, 0.0, 4.95], [-5.6, 0.45, 5.35], MAT_PERSONAL_WOOD);
+    slab(&mut l, [-6.5, 0.0, 6.2], [-6.1, 0.45, 6.6], MAT_PERSONAL_WOOD);
     slab(&mut l, [-7.2, 1.4, 4.62], [-6.8, 2.0, 4.78], MAT_PERSONAL_CLOTH);
+    // Under the bunk, below the frame: a tin somebody put there and did not come back for.
+    // `:1391` optional discovery, found by going in and looking down.
+    slab(&mut l, [-8.2, 0.02, 5.2], [-7.9, 0.18, 5.5], MAT_PERSONAL_TIN);
     lamp_with(&mut l, [-7.5, 2.6, 5.7], MAT_LAMP_PERSONAL);
 
     // The fitter's alcove, north of the pump house.

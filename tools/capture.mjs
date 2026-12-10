@@ -52,6 +52,8 @@ const SHOTS = [
   // Phase 4 step 4: the locker shut with a real E at the leaf, then found shut after a reload.
   { name: 'locker-shut', file: '26-locker-shut.png', query: '?shot=locker&press=KeyE', ready: SHOT_READY },
   { name: 'locker-reload', file: '27-locker-after-reload.png', query: '?shot=locker', ready: SHOT_READY },
+  // Phase 4 step 5: crouched at the tin under the porter's bunk.
+  { name: 'discovery', file: '28-hidden-tin.png', query: '?shot=discovery', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

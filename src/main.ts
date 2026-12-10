@@ -167,6 +167,9 @@ const SHOTS: Record<string, Shot> = {
   'records': { pos: [2.6, 0.0, 8.4], yaw: 1.62, pitch: 0.0, crouch: false },
   // The locker bank from the floor, at the reach of a hand: the civilian can shut the open leaf.
   'locker': { pos: [3.3, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
+  // Down on the floor of the porter's alcove, at the tin under the bunk: `:1391` a discovery that
+  // is not on the way.
+  'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
 };
 
 const SAVE_KEY = "civilians.save";

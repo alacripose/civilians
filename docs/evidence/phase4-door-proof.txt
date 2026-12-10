@@ -1,0 +1,4 @@
+Phase 4 - environmental narrative, :1382 to :1402. Steps 1-5: personal spaces (23), institutional traces (24), records that disagree (25), the locker the civilian can shut and keep shut (26, 27), the tin under the bunk and the machine that goes home (28).
+Every probe is a kept test in core/tests/probe.rs; every evidence file is written through the office door with a dual-signed receipt; every still is captured from the built page.
+NO WORDS: no player-facing text exists in any of these rooms. The family writer is not reachable from this machine, so nothing was invented and the spaces carry objects and counts only.
+Stills: 23-personal-space.png, 24-institutional-traces.png, 25-records-disagree.png, 26-locker-shut.png, 27-locker-after-reload.png, 28-hidden-tin.png.

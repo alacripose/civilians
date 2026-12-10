@@ -510,6 +510,194 @@ fn each_machine_has_a_personal_space_with_its_own_belongings() {
 }
 
 #[test]
+fn the_tin_under_the_bunk_is_only_found_by_going_in() {
+    // `:1391` optional discoveries: a thing that is not on the way, under the bunk and below its
+    // frame, so it is found by entering the room and looking down.
+    use civilians_core::world::{HIDDEN_TIN, MAT_PERSONAL_TIN, PORTER_BUNK};
+    let w = world();
+    let hidden: Vec<_> = w
+        .brushes
+        .iter()
+        .filter(|b| {
+            if b.mat != MAT_PERSONAL_TIN {
+                return false;
+            }
+            let c = [
+                (b.min[0] + b.max[0]) * 0.5,
+                (b.min[1] + b.max[1]) * 0.5,
+                (b.min[2] + b.max[2]) * 0.5,
+            ];
+            (c[0] - HIDDEN_TIN[0]).abs() < 0.1 && (c[2] - HIDDEN_TIN[2]).abs() < 0.1
+        })
+        .collect();
+    let (bunk_min, bunk_max) = PORTER_BUNK;
+    println!(
+        "tin under the bunk: {} brush(es), centre y {:.2}",
+        hidden.len(),
+        hidden
+            .first()
+            .map(|b| (b.min[1] + b.max[1]) * 0.5)
+            .unwrap_or(-1.0)
+    );
+    assert_eq!(hidden.len(), 1, "the hidden tin is not in the world");
+    let tin = hidden[0];
+    let (cx, cy, cz) = (
+        (tin.min[0] + tin.max[0]) * 0.5,
+        (tin.min[1] + tin.max[1]) * 0.5,
+        (tin.min[2] + tin.max[2]) * 0.5,
+    );
+    assert!(
+        cx > bunk_min[0] && cx < bunk_max[0] && cz > bunk_min[2] && cz < bunk_max[2],
+        "the tin is not under the bunk: {cx:.2} {cz:.2}"
+    );
+    assert!(
+        cy < 0.25,
+        "the tin stands above the bunk frame, so it is visible from the door: y {cy:.2}"
+    );
+}
+
+#[test]
+fn a_machine_returns_to_its_own_room() {
+    // `:1392` revisitation: the porter's route goes home and comes back out through the doorway.
+    // `:1393` machine relationships tied to physical spaces: the room is the place it answers for.
+    use civilians_core::world::PERSONAL_SPACES;
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    for (i, machine) in w.machines.list.iter().enumerate() {
+        let (min, max) = PERSONAL_SPACES[i];
+        println!(
+            "{} {}: home {:?}, room {:?}..{:?}",
+            machine.role.name(),
+            machine.name,
+            machine.home,
+            min,
+            max
+        );
+        assert!(
+            (machine.home[0] as f32) > min[0]
+                && (machine.home[0] as f32) < max[0]
+                && (machine.home[2] as f32) > min[2]
+                && (machine.home[2] as f32) < max[2],
+            "{}'s home is not inside its own room",
+            machine.name
+        );
+    }
+    w.advance_unobserved(300.0);
+    let home = w.machines.list[0].home;
+    let visited_room = w.machines.list[0].met.iter().any(|p| {
+        (p[0] - home[0]).abs() < 1.0 && (p[2] - home[2]).abs() < 1.0
+    });
+    println!(
+        "porter has been in its room: {visited_room}; places it remembers: {}",
+        w.machines.list[0].met.len()
+    );
+    assert!(
+        visited_room,
+        "the porter never came back to its own room in five minutes"
+    );
+}
+
+#[test]
+fn a_relationship_is_tied_to_the_place_it_formed_at() {
+    // `:1393` machine relationships tied to physical spaces. The porter and the sweeper know each
+    // other because their routes share places, and the affinity is the count of those places.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(180.0);
+    let porter = &w.machines.list[0];
+    let sweeper = &w.machines.list[2];
+    let shared: Vec<[f64; 3]> = porter
+        .met
+        .iter()
+        .filter(|p| {
+            sweeper
+                .met
+                .iter()
+                .any(|q| (q[0] - p[0]).abs() < 0.5 && (q[2] - p[2]).abs() < 0.5)
+        })
+        .copied()
+        .collect();
+    let affinity = porter
+        .knows
+        .iter()
+        .find(|(id, _)| *id == sweeper.id)
+        .map(|(_, a)| *a)
+        .unwrap_or(0);
+    println!("shared places {:?}; porter's affinity for the sweeper {affinity}", shared);
+    assert!(!shared.is_empty(), "the two machines share no place, so nothing ties them");
+    assert_eq!(
+        affinity as usize,
+        shared.len(),
+        "the affinity is not the count of the places they share"
+    );
+    // Each shared place is on both routes, so the tie is a place in the level and not a number.
+    for place in &shared {
+        let on_porter = porter
+            .stops
+            .iter()
+            .any(|s| (s[0] - place[0]).abs() < 0.5 && (s[2] - place[2]).abs() < 0.5);
+        let on_sweeper = sweeper
+            .stops
+            .iter()
+            .any(|s| (s[0] - place[0]).abs() < 0.5 && (s[2] - place[2]).abs() < 0.5);
+        assert!(
+            on_porter && on_sweeper,
+            "the shared place {place:?} is not on both routes"
+        );
+    }
+}
+
+#[test]
+fn the_records_still_disagree_after_the_room_is_searched() {
+    // `:1402` some mysteries remain ambiguous after investigation. The civilian shuts the locker
+    // and walks the room; the two records of the shift are read again and still do not agree.
+    use civilians_core::world::{MAT_TRACE_CARD, MAT_TRACE_PEG};
+    let mut w = world();
+    let count = |w: &World, mat: u8, min: [f32; 3], max: [f32; 3]| -> usize {
+        w.brushes
+            .iter()
+            .filter(|b| {
+                let (cx, cy, cz) = (
+                    (b.min[0] + b.max[0]) * 0.5,
+                    (b.min[1] + b.max[1]) * 0.5,
+                    (b.min[2] + b.max[2]) * 0.5,
+                );
+                b.mat == mat
+                    && cx > min[0] && cx < max[0]
+                    && cy > min[1] && cy < max[1]
+                    && cz > min[2] && cz < max[2]
+            })
+            .count()
+    };
+    let before = (
+        count(&w, MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]),
+        count(&w, MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]),
+    );
+    // The investigation: the civilian walks the room and shuts the locker.
+    w.teleport(3.3, 0.0, 9.6, -1.5708);
+    machine_tick(&mut w, 0.3);
+    let _ = w.interact();
+    machine_tick(&mut w, 2.0);
+    walk(&mut w, 1.0, 0.0, 1.0, false);
+    let after = (
+        count(&w, MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]),
+        count(&w, MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]),
+    );
+    println!("pegs/cards before {before:?}, after the search {after:?}");
+    assert_eq!(before, after, "the search changed the records, which it should not");
+    assert!(
+        after.0 / 4 != after.1,
+        "the search resolved the contradiction, so nothing is ambiguous"
+    );
+}
+
+#[test]
 fn the_civilian_can_shut_the_locker_and_it_stays_shut() {
     // `:1390` persistent room changes, acceptance `:1400` civilian actions can permanently change
     // a room. The locker was left open; the civilian stands at it, shuts it, and finds it shut
@@ -1022,9 +1210,10 @@ fn machines_talk_and_change_what_they_do_next() {
         d.open = 1.0;
         d.target = 1.0;
     }
-    // The civilian stands in the intake hall, between the porter and the sweeper.
+    // The civilian stands in the intake hall, between the porter and the sweeper. Six minutes,
+    // because the porter's loop now goes home through its alcove and takes longer to come round.
     w.teleport(0.0, 0.0, 7.6, 0.0);
-    w.advance_unobserved(180.0);
+    w.advance_unobserved(400.0);
     for machine in &w.machines.list {
         println!(
             "{} {}: style {:?}, turns {}, agreements {}, talking {:.1} s",

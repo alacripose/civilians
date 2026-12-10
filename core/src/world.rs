@@ -80,6 +80,11 @@ pub const LOCKERS: u32 = 3;
 pub const LOCKERS_OPEN: u32 = 1;
 /// Where the open locker's leaf hangs, so a test can stand at it and find the door it belongs to.
 pub const LOCKER_DOOR: [f32; 3] = [4.45, 0.65, 9.6];
+/// A tin under the porter's bunk: `:1391` optional discovery. It is inside the bunk's footprint and
+/// below the frame, so it is found by going in and looking down, not by standing at the door.
+pub const HIDDEN_TIN: [f32; 3] = [-8.05, 0.10, 5.35];
+/// The bunk the tin lies under, so a test can state that the tin is under it and not beside it.
+pub const PORTER_BUNK: ([f32; 3], [f32; 3]) = ([-8.6, 0.0, 4.9], [-7.6, 0.5, 6.5]);
 
 /// The floor of each personal space, in the order of the machines: the porter's alcove off the
 /// intake hall, the fitter's off the pump house, the sweeper's off the foundry. The regions are

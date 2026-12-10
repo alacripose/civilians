@@ -1,0 +1,8 @@
+Phase 4 step 5 - optional discovery, revisitation and relationships tied to places. civilians_game_contract.md:1391, :1392, :1393; acceptance :1401 and :1402.
+Probe: cargo test --release --test probe the_tin_under_the_bunk_is_only_found_by_going_in
+tin under the bunk: 1 brush, centre y 0.10, inside the bunk footprint and below its frame. The bunk is four legs, not a solid box, so the space under it is real (measured 2026-12-10: a boxed bunk hid its own discovery).
+Probe: a_machine_returns_to_its_own_room. home [-7.0, 0.0, 5.7] inside its room [-8.9..-5.1, 4.7..6.7]; a second room per machine; after five minutes the porter has been in its room: true, and it remembers 7 places.
+Probe: a_relationship_is_tied_to_the_place_it_formed_at. shared places [[0.0, 0.0, 6.5], [0.0, 0.0, 2.0], [0.0, 0.0, -5.0]]; porter's affinity for the sweeper 3, and each shared place is on both routes.
+Probe: the_records_still_disagree_after_the_room_is_searched. pegs/cards before (8, 4), after the search (8, 4): the search changes nothing and the contradiction stays.
+NO WORDS: every trace is an object or a count. No note, label or tally is written, because the family writer is not reachable from this machine.
+Still: docs/evidence/28-hidden-tin.png, crouched at the tin under the bunk; 23-personal-space.png is re-taken with the bunk on legs.

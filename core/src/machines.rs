@@ -157,6 +157,10 @@ pub struct Machine {
     pub style: Style,
     /// Seconds the machines' own clock had run when it last spoke.
     pub since_talk: f64,
+    /// The same, for the last time it spoke to the civilian. A person and another machine are two
+    /// channels: measured 2026-12-10, one shared cooldown let the civilian's presence at the porter's
+    /// start silence the porter to every other machine for the whole run.
+    pub since_civilian: f64,
     /// Seconds left in the exchange it is in, for the drawn posture.
     pub talking: f64,
     /// Turns it has taken and turns another machine agreed to.
@@ -166,6 +170,9 @@ pub struct Machine {
     /// a conversation. Cleared when it arrives; not part of the save, so a reload drops a pending
     /// detour and keeps the route.
     pub detour: Option<[f64; 3]>,
+    /// The room this machine keeps for itself: `:1393` a relationship is tied to a physical space,
+    /// and this is the space the machine answers for. `:1392` revisitation: the route goes home.
+    pub home: [f64; 3],
     /// The job it was given. `:1361`.
     pub duty: &'static str,
     /// The responsibility it keeps that the job does not cover, if it has one. `:1377`.
@@ -226,10 +233,12 @@ impl Machine {
         Self {
             style,
             since_talk: 1.0e9,
+            since_civilian: 1.0e9,
             talking: 0.0,
             talks: 0,
             agreements: 0,
             detour: None,
+            home: [0.0; 3],
             duty,
             personal: None,
             ritual: None,
@@ -294,6 +303,12 @@ impl Machines {
                     vec![
                         [0.0, 0.0, 8.6],
                         // The stop the sweeper also works: the place where they know each other.
+                        [0.0, 0.0, 6.5],
+                        // Home: the alcove west of the hall, through its own doorway and back out
+                        // again, so the machine revisits the room it keeps (`:1392`).
+                        [-4.0, 0.0, 5.7],
+                        [-7.4, 0.0, 5.7],
+                        [-4.0, 0.0, 5.7],
                         [0.0, 0.0, 6.5],
                         [0.0, 0.0, 2.0],
                         [0.0, 0.0, -5.0],
@@ -367,6 +382,19 @@ impl Machines {
         });
         // Vesna is the mundane machine `:1379` names: a porter with a route, a load and no secret.
         // Her `personal` and `ritual` stay empty on purpose.
+        // Each machine answers for the room the level built for it, `:1393`.
+        for (machine, space) in machines
+            .list
+            .iter_mut()
+            .zip(crate::world::PERSONAL_SPACES.iter())
+        {
+            let (min, max) = *space;
+            machine.home = [
+                ((min[0] + max[0]) * 0.5) as f64,
+                min[1] as f64,
+                ((min[2] + max[2]) * 0.5) as f64,
+            ];
+        }
         machines
     }
 
@@ -377,6 +405,7 @@ impl Machines {
         self.clock += dt;
         for machine in &mut self.list {
             machine.since_talk += dt;
+            machine.since_civilian += dt;
             machine.talking = (machine.talking - dt).max(0.0);
             // The rest of the loop is below; the block is kept flat so the borrow stays simple.
             if machine.wait > 0.0 {
@@ -562,7 +591,7 @@ impl Machines {
             let gap = ((machine.feet[0] - civilian[0]).powi(2)
                 + (machine.feet[2] - civilian[2]).powi(2))
             .sqrt();
-            if gap > 2.2 || machine.talking > 0.0 || machine.since_talk < 20.0 {
+            if gap > 2.2 || machine.talking > 0.0 || machine.since_civilian < 20.0 {
                 continue;
             }
             let topic = match machine.role {
@@ -572,7 +601,7 @@ impl Machines {
             };
             machine.talking = 3.0;
             machine.talks += 1;
-            machine.since_talk = 0.0;
+            machine.since_civilian = 0.0;
             machine.facing = (civilian[2] - machine.feet[2]).atan2(civilian[0] - machine.feet[0]);
             fresh.push(Exchange {
                 at: self.clock,
