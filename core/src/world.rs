@@ -60,6 +60,25 @@ pub const MAT_PERSONAL_TIN: u8 = 17;
 /// A low, warm light for a room somebody keeps for themselves.
 pub const MAT_LAMP_PERSONAL: u8 = 18;
 
+// **Institutional traces.** `civilians_game_contract.md:1387` asks for traces of the institution.
+// A trace is a count in the world: a peg in a slot, a card in a rack, a locker left open. No words,
+// so nothing here is a name or a number written on a board.
+pub const MAT_TRACE_BOARD: u8 = 19;
+pub const MAT_TRACE_PEG: u8 = 20;
+pub const MAT_TRACE_CARD: u8 = 21;
+pub const MAT_TRACE_LOCKER: u8 = 22;
+
+/// Slots the shift board has, and the pegs that are in them: a bottom row that never signed. The
+/// numbers are the record, so they are here where a test and the level both read them.
+pub const SHIFT_SLOTS: u32 = 12;
+pub const SHIFT_PEGS: u32 = 8;
+/// Slots in the card rack, and the cards punched. The two counts disagree on purpose, `:1389`.
+pub const PUNCH_SLOTS: u32 = 5;
+pub const PUNCH_CARDS: u32 = 4;
+/// Lockers in the bank, and how many are left open.
+pub const LOCKERS: u32 = 3;
+pub const LOCKERS_OPEN: u32 = 1;
+
 /// The floor of each personal space, in the order of the machines: the porter's alcove off the
 /// intake hall, the fitter's off the pump house, the sweeper's off the foundry. The regions are
 /// written here so a test reads the room the level built instead of guessing at it.

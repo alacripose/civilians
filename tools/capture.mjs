@@ -45,6 +45,10 @@ const SHOTS = [
   { name: 'machine-talk', file: '22-machines-talk.png', query: '?shot=machine-talk&hold=30', ready: SHOT_READY },
   // Phase 4 step 1: a personal space, told with objects and no words.
   { name: 'personal-space', file: '23-personal-space.png', query: '?shot=personal-space', ready: SHOT_READY },
+  // Phase 4 step 2: the shift board, the card rack, the one open locker.
+  { name: 'traces', file: '24-institutional-traces.png', query: '?shot=traces', ready: SHOT_READY },
+  // Phase 4 step 3: the two records of one shift, side by side in one frame.
+  { name: 'records', file: '25-records-disagree.png', query: '?shot=records', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

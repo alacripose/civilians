@@ -1,0 +1,5 @@
+Phase 4 step 3 - records and contradictory evidence. civilians_game_contract.md:1388, :1389, acceptance :1398.
+Probe: cargo test --release --test probe two_records_of_the_same_shift_disagree
+board: 8 pegs -> 2 rows signed; rack: 4 cards punched; lockers left open: 1
+The board says two shifts signed. The rack says four cards were punched for the same shift. Both are physical counts in the world; neither is explained.
+Still: docs/evidence/25-records-disagree.png, both records in one frame from the local build of this commit.

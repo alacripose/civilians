@@ -1,0 +1,7 @@
+Phase 4 step 2 - institutional traces. civilians_game_contract.md:1387, acceptance :1397.
+Probe: cargo test --release --test probe the_shift_board_records_a_shift_that_never_signed
+board: 8 pegs in 12 slots (three rows of four, the bottom row empty)
+rack: 4 cards in 5 slots
+lockers: 3 bodies with 1 door left open
+NO WORDS: a peg, a card and an open locker are counts in the world. No name, number or line of text is written.
+Still: docs/evidence/24-institutional-traces.png, the intake hall's east wall from the local build of this commit.

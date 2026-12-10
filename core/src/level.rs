@@ -23,7 +23,8 @@ use crate::world::{
     Brush, Door, World, KIND_DOOR, KIND_LADDER, KIND_LAMP, KIND_SOLID, MAT_CONCRETE, MAT_DOOR,
     MAT_DOOR_FOUNDRY, MAT_DOOR_PUMP, MAT_FOUNDRY, MAT_GRATE, MAT_LAMP, MAT_LAMP_COOL, MAT_LAMP_RED,
     MAT_LAMP_PERSONAL, MAT_LAMP_SODIUM, MAT_MAP, MAT_PERSONAL_CLOTH, MAT_PERSONAL_TIN,
-    MAT_PERSONAL_WOOD, MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
+    MAT_PERSONAL_WOOD, MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL, MAT_TRACE_BOARD, MAT_TRACE_CARD,
+    MAT_TRACE_LOCKER, MAT_TRACE_PEG,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -679,6 +680,35 @@ pub fn test_facility() -> World {
     slab(&mut l, [37.0, 0.0, -1.2], [37.6, 0.12, -0.6], MAT_PERSONAL_CLOTH);
     slab(&mut l, [36.2, 0.0, -0.9], [36.6, 0.45, -0.5], MAT_PERSONAL_WOOD);
     lamp_with(&mut l, [37.0, 2.3, -1.6], MAT_LAMP_PERSONAL);
+
+    // ---- Phase 4 step 2: institutional traces. `:1387`. ----
+    // The shift board keeps a peg for each slot that was signed and a hole for each that was not;
+    // the card rack keeps a card for each punch; the locker bank keeps one door left open. The
+    // count is the record. **No words**: no name, no number and no line of text is written.
+
+    // The board on the intake hall's east wall: twelve slots in three rows of four.
+    slab(&mut l, [4.56, 1.3, 8.4], [4.68, 2.1, 10.8], MAT_TRACE_BOARD);
+    for (row, y) in [1.45f32, 1.7, 1.95].iter().enumerate() {
+        // The bottom row is the shift that never signed: its four slots are empty.
+        if row == 0 {
+            continue;
+        }
+        for z in [8.6f32, 9.2, 9.8, 10.4] {
+            slab(&mut l, [4.5, y - 0.03, z - 0.03], [4.58, y + 0.03, z + 0.03], MAT_TRACE_PEG);
+        }
+    }
+
+    // The card rack below the plan: five slots, four cards.
+    slab(&mut l, [4.56, 1.5, 7.0], [4.62, 1.9, 8.2], MAT_TRACE_LOCKER);
+    for z in [7.2f32, 7.45, 7.7, 7.95] {
+        slab(&mut l, [4.5, 1.55, z - 0.07], [4.56, 1.85, z + 0.07], MAT_TRACE_CARD);
+    }
+
+    // The locker bank, and the one door left open.
+    for z in [8.4f32, 9.2, 10.0] {
+        slab(&mut l, [4.5, 0.0, z], [4.98, 1.25, z + 0.7], MAT_TRACE_LOCKER);
+    }
+    slab(&mut l, [4.24, 0.1, 9.3], [4.3, 1.2, 9.9], MAT_TRACE_LOCKER);
 
     let mut doors = Vec::new();
     for (i, b) in l.brushes.iter().enumerate() {

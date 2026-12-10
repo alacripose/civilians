@@ -77,6 +77,11 @@ const MAT_PERSONAL_WOOD = 15;
 const MAT_PERSONAL_CLOTH = 16;
 const MAT_PERSONAL_TIN = 17;
 const MAT_LAMP_PERSONAL = 18;
+// Institutional traces. `:1387`.
+const MAT_TRACE_BOARD = 19;
+const MAT_TRACE_PEG = 20;
+const MAT_TRACE_CARD = 21;
+const MAT_TRACE_LOCKER = 22;
 
 const MAT_COLOR: Record<number, number> = {
   [MAT_CONCRETE]: 0x5f666c,
@@ -95,6 +100,10 @@ const MAT_COLOR: Record<number, number> = {
   [MAT_PERSONAL_CLOTH]: 0x6f7c63,
   [MAT_PERSONAL_TIN]: 0xb9b0a0,
   [MAT_LAMP_PERSONAL]: 0xffd9a0,
+  [MAT_TRACE_BOARD]: 0x7d5a3a,
+  [MAT_TRACE_PEG]: 0xd9cfae,
+  [MAT_TRACE_CARD]: 0xe4dfd0,
+  [MAT_TRACE_LOCKER]: 0x6d7378,
 };
 
 /// What a district's light gives: the panel colour, the light colour, its power and its reach.
@@ -151,6 +160,11 @@ const SHOTS: Record<string, Shot> = {
   'machine-talk': { pos: [5.0, 0.0, 11.2], yaw: 3.34, pitch: -0.08, crouch: false },
   // The porter's alcove, west of the intake hall: a bunk, a coat, a tin, a stool, its own light.
   'personal-space': { pos: [-4.3, 0.0, 5.75], yaw: -1.5708, pitch: -0.04, crouch: false },
+  // The shift board, its missing row, the card rack and the open locker, on the intake hall's east
+  // wall. `:1387` institutional traces.
+  'traces': { pos: [1.6, 0.0, 9.4], yaw: 1.5708, pitch: 0.01, crouch: false },
+  // Both records of one shift in one frame: the card rack at the left, the board at the right.
+  'records': { pos: [2.6, 0.0, 8.4], yaw: 1.62, pitch: 0.0, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";

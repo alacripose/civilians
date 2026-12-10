@@ -510,6 +510,97 @@ fn each_machine_has_a_personal_space_with_its_own_belongings() {
 }
 
 #[test]
+fn two_records_of_the_same_shift_disagree() {
+    // `:1388` records and `:1389` contradictory evidence; acceptance `:1398` multiple evidence
+    // sources can contradict one another. Two records of one shift, read from the world's own
+    // brushes: the board's signed rows and the number of punched cards.
+    use civilians_core::world::{MAT_TRACE_CARD, MAT_TRACE_LOCKER, MAT_TRACE_PEG};
+    let w = world();
+    let count = |mat: u8, min: [f32; 3], max: [f32; 3]| -> usize {
+        w.brushes
+            .iter()
+            .filter(|b| {
+                let (cx, cy, cz) = (
+                    (b.min[0] + b.max[0]) * 0.5,
+                    (b.min[1] + b.max[1]) * 0.5,
+                    (b.min[2] + b.max[2]) * 0.5,
+                );
+                b.mat == mat
+                    && cx > min[0] && cx < max[0]
+                    && cy > min[1] && cy < max[1]
+                    && cz > min[2] && cz < max[2]
+            })
+            .count()
+    };
+    let pegs = count(MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]);
+    let cards = count(MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]);
+    let open_door = count(MAT_TRACE_LOCKER, [4.15, 0.0, 9.2], [4.35, 1.3, 10.0]);
+    let signed_rows = pegs / 4;
+    println!(
+        "board: {pegs} pegs -> {signed_rows} rows signed; rack: {cards} cards punched; \
+         lockers left open: {open_door}"
+    );
+    assert!(
+        signed_rows != cards,
+        "the two records agree, so there is nothing left to interpret"
+    );
+    assert_eq!(signed_rows, 2, "the board does not say two rows signed");
+    assert_eq!(cards, 4, "the rack does not say four cards punched");
+    assert_eq!(
+        open_door, 1,
+        "the locker is not left open, so the third trace is missing"
+    );
+}
+
+#[test]
+fn the_shift_board_records_a_shift_that_never_signed() {
+    // `:1387` institutional traces. The record is a count in the world: twelve slots, eight pegs,
+    // five card slots, four cards, three lockers and one door left open. Nothing is written, so
+    // `:1397` is served by what is present and what is missing.
+    use civilians_core::world::{
+        LOCKERS, LOCKERS_OPEN, MAT_TRACE_CARD, MAT_TRACE_LOCKER, MAT_TRACE_PEG, PUNCH_CARDS,
+        PUNCH_SLOTS, SHIFT_PEGS, SHIFT_SLOTS,
+    };
+    let w = world();
+    let count = |mat: u8, min: [f32; 3], max: [f32; 3]| -> usize {
+        w.brushes
+            .iter()
+            .filter(|b| {
+                let (cx, cy, cz) = (
+                    (b.min[0] + b.max[0]) * 0.5,
+                    (b.min[1] + b.max[1]) * 0.5,
+                    (b.min[2] + b.max[2]) * 0.5,
+                );
+                b.mat == mat
+                    && cx > min[0] && cx < max[0]
+                    && cy > min[1] && cy < max[1]
+                    && cz > min[2] && cz < max[2]
+            })
+            .count()
+    };
+    let pegs = count(MAT_TRACE_PEG, [4.4, 1.3, 8.3], [4.7, 2.1, 10.9]);
+    let cards = count(MAT_TRACE_CARD, [4.4, 1.5, 6.9], [4.7, 1.9, 8.3]);
+    let bodies = count(MAT_TRACE_LOCKER, [4.4, 0.0, 8.3], [5.05, 1.3, 10.8]);
+    let open = count(MAT_TRACE_LOCKER, [4.15, 0.0, 9.2], [4.35, 1.3, 10.0]);
+    println!(
+        "board: {pegs} pegs in {SHIFT_SLOTS} slots; rack: {cards} cards in {PUNCH_SLOTS} slots; \
+         lockers: {bodies} bodies with {open} door left open (want {LOCKERS} and {LOCKERS_OPEN})"
+    );
+    assert_eq!(pegs, SHIFT_PEGS as usize, "the board holds the wrong number of pegs");
+    assert!(
+        pegs < SHIFT_SLOTS as usize,
+        "the board's bottom row is full, so no shift is missing"
+    );
+    assert_eq!(cards, PUNCH_CARDS as usize, "the rack holds the wrong number of cards");
+    assert!(
+        cards < PUNCH_SLOTS as usize,
+        "the rack is full, so no card is missing"
+    );
+    assert_eq!(bodies, LOCKERS as usize, "the locker bank is not three bodies");
+    assert_eq!(open, LOCKERS_OPEN as usize, "no locker is left open");
+}
+
+#[test]
 fn the_porter_s_personal_space_is_walkable_from_the_intake_hall() {
     // A personal space that cannot be entered is a picture on a wall, so the door is walked.
     let mut w = world();
