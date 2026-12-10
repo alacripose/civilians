@@ -62,6 +62,10 @@ type Wasm = {
   civ_greetings(): number;
   civ_found(): number;
   civ_central(): number;
+  civ_solid_at(x: number, y: number, z: number): number;
+  civ_door_count(): number;
+  civ_door_brush(i: number): number;
+  civ_door_open_at(brush: number): number;
 };
 
 const FLAG_GROUNDED = 1;
@@ -839,6 +843,10 @@ async function main() {
   probe.__civSave = () => civ.civ_save();
   // A play session's instrument: where the body is, what it stands at, what it has found and
   // whether the central story stands. Nothing here is drawn; `:285` keeps the page bare.
+  // The collision world, for a play session that must find a route: the core's own solid test at
+  // chest and knee height, not a map kept beside it.
+  (probe as unknown as { __civSolid?: (x: number, z: number) => number }).__civSolid = (x, z) =>
+    civ.civ_solid_at(x, 0.9, z) || civ.civ_solid_at(x, 0.35, z) ? 1 : 0;
   (probe as unknown as { __civPlay?: () => unknown }).__civPlay = () => ({
     x: civ.civ_player_x(),
     z: civ.civ_player_z(),
@@ -849,6 +857,11 @@ async function main() {
     save: civ.civ_save(),
     locked: document.pointerLockElement !== null,
     entity: [civ.civ_entity_x(), civ.civ_entity_z()],
+    // How far each door is open, so a play session knows whether the leaf at its hand is already
+    // out of the way instead of pressing the key that toggles it back.
+    doors: Array.from({ length: civ.civ_door_count() }, (_, i) =>
+      Number(civ.civ_door_open_at(civ.civ_door_brush(i)).toFixed(2)),
+    ),
   });
   (probe as unknown as { __civNear?: () => number[] }).__civNear = () => [
     civ.civ_near_lamp(),

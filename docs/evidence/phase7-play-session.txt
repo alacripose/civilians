@@ -1,0 +1,57 @@
+Phase 7, item 2: a play session on the page with real input, from the spawn, as far as it got.
+
+## What was done
+
+`tools/play.mjs` opens the page, clicks the canvas (the real gesture that starts the audio and takes
+the pointer), turns with the mouse and walks with KeyW, crouches with Shift and presses KeyE at what
+the body stands at. The route is planned on the page's own collision world, `__civSolid`, which is
+the core's `civ_solid_at` — no map kept beside the game. The driver sends no teleport and no engine
+step: every metre in the log is a walk.
+
+The look convention and the sensitivity are measured, not assumed: `tools/play-probe.mjs` walks 1.2 s
+and reports the direction, and turns with the mouse and reports the rate.
+
+    start (0.00, 9.50) yaw 0.000 locked true
+    walk 1.2 s: dx 0.00 dz -4.73  bearing 0.000  yaw 0.000
+    mouse +300 px: yaw 0.000 -> -0.660 (-0.00220 rad/px)
+
+So yaw 0 looks along -z, and the pointer lock does engage in this headless browser.
+
+## What the session reached
+
+The log is `phase7-play-run.log`. In one run (kept as `phase7-play-run-attempt6.log`) the body
+walked out of the hall, through the alcove, through the south and north doors, across the machine
+hall, through the foundry's double door, along the east corridor and through three more doors to the
+far district:
+
+    the card in the tin: arrived at (-7.73, 5.23), 0.21 m off
+      KeyE at the card in the tin (crouched): found 1, central true, save 361
+    the sweeper's tin: arrived at (37.40, -2.00), 0.57 m off
+      KeyE at the sweeper's tin: found 2, central true, save 570
+
+The card is under the bunk, so the body crouches for it (`:477`); the far tin is 37 m east of the
+spawn, and it was walked, door by door. The ending's own condition, `story.central()`, was true at
+the key press: the page reported `central true`.
+
+## What the session did not reach, and why
+
+**No run completed all four discoveries.** The first stop is reached every time; the second
+(the fitter's tin, in a dead-end nook of the foundry) and then the route back out of the foundry is
+where the driver fails. It walks into the nook, and the controller — which walks forward and turns,
+and backs straight out when wedged — cannot turn round in it. The last run ended at
+(-14.42, -7.35), 7.31 m from the tin, after the body was wedged.
+
+This is a limit of the driver, not a reading about the page. A person strafes out of that nook in a
+second; the driver has no strafe-out plan. What the runs do show is the page: the walking, the
+doors, the crouch, the discovery at the end of a 37 m walk and the ending's condition, all driven by
+real key and mouse input on the deployed build.
+
+**The two ending-side facts are measured, the full playthrough is not.** No claim is made here that
+the page was played from the spawn to every discovery and back, because it was not.
+
+## What would close it
+
+A driver that strafes (KeyA/KeyD) when wedged and that replans from the nook's own entry path, or a
+shorter session: a person plays it and the log is their run. Neither was done.
+
+Suite unchanged at 6 lib + 73 probe = 79 tests, all pass. `tsc --noEmit` clean.

@@ -1,0 +1,330 @@
+// Play the deployed page from spawn to the ending with real input: a click to take the view, the
+// mouse to look, KeyW to walk, KeyE at what the body stands at. The route is planned on the page's
+// own collision world (`__civSolid`, the core's `civ_solid_at`), and every metre is walked. Nothing
+// here teleports the body or calls an engine step.
+//
+// The look sensitivity is the one `tools/play-probe.mjs` measured through the locked pointer
+// (-0.0022 rad per pixel); yaw 0 looks at -z and yaw pi/2 at -x.
+//
+// Usage: node tools/play.mjs
+//        CIV_URL=https://alacripose.github.io/civilians node tools/play.mjs
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const URL = process.env.CIV_URL || 'http://127.0.0.1:4173';
+const LOG = process.env.CIV_PLAY_LOG || 'docs/evidence/phase7-play-run.log';
+const lines = [];
+const say = (s) => {
+  lines.push(s);
+  console.log(s);
+  fs.writeFileSync(LOG, lines.join('\n') + '\n');
+};
+
+// A door leaf is passable to this session because the body opens it: the driver presses KeyE when
+// the page says it stands at a door. The boxes are the ones the core prints in
+// `the_complex_doors_and_discoveries_by_number`.
+const DOORS = [
+  [-0.8, 0.8, 4.09, 4.21],
+  [-0.8, 0.8, -4.21, -4.09],
+  [-6.91, -6.79, -9.8, -8.2],
+  [-7.21, -7.09, -9.8, -8.2],
+  [6.79, 6.91, -12.8, -11.2],
+  [13.09, 13.21, -12.8, -11.2],
+  [20.79, 20.91, -8.8, -7.2],
+  [27.09, 27.21, -8.8, -7.2],
+];
+
+// `low`: the card is under the bunk, and the core refuses a low discovery to a body that is standing
+// (`:477`), so the body crouches to reach it. The other three are at standing height.
+// Each stop is a list of corridor points and then the discovery itself. The corridor points are the
+// openings the collision map shows (`tools/play-map.mjs`), and A* fills in between them.
+const STOPS = [
+  ['the card in the tin', [[-5.6, 6.6], [-7.0, 5.9]], -7.9, 5.35, true],
+  [
+    "the fitter's tin",
+    // The tin is reached from the corridor, not from inside its nook: the discovery's reach is
+    // 1.2 m, and a body that walks into the nook cannot turn round in it.
+    [[-7.0, 6.6], [-4.0, 6.6], [0.0, 5.6], [0.0, 3.0], [0.0, -3.0], [0.0, -5.5], [-6.2, -9.0], [-8.8, -9.0], [-11.6, -11.2], [-12.3, -13.2]],
+    -12.3,
+    -14.35,
+    false,
+  ],
+  [
+    "the sweeper's tin",
+    [[-12.3, -13.0], [-8.8, -9.0], [-5.5, -9.0], [6.0, -11.5], [8.2, -11.5], [12.5, -11.5], [14.8, -11.5], [19.4, -8.0], [20.2, -8.0], [22.5, -8.0], [26.4, -8.0], [28.5, -8.0], [33.0, -6.0]],
+    37.85,
+    -2.35,
+    false,
+  ],
+  [
+    'the ruin tally',
+    [[33.0, -6.0], [28.5, -8.0], [26.4, -8.0], [22.5, -8.0], [20.2, -8.0], [19.4, -8.0], [12.5, -11.5], [8.2, -11.5], [6.0, -11.5], [0.0, -5.5], [0.0, -3.0], [0.0, 3.0], [0.0, 5.6], [0.0, 11.6], [0.0, 14.5]],
+    4.2,
+    19.6,
+    false,
+  ],
+];
+
+const browser = await chromium.launch({
+  channel: 'msedge',
+  headless: true,
+  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'],
+});
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+page.on('pageerror', (e) => say(`page error: ${e.message}`));
+await page.goto(URL + '/', { waitUntil: 'load' });
+await page.waitForSelector('canvas', { timeout: 30000 });
+await page.waitForFunction(() => typeof window.__civPlay === 'function' && typeof window.__civSolid === 'function', { timeout: 30000 });
+await page.evaluate(() => document.querySelector('#lock')?.classList.add('hidden'));
+const state = () => page.evaluate(() => window.__civPlay());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+await page.mouse.click(640, 360);
+await sleep(700);
+let s = await state();
+say(`spawn: (${s.x.toFixed(2)}, ${s.z.toFixed(2)}) yaw ${s.yaw.toFixed(3)} locked ${s.locked} found ${s.found} central ${s.central}`);
+
+// One pass of the core's collision test over the whole complex: 0.3 m cells, the doors cleared.
+const STEP = 0.3;
+const X0 = -24, X1 = 46, Z0 = -24, Z1 = 26;
+const grid = await page.evaluate(
+  ({ STEP, X0, X1, Z0, Z1, DOORS }) => {
+    const nx = Math.ceil((X1 - X0) / STEP);
+    const nz = Math.ceil((Z1 - Z0) / STEP);
+    const solid = new Uint8Array(nx * nz);
+    for (let ix = 0; ix < nx; ix++) {
+      for (let iz = 0; iz < nz; iz++) {
+        const x = X0 + (ix + 0.5) * STEP;
+        const z = Z0 + (iz + 0.5) * STEP;
+        solid[ix * nz + iz] = window.__civSolid(x, z) ? 1 : 0;
+      }
+    }
+    for (const [x0, x1, z0, z1] of DOORS) {
+      for (let ix = 0; ix < nx; ix++) {
+        for (let iz = 0; iz < nz; iz++) {
+          const x = X0 + (ix + 0.5) * STEP;
+          const z = Z0 + (iz + 0.5) * STEP;
+          if (x >= x0 - 0.2 && x <= x1 + 0.2 && z >= z0 - 0.2 && z <= z1 + 0.2) solid[ix * nz + iz] = 0;
+        }
+      }
+    }
+    return { nx, nz, solid: Array.from(solid) };
+  },
+  { STEP, X0, X1, Z0, Z1, DOORS },
+);
+const { nx, nz } = grid;
+const solid = Uint8Array.from(grid.solid);
+const cell = (ix, iz) => solid[ix * nz + iz] === 1;
+const toCell = (x, z) => [Math.floor((x - X0) / STEP), Math.floor((z - Z0) / STEP)];
+const toWorld = (ix, iz) => [X0 + (ix + 0.5) * STEP, Z0 + (iz + 0.5) * STEP];
+say(`collision world: ${nx} x ${nz} cells at ${STEP} m, ${solid.reduce((a, b) => a + b, 0)} solid`);
+
+function freeNear(ix, iz) {
+  for (let r = 0; r <= 3; r++) {
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dz = -r; dz <= r; dz++) {
+        const a = ix + dx, b = iz + dz;
+        if (a >= 0 && b >= 0 && a < nx && b < nz && !cell(a, b)) return [a, b];
+      }
+    }
+  }
+  return null;
+}
+
+function astar(from, to) {
+  const a = freeNear(...toCell(from[0], from[1])) || toCell(from[0], from[1]);
+  const b = freeNear(...toCell(to[0], to[1])) || toCell(to[0], to[1]);
+  const start = a[0] * nz + a[1];
+  const goal = b[0] * nz + b[1];
+  const open = new Map([[start, 0]]);
+  const came = new Map();
+  const g = new Map([[start, 0]]);
+  const h = (i) => {
+    const ix = Math.floor(i / nz), iz = i % nz;
+    return Math.hypot(ix - b[0], iz - b[1]);
+  };
+  const seen = new Set();
+  while (open.size) {
+    let best = null, bestF = Infinity;
+    for (const [i, f] of open) if (f < bestF) { bestF = f; best = i; }
+    open.delete(best);
+    if (best === goal) {
+      const path = [];
+      let i = best;
+      while (i !== undefined) {
+        const ix = Math.floor(i / nz), iz = i % nz;
+        path.push(toWorld(ix, iz));
+        i = came.get(i);
+      }
+      return path.reverse();
+    }
+    if (seen.has(best)) continue;
+    seen.add(best);
+    const ix = Math.floor(best / nz), iz = best % nz;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        if (!dx && !dz) continue;
+        const jx = ix + dx, jz = iz + dz;
+        if (jx < 0 || jz < 0 || jx >= nx || jz >= nz || cell(jx, jz)) continue;
+        if (dx && dz && (cell(ix + dx, iz) || cell(ix, iz + dz))) continue;
+        const j = jx * nz + jz;
+        const ng = (g.get(best) ?? Infinity) + Math.hypot(dx, dz);
+        if (ng < (g.get(j) ?? Infinity)) {
+          g.set(j, ng);
+          came.set(j, best);
+          open.set(j, ng + h(j));
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const PER_PIXEL = -0.0022;
+const wrap = (a) => {
+  while (a > Math.PI) a -= 2 * Math.PI;
+  while (a < -Math.PI) a += 2 * Math.PI;
+  return a;
+};
+const want = (fx, fz, tx, tz) => Math.atan2(-(tx - fx), -(tz - fz));
+
+let pointerX = 640;
+async function turn(delta) {
+  if (Math.abs(delta) < 0.03) return;
+  const px = Math.max(-300, Math.min(300, delta / PER_PIXEL));
+  const steps = Math.max(1, Math.round(Math.abs(px) / 30));
+  for (let i = 0; i < steps; i++) {
+    pointerX += px / steps;
+    await page.mouse.move(pointerX, 360);
+    await sleep(10);
+  }
+}
+
+async function press(code, ms = 80) {
+  await page.keyboard.down(code);
+  await sleep(ms);
+  await page.keyboard.up(code);
+  await sleep(150);
+}
+
+// Pursuit of a planned route: aim at a point two and a half metres along it, advance that point as
+// the body reaches it, and press KeyE whenever the page says the body stands at a door. One loop,
+// one deadline, so a long leg is not cut into short walks that each run out of time.
+async function walkPath(path, deadlineMs = 200000) {
+  const start = Date.now();
+  let i = 0;
+  let last = await state();
+  let still = 0;
+  let walking = false;
+  let aimSince = Date.now();
+  while (Date.now() - start < deadlineMs) {
+    const now = await state();
+    const aim = path[Math.min(path.length - 1, i)];
+    if (Math.hypot(now.x - aim[0], now.z - aim[1]) < 0.34) {
+      if (i >= path.length - 1) break;
+      i = Math.min(path.length - 1, i + 1);
+      aimSince = Date.now();
+      continue;
+    }
+    const error = wrap(want(now.x, now.z, aim[0], aim[1]) - now.yaw);
+    // Turn in place before walking: a body that walks while it turns arcs into the wall it is
+    // turning away from, and the corridors here are 0.9 m wide.
+    if (Math.abs(error) > 0.18) {
+      if (walking) {
+        await page.keyboard.up('KeyW');
+        walking = false;
+      }
+      await turn(error);
+      aimSince = Date.now();
+      await sleep(40);
+      continue;
+    }
+    if (!walking) {
+      await page.keyboard.down('KeyW');
+      walking = true;
+    }
+    // One press per approach: the key toggles, so a press every tick opens and shuts the leaf in
+    // the same second and the body never gets through.
+    if (now.near >= 0 && (now.doors[now.near] ?? 0) < 0.85) {
+      await press('KeyE');
+      await sleep(450);
+      continue;
+    }
+    if (Date.now() - aimSince > 15000) {
+      // This point is not being reached: take the next one in the plan.
+      i = Math.min(path.length - 1, i + 6);
+      aimSince = Date.now();
+    }
+    if (Math.hypot(now.x - last.x, now.z - last.z) < 0.02) {
+      still++;
+      if (still === 20 || still === 60) {
+        // Wedged in a nook: back out the way it came, straight, without turning. A body that turns
+        // inside a dead end turns into the wall that caught it.
+        await page.keyboard.up('KeyW');
+        walking = false;
+        await page.keyboard.down('KeyS');
+        await sleep(1400);
+        await page.keyboard.up('KeyS');
+        still = 0;
+        aimSince = Date.now();
+      }
+      if (still > 100) {
+        i = Math.min(path.length - 1, i + 8);
+        still = 0;
+      }
+    } else still = 0;
+    last = now;
+    await sleep(50);
+  }
+  if (walking) await page.keyboard.up('KeyW');
+  return state();
+}
+
+for (const [name, vias, tx, tz, low] of STOPS) {
+  for (const [vx, vz] of vias) {
+    const here = await state();
+    const path = astar([here.x, here.z], [vx, vz]);
+    if (!path) {
+      say(`  no route to (${vx.toFixed(2)}, ${vz.toFixed(2)})`);
+      continue;
+    }
+    const got = await walkPath(path, 90000);
+    say(
+      `  via (${vx.toFixed(2)}, ${vz.toFixed(2)}): at (${got.x.toFixed(2)}, ${got.z.toFixed(2)}), ${Math.hypot(got.x - vx, got.z - vz).toFixed(2)} m off`,
+    );
+  }
+  const here = await state();
+  const path = astar([here.x, here.z], [tx, tz]);
+  if (!path) {
+    say(`${name}: no route in the collision world from (${here.x.toFixed(2)}, ${here.z.toFixed(2)})`);
+    continue;
+  }
+  say(`${name}: ${path.length} cells planned from (${here.x.toFixed(2)}, ${here.z.toFixed(2)})`);
+  const end = await walkPath(path, 90000);
+  const off = Math.hypot(end.x - tx, end.z - tz);
+  say(`${name}: arrived at (${end.x.toFixed(2)}, ${end.z.toFixed(2)}), ${off.toFixed(2)} m off, found ${end.found}`);
+  let before = end.found;
+  for (let i = 0; i < 4; i++) {
+    if (low) await page.keyboard.down('ShiftLeft');
+    await press('KeyE');
+    if (low) await page.keyboard.up('ShiftLeft');
+    const now = await state();
+    if (now.found > before) {
+      say(`  KeyE at ${name}${low ? ' (crouched)' : ''}: found ${now.found}, central ${now.central}, save ${now.save}`);
+      before = now.found;
+      break;
+    }
+    if (i === 3) say(`  KeyE at ${name}${low ? ' (crouched)' : ''}: found ${now.found}, central ${now.central}, save ${now.save}`);
+  }
+  const now = await state();
+  say(`  standing at (${now.x.toFixed(2)}, ${now.z.toFixed(2)}), entity (${now.entity[0].toFixed(2)}, ${now.entity[1].toFixed(2)})`);
+  // The way out is the way in, walked backwards: a nook the body entered is a nook a plan of its
+  // own would route into the wall of, and the legs already walked are the route that works.
+  const out = await walkPath(path.slice().reverse(), 90000);
+  say(`  out of the nook: at (${out.x.toFixed(2)}, ${out.z.toFixed(2)})`);
+}
+
+const last = await state();
+say(`end: found ${last.found}, central ${last.central}, save ${last.save} bytes, at (${last.x.toFixed(2)}, ${last.z.toFixed(2)})`);
+await browser.close();
+process.exit(last.central && last.found >= 4 ? 0 : 1);
