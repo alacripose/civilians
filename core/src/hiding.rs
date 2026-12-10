@@ -135,6 +135,9 @@ pub struct Ctx {
     pub moving: bool,
     /// This place has been searched before, so the body knows where to look.
     pub searched: bool,
+    /// A helper is in the place with the civilian. `:1424` a helper sometimes interferes: it is
+    /// in the way, it is noisy, and what it sees it can report.
+    pub helper_near: bool,
 }
 
 /// How visible and how audible a place makes the body inside it. Two numbers, never a flag.
@@ -172,10 +175,16 @@ pub fn exposure(spot: &Spot, cap: Capability, ctx: &Ctx) -> Exposure {
         }
         Capability::Probes => sight += spot.probe_gain,
     }
-    let sound = (spot.echo
+    let mut sound = (spot.echo
         + if ctx.moving { 0.3 } else { 0.0 }
         + if spot.vent { 0.15 } else { 0.0 })
     .clamp(0.0, 1.0);
+    if ctx.helper_near {
+        // A helper in the place is a body in the way that can be seen from outside it, and what it
+        // sees it can report: the place stops being a place. `:1424`.
+        sight += 0.45;
+        sound = (sound + 0.3).clamp(0.0, 1.0);
+    }
     Exposure {
         sight: sight.clamp(0.0, 1.0),
         sound,
@@ -229,6 +238,7 @@ pub fn sees(world: &World, from: [f64; 3], to: [f64; 3], cap: Capability, moving
         distance: flat,
         moving,
         searched: world.hiding.searched[i],
+        helper_near: world.helper_near(),
     };
     exposure(spot, cap, &ctx).sight > SEEN
 }

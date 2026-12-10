@@ -601,7 +601,7 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
     // at the same distance reads two places differently, and the same place differently as the
     // conditions around it change.
     use civilians_core::hiding::{exposure, Capability, Ctx, SEEN, SPOTS};
-    let still = Ctx { distance: 4.0, moving: false, searched: false };
+    let still = Ctx { distance: 4.0, moving: false, searched: false, helper_near: false };
     let table: Vec<(usize, Capability, f64)> = SPOTS
         .iter()
         .enumerate()
@@ -627,9 +627,9 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
     assert!(probe > tall, "a helper reads a low place no better than a tall body");
     assert!(tall < SEEN && probe > SEEN, "the low place is a flag, not a reading");
     // Movement `:489`, prior search `:491`, and distance `:487` each move the reading.
-    let moving = Ctx { distance: 4.0, moving: true, searched: false };
-    let searched = Ctx { distance: 4.0, moving: false, searched: true };
-    let far = Ctx { distance: 10.0, moving: false, searched: false };
+    let moving = Ctx { distance: 4.0, moving: true, searched: false, helper_near: false };
+    let searched = Ctx { distance: 4.0, moving: false, searched: true, helper_near: false };
+    let far = Ctx { distance: 10.0, moving: false, searched: false, helper_near: false };
     let e_moving = exposure(stub, Capability::StandsTall, &moving);
     let e_searched = exposure(stub, Capability::StandsTall, &searched);
     let e_far = exposure(stub, Capability::StandsTall, &far).sight;
@@ -648,6 +648,65 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
     let ducted = exposure(stub, Capability::StandsTall, &still).sound;
     println!("sound: bunk corner {quiet:.3}, service stub {ducted:.3}");
     assert!(ducted > quiet, "the vented place does not carry noise");
+}
+
+#[test]
+fn a_helper_sweeps_a_narrow_place_and_sometimes_gives_it_away() {
+    // `:1423` helpers can search narrow spaces and vents, and `:1424` helpers can expose hiding
+    // places and sometimes interfere with the civilian. The helper here is the sweeper that
+    // already works the facility: her body is 0.95 m and the hatch is 1.3 m, so the stub is a
+    // place she can go and the porter cannot.
+    use civilians_core::hiding::{sees, Capability, SPOTS};
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let spot = &SPOTS[1];
+    assert!(!w.hiding.searched[1], "the stub starts already searched");
+    // The civilian hides in the stub and the entity cannot read the place.
+    w.teleport(-6.9, 0.0, 10.6, 0.0);
+    for _ in 0..30 {
+        w.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    }
+    assert_eq!(w.hide_spot(), Some(1));
+    let looker = [-2.9, 0.0, 10.6];
+    assert!(!sees(&w, looker, spot.at, Capability::StandsTall, false));
+    // The sweeper works her round, which now includes the stub.
+    let mut swept_after: Option<f64> = None;
+    for n in 0..7200 {
+        w.advance_unobserved(1.0 / 60.0);
+        if w.hiding.searched[1] && swept_after.is_none() {
+            swept_after = Some(n as f64 / 60.0);
+        }
+    }
+    println!(
+        "the stub was searched after {:?} s of the sweeper's round; searched {}; \
+         the entity now sees in: {}",
+        swept_after.map(|s| (s * 10.0).round() / 10.0),
+        w.hiding.searched[1],
+        sees(&w, looker, spot.at, Capability::StandsTall, false)
+    );
+    assert!(swept_after.is_some(), "the sweeper never searched the narrow place");
+    assert!(
+        sees(&w, looker, spot.at, Capability::StandsTall, false),
+        "a place the helper searched is still unreadable to the entity"
+    );
+    // Interference, on its own: a helper standing in the place gives the civilian away even when
+    // the place has not been searched.
+    let mut fresh = world();
+    fresh.teleport(-6.9, 0.0, 10.6, 0.0);
+    for _ in 0..30 {
+        fresh.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    }
+    assert!(!fresh.hiding.searched[1]);
+    assert!(!sees(&fresh, looker, spot.at, Capability::StandsTall, false));
+    fresh.machines.list[2].feet = [-6.9, 0.0, 10.6];
+    let interfered = sees(&fresh, looker, spot.at, Capability::StandsTall, false);
+    println!(
+        "with a helper in the place and the place unsearched: the entity sees in {interfered}"
+    );
+    assert!(interfered, "a helper in the place did not give the civilian away");
 }
 
 #[test]
@@ -1411,21 +1470,23 @@ fn machines_form_relationships_at_the_place_they_share() {
         d.target = 1.0;
     }
     // A relationship forms and then changes: the same pair, counted twice, further into the run.
-    w.advance_unobserved(60.0);
+    // Two windows that each hold more than one round of both machines, because the sweeper's round
+    // is longer since she took the service stub into it. `:1423`.
+    w.advance_unobserved(120.0);
     let early = w.machines.list[0]
         .knows
         .iter()
         .find(|(id, _)| *id == 2)
         .map(|(_, affinity)| *affinity)
         .unwrap_or(0);
-    w.advance_unobserved(120.0);
+    w.advance_unobserved(240.0);
     let late = w.machines.list[0]
         .knows
         .iter()
         .find(|(id, _)| *id == 2)
         .map(|(_, affinity)| *affinity)
         .unwrap_or(0);
-    println!("porter's regard for the sweeper: {early} at one minute, {late} at three");
+    println!("porter's regard for the sweeper: {early} at two minutes, {late} at six");
     assert!(
         late > early,
         "the relationship did not change with time: {early} then {late}"
@@ -1518,7 +1579,9 @@ fn a_machine_keeps_a_ritual_whose_reason_is_forgotten() {
         d.open = 1.0;
         d.target = 1.0;
     }
-    w.advance_unobserved(180.0);
+    // The sweeper's round now includes the service stub, so one loop is longer than it was: the
+    // window is two loops, and the property under test is unchanged. `:1423` added the detour.
+    w.advance_unobserved(360.0);
     let ritual = w.machines.list[2].ritual.expect("the sweeper has a ritual");
     println!(
         "{} keeps: {} ({} times), reason {:?}",

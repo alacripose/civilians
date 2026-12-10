@@ -61,6 +61,7 @@ const SHOTS = [
   { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity', ready: SHOT_READY },
   { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
+  { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
   { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
 ];
 

@@ -1,0 +1,39 @@
+Phase 5, lines `:1423` "helpers can search narrow spaces and vents" and `:1424` "helpers can
+expose hiding places and sometimes interfere with the civilian". The helpers are the machines
+that already work the facility; no new body was invented for this.
+
+What changed:
+- The sweeper's round now includes the service stub behind the low hatch. Her body is 0.95 m and
+  the hatch is 1.3 m, so the narrow space is hers to search and the porter's 1.55 m body is not.
+- `World::step` and `World::advance_unobserved` sweep the hiding places with the helpers' feet:
+  a helper within arm's length of a place has looked into it, and `Hiding::searched` keeps that.
+- `World::helper_near` is the interference: a helper in the place with the civilian is a body in
+  the way that can be seen from outside it, and what it sees it can report.
+
+Test: `a_helper_sweeps_a_narrow_place_and_sometimes_gives_it_away`:
+
+    the stub was searched after Some(9.3) s of the sweeper's round; searched true;
+      the entity now sees in: true
+    with a helper in the place and the place unsearched: the entity sees in true
+
+The first half is `:1423` and the exposing half of `:1424`: the civilian is crouched in the stub,
+the entity cannot read the place (the §7.4 test measures 0.060), the sweeper walks her round, and
+9.3 s later the place is searched and the entity can read into it. The second half is the
+interference: a helper standing in the place gives the civilian away even though the place has
+never been searched.
+
+Two existing tests moved their windows, and this is a real consequence, not a tidy-up: the
+sweeper's round is longer now that it includes the stub, so the porter and the sweeper meet less
+often and the sweeper reaches her ritual later. `machines_form_relationships_at_the_place_they_share`
+now measures 2 minutes and 6 minutes (`porter's regard for the sweeper: 2 at two minutes, 3 at
+six`) and `a_machine_keeps_a_ritual_whose_reason_is_forgotten` runs 360 s (`Tamsin keeps: sweeps
+the same square by the intake door (1 times), reason None`). The properties under test are
+unchanged.
+
+Still: docs/evidence/35-helper-in-the-hiding-place.png. The camera is the civilian, crouched in
+the stub. The green box is the sweeper at the place, and the red strips either side of her are the
+folded entity in the hatch behind (`entity=-5.11,10.53,0.82`). The still shows the helper in the
+hiding place; the reading that follows from it is in the test output, not in the picture.
+
+Not claimed: a helper does not yet carry what it found to the entity as a route change; the
+exposure it creates is what the entity reads. That is the pursuit line's work.

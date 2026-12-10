@@ -339,6 +339,13 @@ impl Machines {
                     // leg below is a leg through a doorway, not a line through a wall.
                     vec![
                         [0.0, 0.0, 6.5],
+                        // The service stub behind the low hatch: a sweeper is 0.95 m and the hatch
+                        // is 1.3 m, so the narrow space is hers to search and not the porter's.
+                        // `:1423` helpers can search narrow spaces and vents.
+                        [-5.2, 0.0, 10.6],
+                        [-6.9, 0.0, 10.6],
+                        [-5.2, 0.0, 10.6],
+                        [-4.0, 0.0, 9.0],
                         [0.0, 0.0, 2.0],
                         [0.0, 0.0, -5.0],
                         [0.0, 0.0, -12.0],

@@ -451,6 +451,16 @@ impl World {
         crate::hiding::SPOTS.iter().position(|s| s.holds(feet, body))
     }
 
+    /// A helper is in the place with the civilian: it is in the way and it is noisy. `:1424`.
+    pub fn helper_near(&self) -> bool {
+        let feet = self.body.motion.feet;
+        self.machines.list.iter().any(|m| {
+            let dx = m.feet[0] - feet[0];
+            let dz = m.feet[2] - feet[2];
+            (dx * dx + dz * dz).sqrt() < 1.0
+        })
+    }
+
     /// The civilian is moving, which is one of the things that gives a body away. `:489`.
     pub fn moving(&self) -> bool {
         let v = self.body.motion.velocity;
@@ -563,6 +573,10 @@ impl World {
         let mut machines = std::mem::take(&mut self.machines);
         machines.unobserved(self, seconds);
         self.machines = machines;
+        // The helpers keep sweeping while nobody is in the room, so a place they work is a place
+        // they have looked into even when the civilian was not there to see it. `:1423`.
+        let places: Vec<[f64; 3]> = self.machines.list.iter().map(|m| m.feet).collect();
+        self.hiding.sweep(&places);
         self.time += seconds.max(0.0);
     }
 
