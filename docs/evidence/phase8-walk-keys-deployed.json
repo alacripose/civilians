@@ -1,0 +1,65 @@
+{
+  "url": "https://alacripose.github.io/civilians",
+  "legs": [
+    {
+      "note": "intake hall towards the corridor door",
+      "key": "KeyW",
+      "seconds": 3,
+      "from": "(0.00, 9.50) yaw 3.139 room-facing 3.139",
+      "to": "(0.04, 4.49) yaw 3.139 room-facing 3.139",
+      "dx": 0.04,
+      "dz": -5.01,
+      "metres": 5.01,
+      "dot_with_camera_forward": 1
+    },
+    {
+      "note": "through the corridor door, W only",
+      "key": "KeyW",
+      "seconds": 2.6,
+      "from": "(0.04, 4.49) yaw 3.139 room-facing 3.139",
+      "to": "(0.07, -3.81) yaw 3.139 room-facing 3.139",
+      "dx": 0.03,
+      "dz": -8.3,
+      "metres": 8.3,
+      "dot_with_camera_forward": 1
+    },
+    {
+      "note": "corridor back into the intake hall, S only",
+      "key": "KeyS",
+      "seconds": 2.6,
+      "from": "(0.07, -3.81) yaw 3.139 room-facing 3.139",
+      "to": "(0.04, 7.63) yaw 3.139 room-facing 3.139",
+      "dx": -0.03,
+      "dz": 11.44,
+      "metres": 11.44,
+      "dot_with_camera_forward": -1
+    }
+  ],
+  "turned": "(0.00, 9.50) yaw 3.139 room-facing 3.139",
+  "end": {
+    "x": 0.04166402667760849,
+    "z": 7.632715225219727,
+    "yaw": 3.139400005340576,
+    "near": -1,
+    "found": 0,
+    "central": false,
+    "save": 372,
+    "locked": true,
+    "entity": [
+      0.047262195497751236,
+      2.5171420574188232
+    ],
+    "doors": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  }
+}
