@@ -188,6 +188,11 @@ function resize(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) 
 // family contour, and has no place to hand the game a viewport. So the renderer
 // creates the one element it draws into, plus its own readouts, and leaves every
 // element the writer owns exactly as it is.
+/// Whether the page was asked for the developer readouts. Off for every player.
+function debugUi(): boolean {
+  return new URLSearchParams(window.location.search).has('debug');
+}
+
 function mountDom(): void {
   const body = document.body;
   if (!document.querySelector('#view')) {
@@ -211,6 +216,11 @@ function mountDom(): void {
     }
     return el;
   };
+
+  // The contract names no readout, no crosshair and no hint line: `civilians_game_contract.md:285`
+  // refuses a persistent interface and constant directions, and nothing in sections 4.4 or 5
+  // names a panel. A player therefore sees none of them; `?debug` turns them on for a developer.
+  if (!debugUi()) return;
 
   slot('crosshair');
 

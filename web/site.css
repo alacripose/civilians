@@ -42,7 +42,6 @@ header.bar, main.steps, footer.foot {
   background: rgba(11, 14, 17, 0.82);
   border: 1px solid var(--line);
   border-radius: 2px;
-  backdrop-filter: blur(6px);
   transition: opacity 220ms var(--ease-out);
 }
 header.bar {

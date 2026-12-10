@@ -3,22 +3,10 @@
   "title": "CIVILIANS: intake blockout",
   "theme": "#0b0e11",
   "styles": ["controls.css", "site.css"],
-  "header": {
-    "title": "CIVILIANS"
-  },
-  "blocks": [
-    { "type": "actions", "items": [
-      { "label": "Source and run notes", "href": "https://github.com/alacripose/civilians" }
-    ] }
-  ],
+  "blocks": [],
   "scripts": [
     { "src": "contour-boot.js", "module": true },
     { "src": "contour-audit.js", "module": true },
     { "src": "game.js", "module": true }
-  ],
-  "footer": {
-    "spans": [
-      { "id": "phase", "text": "" }
-    ]
-  }
+  ]
 }
