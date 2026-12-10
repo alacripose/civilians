@@ -448,3 +448,89 @@ fn each_district_carries_its_own_materials() {
         assert!(count(mat) > 0, "{name} absent");
     }
 }
+
+// ---- Phase 3 — machine simulation. `civilians_game_contract.md:1356`. ----
+//
+// `:1357` identities, `:1358` roles, `:1359` routines, `:1360` destinations, `:1361` movement.
+// Each step is ticked through the same `World::step` the page runs, so a machine that walks in a
+// test walks in the built page.
+
+fn machine_tick(w: &mut World, seconds: f32) {
+    let dt = 1.0 / 60.0;
+    let mut t = 0.0;
+    while t < seconds {
+        w.step(dt, 0.0, 0.0, false, false);
+        t += dt;
+    }
+}
+
+#[test]
+fn the_facility_has_three_machines_with_names_and_roles() {
+    let w = world();
+    assert_eq!(w.machines.list.len(), 3, "machines: {}", w.machines.list.len());
+    let names: Vec<&str> = w.machines.list.iter().map(|m| m.name).collect();
+    let roles: Vec<&str> = w.machines.list.iter().map(|m| m.role.name()).collect();
+    println!("machines: {names:?} roles: {roles:?}");
+    for name in &names {
+        assert!(!name.is_empty());
+    }
+    assert_eq!(names.len(), names.iter().collect::<std::collections::HashSet<_>>().len());
+    assert_eq!(roles.len(), roles.iter().collect::<std::collections::HashSet<_>>().len());
+}
+
+#[test]
+fn a_machine_walks_its_route_to_its_destination() {
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let start = w.machines.list[0].feet;
+    let destination = w.machines.list[0].destination();
+    println!("porter start {start:?} destination {destination:?}");
+    let mut closest = f64::MAX;
+    for _ in 0..40 * 60 {
+        w.step(1.0 / 60.0, 0.0, 0.0, false, false);
+        let feet = w.machines.list[0].feet;
+        let d = ((feet[0] - destination[0]).powi(2) + (feet[2] - destination[2]).powi(2)).sqrt();
+        closest = closest.min(d);
+    }
+    let at = w.machines.list[0].feet;
+    println!("porter after 40 s at {at:?}, closest approach {closest:.3} m");
+    assert!(closest < 0.6, "the porter never reached its stop: closest {closest:.3} m");
+    assert!(
+        (at[2] - start[2]).abs() > 2.0 || (at[0] - start[0]).abs() > 2.0,
+        "the porter did not move: {start:?} -> {at:?}"
+    );
+}
+
+#[test]
+fn a_closed_door_stops_a_machine() {
+    let mut w = world();
+    // Every door stays shut. The porter's route leaves the intake hall through a closed leaf.
+    machine_tick(&mut w, 40.0);
+    let at = w.machines.list[0].feet;
+    println!("porter with every door shut: {at:?}");
+    assert!(
+        at[2] > 4.2,
+        "a machine passed a closed door: z={:.3}",
+        at[2]
+    );
+}
+
+#[test]
+fn a_machine_opens_a_route_the_civilian_opens_and_not_one_that_is_shut() {
+    let mut w = world();
+    let shut = {
+        machine_tick(&mut w, 20.0);
+        w.machines.list[0].feet
+    };
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    machine_tick(&mut w, 20.0);
+    let open = w.machines.list[0].feet;
+    println!("shut {shut:?} then open {open:?}");
+    assert!(open[2] < shut[2] - 2.0, "the porter did not go on once the door opened");
+}

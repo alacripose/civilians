@@ -33,6 +33,8 @@ const SHOTS = [
   { name: 'mezzanine', file: '17-foundry-mezzanine.png', query: '?shot=foundry-mezzanine', ready: 'window.__civShotReady === true' },
   { name: 'service-duct', file: '18-service-duct.png', query: '?shot=service-duct', ready: 'window.__civShotReady === true' },
   { name: 'ruin', file: '19-ruin.png', query: '?shot=ruin', ready: 'window.__civShotReady === true' },
+  // Phase 3: a machine at work, after twenty seconds of its own routine (`:1359`).
+  { name: 'machines', file: '20-machines.png', query: '?shot=machine-hall&hold=1200', ready: 'window.__civShotReady === true' },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

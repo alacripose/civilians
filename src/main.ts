@@ -19,6 +19,11 @@ type Wasm = {
   civ_interact(): number;
   civ_lamp_count(): number;
   civ_lamp_on(i: number): number;
+  civ_machine_count(): number;
+  civ_machine_pack(): number;
+  civ_machine_pack_len(): number;
+  civ_machine_name_ptr(i: number): number;
+  civ_machine_name_len(i: number): number;
   civ_near_door(): number;
   civ_near_lamp(): number;
   civ_look(dx: number, dy: number): void;
@@ -125,6 +130,9 @@ const SHOTS: Record<string, Shot> = {
   'foundry-mezzanine': { pos: [33.5, 3.85, -13.0], yaw: 1.5708, pitch: -0.06, crouch: false },
   'service-duct': { pos: [-10.0, -3.4, -10.4], yaw: -1.5708, pitch: 0.0, crouch: true },
   'ruin': { pos: [0.0, 0.0, 14.0], yaw: 0.0, pitch: -0.06, crouch: false },
+  // A machine at work in the machine hall. The shot is held long enough for the porter to walk
+  // its route in, because a machine that stood still would prove nothing. `:1359`.
+  'machine-hall': { pos: [-3.0, 0.0, -4.4], yaw: 3.1416, pitch: -0.02, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";
@@ -275,6 +283,50 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   return doors;
 }
 
+/// One box per machine, in brush order: the page draws the core's machine list and keeps no
+/// position of its own, so a drawn machine is where the core stepped it. `:1360`.
+type MachineMesh = { mesh: THREE.Mesh };
+
+const MACHINE_COLOR: Record<number, number> = {
+  0: 0x9aa7b3, // porter
+  1: 0xb0885a, // fitter
+  2: 0x7f9a7a, // sweeper
+};
+
+function buildMachines(scene: THREE.Scene, civ: Wasm): MachineMesh[] {
+  const count = civ.civ_machine_count();
+  civ.civ_machine_pack();
+  if (civ.civ_machine_pack_len() !== count * 9) {
+    throw new Error(`machine pack ${civ.civ_machine_pack_len()} != ${count} * 9`);
+  }
+  const pack = new Float32Array(civ.memory.buffer, civ.civ_machine_pack(), count * 9).slice();
+  const out: MachineMesh[] = [];
+  for (let i = 0; i < count; i++) {
+    const o = i * 9;
+    const role = Math.round(pack[o + 6]);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(pack[o + 3] * 2, pack[o + 4] * 2, pack[o + 5] * 2),
+      new THREE.MeshLambertMaterial({ color: MACHINE_COLOR[role] ?? 0x8a8f94 }),
+    );
+    mesh.position.set(pack[o], pack[o + 1], pack[o + 2]);
+    scene.add(mesh);
+    out.push({ mesh });
+  }
+  return out;
+}
+
+function updateMachines(civ: Wasm, machines: MachineMesh[]): void {
+  if (!machines.length) return;
+  const count = machines.length;
+  const pack = new Float32Array(civ.memory.buffer, civ.civ_machine_pack(), count * 9);
+  for (let i = 0; i < count; i++) {
+    const o = i * 9;
+    const mesh = machines[i].mesh;
+    mesh.position.set(pack[o], pack[o + 1], pack[o + 2]);
+    mesh.rotation.y = -pack[o + 8];
+  }
+}
+
 function updateDoors(doors: DoorMesh[], civ: Wasm) {
   for (const d of doors) {
     // The core shrinks the door collider from its max edge as it opens, so the
@@ -400,6 +452,7 @@ async function main() {
 
   civ.civ_init();
   const doors = buildScene(scene, civ);
+  const machines = buildMachines(scene, civ);
   // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
   // after the scene build because the lamp list is filled by the brush pack, and a save names the
   // lamps the world has.
@@ -642,6 +695,7 @@ async function main() {
       keepWorld(civ);
     }
     updateDoors(doors, civ);
+    updateMachines(civ, machines);
     placeCamera();
     paintHud(flags);
     applyLamps();
@@ -665,6 +719,7 @@ async function main() {
     const crouch = isDown('ShiftLeft', 'ShiftRight', 'KeyC');
     flags = civ.civ_tick(dt * 1000, fwd, strafe, jump ? 1 : 0, crouch ? 1 : 0);
     updateDoors(doors, civ);
+    updateMachines(civ, machines);
     placeCamera();
     paintHud(flags);
     applyLamps();

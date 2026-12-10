@@ -18,6 +18,7 @@
 //! the look and the doors. Nothing here integrates velocity; that was the
 //! duplicate `AGENTS.md:32` does not allow.
 
+use crate::machines::Machines;
 use crate::motion;
 
 pub const KIND_SOLID: u8 = 0;
@@ -118,6 +119,9 @@ pub struct World {
     pub near_lamp: i32,
     /// Every lamp in the facility, with its switch.
     pub lamps: Vec<Lamp>,
+    /// The facility's machines: identities, roles and the routes their work takes them on.
+    /// `civilians_game_contract.md:1356`.
+    pub machines: Machines,
     pub pack: Vec<f32>,
 }
 
@@ -134,6 +138,7 @@ impl Default for World {
             near_door: -1,
             near_lamp: -1,
             lamps: Vec::new(),
+            machines: Machines::default(),
             pack: Vec::new(),
         }
     }
@@ -290,6 +295,12 @@ impl World {
         let mut body = self.body;
         body.advance(&wish, self.yaw as f64, dt as f64, self);
         self.body = body;
+
+        // The machines move in the same step, against the same geometry, so a closed door holds
+        // them too. They are copied out because the tick reads the world while it moves them.
+        let mut machines = std::mem::take(&mut self.machines);
+        machines.tick(self, dt as f64);
+        self.machines = machines;
 
         self.near_door = self.find_near_door();
         self.near_lamp = self.find_near_lamp();

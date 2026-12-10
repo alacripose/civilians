@@ -1,6 +1,7 @@
 //! C ABI for the CIVILIANS core. One door for the renderer and for probes.
 
 pub mod level;
+pub mod machines;
 pub mod motion;
 pub mod save;
 pub mod world;
@@ -252,6 +253,55 @@ pub extern "C" fn civ_load(ptr: *const u8, len: u32) -> u32 {
     }
     let bytes = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
     u32::from(save::load(state(), bytes))
+}
+
+/// The machines the world holds. `civilians_game_contract.md:1356`.
+#[no_mangle]
+pub extern "C" fn civ_machine_count() -> u32 {
+    state().machines.list.len() as u32
+}
+
+/// The drawn machines: nine floats each — centre, half size, role, id, facing. The page reads
+/// this every frame, so a position it draws is the position the core stepped.
+static mut MACHINE_PACK: Vec<f32> = Vec::new();
+
+#[no_mangle]
+pub extern "C" fn civ_machine_pack() -> *const f32 {
+    let pack = state().machines.pack();
+    unsafe {
+        MACHINE_PACK = pack;
+        let slot = std::ptr::addr_of!(MACHINE_PACK);
+        (*slot).as_ptr()
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn civ_machine_pack_len() -> u32 {
+    unsafe {
+        let slot = std::ptr::addr_of!(MACHINE_PACK);
+        (*slot).len() as u32
+    }
+}
+
+/// A machine's name, by index: the identity this stage asks for.
+#[no_mangle]
+pub extern "C" fn civ_machine_name_ptr(i: u32) -> *const u8 {
+    state()
+        .machines
+        .list
+        .get(i as usize)
+        .map(|m| m.name.as_ptr())
+        .unwrap_or(std::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn civ_machine_name_len(i: u32) -> u32 {
+    state()
+        .machines
+        .list
+        .get(i as usize)
+        .map(|m| m.name.len() as u32)
+        .unwrap_or(0)
 }
 
 #[no_mangle]
