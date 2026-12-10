@@ -4,6 +4,7 @@ pub mod level;
 pub mod machines;
 pub mod motion;
 pub mod save;
+pub mod threat;
 pub mod world;
 
 pub use world::*;
@@ -90,6 +91,38 @@ pub extern "C" fn civ_tick(dt_ms: f32, fwd: f32, strafe: f32, jump: u32, crouch:
 #[no_mangle]
 pub extern "C" fn civ_interact() -> i32 {
     state().interact()
+}
+
+/// The entity that comes looking, drawn from the core like a machine: the page keeps no position
+/// of its own. `:1404`.
+#[no_mangle]
+pub extern "C" fn civ_entity_x() -> f32 {
+    state().entity.feet[0] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_entity_y() -> f32 {
+    state().entity.feet[1] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_entity_z() -> f32 {
+    state().entity.feet[2] as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_entity_facing() -> f32 {
+    state().entity.facing as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_entity_height() -> f32 {
+    state().entity.height as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_entity_knows() -> u32 {
+    u32::from(state().entity.last_known.is_some())
 }
 
 #[no_mangle]

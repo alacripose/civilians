@@ -58,6 +58,7 @@ const SHOTS = [
   // The three shots are one run in this order: the take is a real E, and the save carries it.
   { name: 'card-taken', file: '29-card-taken.png', query: '?shot=discovery&press=KeyE', ready: SHOT_READY },
   { name: 'rack-filled', file: '30-rack-filled.png', query: '?shot=rack', ready: SHOT_READY },
+  { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity', ready: SHOT_READY },
   { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
 ];
 

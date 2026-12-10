@@ -190,6 +190,8 @@ pub struct World {
     pub time: f64,
     /// The fifth punch card has been carried out of the tin under the bunk. `:1399`, `:1391`.
     pub found_card: bool,
+    /// The entity that comes looking. `:1404`.
+    pub entity: crate::threat::Entity,
     pub pack: Vec<f32>,
 }
 
@@ -209,6 +211,7 @@ impl Default for World {
             machines: Machines::default(),
             time: 0.0,
             found_card: false,
+            entity: crate::threat::Entity::default(),
             pack: Vec::new(),
         }
     }
@@ -371,6 +374,12 @@ impl World {
         let mut machines = std::mem::take(&mut self.machines);
         machines.tick(self, dt as f64);
         self.machines = machines;
+        // The entity moves on the same clock and the same geometry: it is copied out because its
+        // tick reads the world while it walks. `:1418`, `:1419`.
+        let mut entity = std::mem::take(&mut self.entity);
+        let civilian = [self.body.motion.feet[0], self.body.motion.feet[1], self.body.motion.feet[2]];
+        entity.tick(self, civilian, dt as f64);
+        self.entity = entity;
         self.time += dt as f64;
 
         self.near_door = self.find_near_door();

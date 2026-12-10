@@ -1,0 +1,39 @@
+Phase 5 (`:1404`), stage 1: the entity that comes looking walks and knows only what it sees.
+
+Tests (core/tests/probe.rs), `cargo test --release --test probe the_entity -- --nocapture`:
+
+    the_entity_walks_valid_routes_and_cannot_teleport
+    longest step 0.0192 m of a 0.0192 m cap, 454 moves, ended at (-6.66, 5.63)
+    the_entity_searches_where_it_last_saw_the_civilian
+    seen in the hall true; seen through the shut partition false; last known Some([3.0, 0.0, 8.6])
+    belief Some([3.0, 0.0, 8.6]); feet (2.66, 8.60); 0.34 m from the last seen place
+    test result: ok. 2 passed; 0 failed
+
+Line by line:
+- `:1418` "traverses geometry through physically valid routes": `threat::Entity::walk` moves
+  toward its target with `motion::clear`, the same collision world the civilian's body and the
+  machines use, and slides along one axis when the step is blocked. The test asserts that the
+  body is outside geometry at every one of its 454 positions. Started in the hall at
+  (0.0, 8.6), told to walk to the alcove at (-7.0, 5.55): it slid along the shut partition and
+  stopped at x -6.66, which is the doorway it could not pass.
+- `:1419` "it cannot teleport": the longest single step is 0.0192 m, exactly
+  `ENTITY_SPEED (1.15 m/s) * 1/60 s`, and the test fails if any step is longer or if any position
+  is inside geometry. After 20 s it is still on the hall side of the partition.
+- `:1422` "it can search a last-known location rather than automatically knowing the civilian's
+  current location": `Entity::look` needs range, a forward cone and an open sight line. It saw
+  the civilian at (3.0, 8.6) and stored that place; the civilian then went into the alcove behind
+  the shut partition, and 10 s of ticks later the belief was still (3.0, 8.6) while the body stood
+  0.34 m from it, on the hall side. The test also asserts the entity did not see through the
+  partition, so the belief could not have been refreshed.
+- `:1426` "bounded by actual senses": there is no other input. The only thing that sets
+  `last_known` is `look`, and the only thing that sets the target is `look`.
+
+Still: docs/evidence/32-entity-in-the-hall.png. The entity is drawn from the core, like a
+machine: `civ_entity_x/y/z/facing/height` and one box in `src/main.ts`. It stands in the lit hall
+in front of the shift board, 1.9 m tall, taller than the civilian's body, and it was not given a
+position by the page.
+
+Not done, and not claimed: `:1420` the articulated body in a sized opening (ducking under a low
+duct: the entity carries a `height` and `walk` tests the body it currently has, but nothing
+switches it to a low posture and no duct in the facility was built to be crawled through), the
+helpers and vents of `:1423` and `:1424`, and pursuit and evasion. Phase 5 is started, not done.

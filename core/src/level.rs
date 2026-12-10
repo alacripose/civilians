@@ -751,6 +751,8 @@ pub fn test_facility() -> World {
         machines: crate::machines::Machines::facility(),
         time: 0.0,
         found_card: false,
+        // The entity starts in the hall, at the far end from the civilian's bay. `:1404`
+        entity: crate::threat::Entity::new([0.0, 0.0, 8.6]),
         body: crate::motion::Player::new([0.0, 0.0, 9.5]),
         yaw: 0.0,
         pitch: 0.0,

@@ -510,6 +510,87 @@ fn each_machine_has_a_personal_space_with_its_own_belongings() {
 }
 
 #[test]
+fn the_entity_walks_valid_routes_and_cannot_teleport() {
+    // `:1418` the entity traverses geometry through physically valid routes, and `:1419` it cannot
+    // teleport. Both are measured on its own feet: every step is bounded by its walk speed, and
+    // every place it stands is a place its body fits. The partition between the hall and the
+    // alcove is shut, so a body that walked and slid cannot be in the alcove at the end.
+    use civilians_core::motion;
+    use civilians_core::threat::{Entity, ENTITY_SPEED};
+    let w = world();
+    let mut e = Entity::new([0.0, 0.0, 8.6]);
+    e.target = [-7.0, 0.0, 5.55];
+    let dt = 1.0 / 60.0;
+    let mut longest: f64 = 0.0;
+    for _ in 0..1200 {
+        let before = e.feet;
+        e.walk(&w, dt);
+        let d = ((e.feet[0] - before[0]).powi(2) + (e.feet[2] - before[2]).powi(2)).sqrt();
+        longest = longest.max(d);
+        assert!(
+            motion::clear(&w, e.feet, e.height),
+            "the entity stood inside geometry at {:?}",
+            e.feet
+        );
+    }
+    println!(
+        "longest step {longest:.4} m of a {:.4} m cap, {} moves, ended at ({:.2}, {:.2})",
+        ENTITY_SPEED * dt,
+        e.walked.len(),
+        e.feet[0],
+        e.feet[2]
+    );
+    assert!(longest <= ENTITY_SPEED * dt + 1e-9, "a step was longer than the walk");
+    assert!(
+        e.feet[0] > -6.9,
+        "the entity passed the shut partition: it is at x {:.2}",
+        e.feet[0]
+    );
+}
+
+#[test]
+fn the_entity_searches_where_it_last_saw_the_civilian() {
+    // `:1422` it can search a last-known location rather than automatically knowing where the
+    // civilian is, and `:1426` its knowledge is bounded by its own eyes.
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let mut e = Entity::new([0.0, 0.0, 8.6]);
+    e.facing = 0.0;
+    // Seen: in the open hall, in front of it.
+    let seen = e.look(&w, [3.0, 0.0, 8.6]);
+    // Then the civilian goes into the alcove and the door shuts behind them.
+    w.teleport(-7.0, 0.0, 5.55, 0.0);
+    let seen_again = e.look(&w, [-7.0, 0.0, 5.55]);
+    println!(
+        "seen in the hall {seen}; seen through the shut partition {seen_again}; last known {:?}",
+        e.last_known
+    );
+    assert!(seen, "the entity did not see a civilian in front of it in an open hall");
+    assert_eq!(e.last_known, Some([3.0, 0.0, 8.6]));
+    assert!(!seen_again, "the entity saw through the partition");
+    let dt = 1.0 / 60.0;
+    for _ in 0..600 {
+        e.tick(&w, [-7.0, 0.0, 5.55], dt);
+    }
+    let d = ((e.feet[0] - 3.0).powi(2) + (e.feet[2] - 8.6).powi(2)).sqrt();
+    println!(
+        "belief {:?}; feet ({:.2}, {:.2}); {d:.2} m from the last seen place",
+        e.last_known, e.feet[0], e.feet[2]
+    );
+    assert_eq!(
+        e.last_known,
+        Some([3.0, 0.0, 8.6]),
+        "the belief moved to a civilian the entity cannot see"
+    );
+    assert!(d < 0.6, "the entity did not search the place it last saw the civilian");
+    assert!(
+        e.feet[0] > -6.9,
+        "the entity went to the civilian it cannot see: it is at x {:.2}",
+        e.feet[0]
+    );
+}
+
+#[test]
 fn a_later_discovery_reinterprets_the_same_room() {
     // `:1399` the same location can acquire a new interpretation after later discoveries. The pegs
     // and the rack do not move; what they mean together does. The control half of this test is the

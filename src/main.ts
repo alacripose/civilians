@@ -17,6 +17,11 @@ type Wasm = {
   civ_door_open_at(brush: number): number;
   civ_tick(dt_ms: number, fwd: number, strafe: number, jump: number, crouch: number): number;
   civ_interact(): number;
+  civ_entity_x(): number;
+  civ_entity_y(): number;
+  civ_entity_z(): number;
+  civ_entity_facing(): number;
+  civ_entity_height(): number;
   civ_lamp_count(): number;
   civ_lamp_on(i: number): number;
   civ_machine_count(): number;
@@ -172,6 +177,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The entity that comes looking, seen across the hall (`:1404`).
+  'entity': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
   // The porter's rounds bring it to the board once the card is out (`:1401`).
   'board-watch': { pos: [0.2, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
 };
@@ -365,6 +372,27 @@ function buildMachines(scene: THREE.Scene, civ: Wasm): MachineMesh[] {
   return out;
 }
 
+/// The entity that comes looking: one box, drawn where the core stepped it. `:1404` it has no
+/// position of its own on this side of the seam.
+const ENTITY_COLOR = 0x7b3230;
+
+function buildEntity(scene: THREE.Scene, civ: Wasm): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 1.9, 0.62),
+    new THREE.MeshLambertMaterial({ color: ENTITY_COLOR }),
+  );
+  mesh.position.set(civ.civ_entity_x(), civ.civ_entity_y() + 0.95, civ.civ_entity_z());
+  scene.add(mesh);
+  return mesh;
+}
+
+function updateEntity(civ: Wasm, mesh: THREE.Mesh): void {
+  const height = civ.civ_entity_height();
+  mesh.position.set(civ.civ_entity_x(), civ.civ_entity_y() + height / 2, civ.civ_entity_z());
+  mesh.scale.y = height / 1.9;
+  mesh.rotation.y = -civ.civ_entity_facing();
+}
+
 function updateMachines(civ: Wasm, machines: MachineMesh[]): void {
   if (!machines.length) return;
   const count = machines.length;
@@ -503,6 +531,7 @@ async function main() {
   civ.civ_init();
   let doors = buildScene(scene, civ);
   const machines = buildMachines(scene, civ);
+  const entityMesh = buildEntity(scene, civ);
   // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
   // after the scene build because the lamp list is filled by the brush pack, and a save names the
   // lamps the world has.
@@ -767,6 +796,7 @@ async function main() {
     }
     updateDoors(doors, civ);
     updateMachines(civ, machines);
+    updateEntity(civ, entityMesh);
     placeCamera();
     paintHud(flags);
     applyLamps();
@@ -791,6 +821,7 @@ async function main() {
     flags = civ.civ_tick(dt * 1000, fwd, strafe, jump ? 1 : 0, crouch ? 1 : 0);
     updateDoors(doors, civ);
     updateMachines(civ, machines);
+    updateEntity(civ, entityMesh);
     placeCamera();
     paintHud(flags);
     applyLamps();
