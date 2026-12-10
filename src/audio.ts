@@ -58,7 +58,28 @@ const NAMES = [
   'step_walk',
   'step_crouch',
   'door_shut',
+  // Phase 7 additions, each one a file `tools/make-sound.mjs` authored: the floor under the boot,
+  // the ballast of a lit lamp, a machine that has stopped, the air of the foundry and of the pit,
+  // and the breathing of something standing still. `:374`, `:402`, `:419`, `:1245`.
+  'step_concrete',
+  'step_metal',
+  'step_grate',
+  'lamp_hum',
+  'machine_idle',
+  'ambient_foundry',
+  'ambient_pit',
+  'entity_presence',
 ] as const;
+
+/** What the page tells the sound about the place the civilian is standing. */
+export type SoundPlace = {
+  /** The floor the boot lands on: `concrete`, `metal` or `grate`, read from the drawn slab. */
+  surface?: 'concrete' | 'metal' | 'grate';
+  /** The room the civilian is in, for its own bed of air. */
+  space?: string;
+  /** Every lamp, with whether it is lit, so the hum is the hum of a lit lamp near the listener. */
+  lamps?: { at: THREE.Vector3; on: boolean }[];
+};
 
 export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallback: Fallback) {
   let ctx: AudioContext | null = null;
@@ -66,7 +87,11 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
   let vent: GainNode | null = null;
   const buffers: Partial<Record<(typeof NAMES)[number], AudioBuffer>> = {};
   const machines: Voice[] = [];
+  const idles: Voice[] = [];
   let entity: Voice | null = null;
+  let presence: Voice | null = null;
+  let lampHum: Voice | null = null;
+  const beds: Partial<Record<'ambient_foundry' | 'ambient_pit', GainNode>> = {};
   let loading: Promise<void> | null = null;
   let usingFiles = false;
   let lastStep = 0;
@@ -147,7 +172,25 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
         air.start();
         const roles = ['machine_porter', 'machine_fitter', 'machine_sweeper'] as const;
         for (const role of roles) machines.push(loop(role, 0.6, [0, 0, 0]));
+        // A machine has two states and two loops: its signature while it works, and the tick of a
+        // stopped motor while it stands. `:419` distinctive mechanical signatures, by state.
+        for (let i = 0; i < roles.length; i++) idles.push(loop('machine_idle', 0, [0, 0, 0]));
         entity = loop('entity_move', 0.55, [0, 0, 0]);
+        // Something standing still is still there: a body near is a breath, and not silence.
+        presence = loop('entity_presence', 0, [0, 0, 0]);
+        lampHum = loop('lamp_hum', 0, [0, 0, 0]);
+        // The districts' own air, under the ventilation bed: a foundry breathes differently from a
+        // wet pit, and a bed is what makes a room a room when nothing in it moves.
+        for (const name of ['ambient_foundry', 'ambient_pit'] as const) {
+          const g = ctx!.createGain();
+          g.gain.value = 0;
+          const src = ctx!.createBufferSource();
+          src.buffer = buffers[name] ?? null;
+          src.loop = true;
+          src.connect(g).connect(master!);
+          src.start();
+          beds[name] = g;
+        }
         usingFiles = true;
       } catch (err) {
         // A page whose files did not arrive still makes sound: the procedural graph is the
@@ -173,7 +216,7 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     void load();
   };
 
-  const place = (machineMeshes: Machines, where: THREE.Object3D) => {
+  const place = (machineMeshes: Machines, where: THREE.Object3D, here?: SoundPlace) => {
     if (!ctx || !master) return;
     if (!usingFiles) {
       fallback.place(machineMeshes, where);
@@ -188,7 +231,17 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
       v.panner.positionZ.value = p.z;
       const moved = v.last.distanceTo(p) > 0.002;
       v.last.copy(p);
-      v.gain.gain.setTargetAtTime(moved ? 0.5 / (1 + 1.8 * loss(p.x, p.y, p.z)) : 0, now, 0.06);
+      const lost = loss(p.x, p.y, p.z);
+      v.gain.gain.setTargetAtTime(moved ? 0.5 / (1 + 1.8 * lost) : 0, now, 0.06);
+      // **The same machine, stopped** (`:419`): a motor that is not turning ticks. The two loops are
+      // placed at the same point and crossfade, so a machine at a stop is still that machine.
+      const idle = idles[i];
+      if (idle) {
+        idle.panner.positionX.value = p.x;
+        idle.panner.positionY.value = p.y;
+        idle.panner.positionZ.value = p.z;
+        idle.gain.gain.setTargetAtTime(moved ? 0 : 0.3 / (1 + 1.8 * lost), now, 0.25);
+      }
     }
     if (entity) {
       const p = where.position;
@@ -197,19 +250,62 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
       entity.panner.positionZ.value = p.z;
       const moved = entity.last.distanceTo(p) > 0.004;
       entity.last.copy(p);
-      entity.gain.gain.setTargetAtTime(
-        moved ? 0.7 / (1 + 2.2 * loss(p.x, p.y, p.z)) : 0,
-        now,
-        0.08,
-      );
+      const lost = loss(p.x, p.y, p.z);
+      entity.gain.gain.setTargetAtTime(moved ? 0.7 / (1 + 2.2 * lost) : 0, now, 0.08);
+      // A body that has stopped is a body that is breathing, and it is placed where it stands.
+      if (presence) {
+        presence.panner.positionX.value = p.x;
+        presence.panner.positionY.value = p.y + 1.0;
+        presence.panner.positionZ.value = p.z;
+        presence.gain.gain.setTargetAtTime(moved ? 0 : 0.45 / (1 + 2.2 * lost), now, 0.4);
+      }
     }
+    // **A lit lamp hums** (`:374` the room's own sound). The nearest lit lamp gets the hum, placed
+    // at the lamp: a switched lamp is silent, and a hum from across the facility is not a hum.
+    if (lampHum && here?.lamps?.length) {
+      let best: { at: THREE.Vector3; on: boolean } | null = null;
+      let bestD = Infinity;
+      for (const lamp of here.lamps) {
+        if (!lamp.on) continue;
+        const d = lamp.at.distanceTo(camera.position);
+        if (d < bestD) {
+          bestD = d;
+          best = lamp;
+        }
+      }
+      if (best) {
+        lampHum.panner.positionX.value = best.at.x;
+        lampHum.panner.positionY.value = best.at.y;
+        lampHum.panner.positionZ.value = best.at.z;
+        lampHum.gain.gain.setTargetAtTime(0.3 / (1 + 2.4 * bestD), now, 0.2);
+      } else {
+        lampHum.gain.gain.setTargetAtTime(0, now, 0.2);
+      }
+    }
+    // The district's own air under the ventilation bed.
+    const foundry = here?.space === 'foundry' ? 0.34 : 0;
+    const pit = here?.space === 'the-pit' ? 0.34 : 0;
+    beds.ambient_foundry?.gain.setTargetAtTime(foundry, now, 0.5);
+    beds.ambient_pit?.gain.setTargetAtTime(pit, now, 0.5);
     // The loudest noise in the world, played where the core says it is. A footstep is the
     // civilian's own and a door is in the room; both are the same noise the entity can hear.
     const kind = civ.civ_noise_kind();
     const loud = civ.civ_noise_loudness();
     if (kind === 1 && now - lastStep > 0.26) {
       lastStep = now;
-      play(loud > 0.2 ? 'step_walk' : 'step_crouch', loud > 0.2 ? 0.55 : 0.22);
+      // **A footstep is the floor's** (`:1245` footsteps by surface): concrete, plate or grating,
+      // read from the slab the boot lands on, and a crouched step is quieter on any of them.
+      const surface: (typeof NAMES)[number] =
+        here?.surface === 'metal'
+          ? 'step_metal'
+          : here?.surface === 'grate'
+            ? 'step_grate'
+            : here?.surface === 'concrete'
+              ? 'step_concrete'
+              : loud > 0.2
+                ? 'step_walk'
+                : 'step_crouch';
+      play(loud > 0.2 ? surface : 'step_crouch', loud > 0.2 ? 0.55 : 0.22);
     }
     if (kind === 3 && now - lastDoor > 0.4) {
       lastDoor = now;
@@ -222,10 +318,22 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
   const measure = (machineMeshes: Machines, where: THREE.Object3D) => ({
     started: !!ctx,
     authored: usingFiles,
-    sources: usingFiles ? 5 + machines.length : 0,
+    sources: usingFiles ? 6 + machines.length * 2 : 0,
+    // Every file the page decoded, with its length: the proof that a file loaded and can be
+    // played, since a headless run has no ears.
+    files: NAMES.filter((name) => buffers[name]).map((name) => ({
+      name,
+      seconds: Number((buffers[name] as AudioBuffer).duration.toFixed(3)),
+    })),
     vent: vent ? Number(vent.gain.value.toFixed(4)) : 0,
     machine_gains: machines.map((v) => Number(v.gain.gain.value.toFixed(4))),
+    machine_idle_gains: idles.map((v) => Number(v.gain.gain.value.toFixed(4))),
     entity_gain: entity ? Number(entity.gain.gain.value.toFixed(4)) : 0,
+    presence_gain: presence ? Number(presence.gain.gain.value.toFixed(4)) : 0,
+    lamp_hum_gain: lampHum ? Number(lampHum.gain.gain.value.toFixed(4)) : 0,
+    beds: Object.fromEntries(
+      Object.entries(beds).map(([name, g]) => [name, Number(g!.gain.value.toFixed(4))]),
+    ),
     entity_loss: Number(loss(
       where.position.x,
       where.position.y,

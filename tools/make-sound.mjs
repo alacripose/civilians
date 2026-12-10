@@ -130,6 +130,116 @@ machine('machine_sweeper', { base: 88, second: 176, beat: 0.75, level: 0.5, seed
   write('vent', out);
 }
 
+// **A boot, three floors** (`:1245` footsteps by surface). The weight and the grit are the foot's;
+// the body and the ring are the floor's. Concrete thuds and dies, plate rings, a grating rings
+// twice and rattles, because it is a hole with bars over it.
+{
+  const floors = [
+    { name: 'step_concrete', body: 132, bodyDecay: 30, rings: [], ringDecay: 20, grit: 0.5, seed: 71 },
+    { name: 'step_metal', body: 118, bodyDecay: 26, rings: [640, 970], ringDecay: 20, grit: 0.2, seed: 73 },
+    { name: 'step_grate', body: 96, bodyDecay: 34, rings: [420, 1330], ringDecay: 11, grit: 0.42, seed: 79 },
+  ];
+  for (const f of floors) {
+    const out = new Float32Array(n(0.32));
+    const noise = rng(f.seed);
+    for (let i = 0; i < out.length; i++) {
+      const t = i / RATE;
+      const attack = Math.min(1, t / 0.004);
+      const thud = Math.sin(2 * Math.PI * f.body * t) * Math.exp(-t * f.bodyDecay);
+      let ring = 0;
+      for (const freq of f.rings) ring += Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * f.ringDecay) * 0.26;
+      const grit = noise() * Math.exp(-t * 70) * f.grit;
+      out[i] = (thud * 0.75 + ring + grit) * attack * 0.9;
+    }
+    write(f.name, out);
+  }
+}
+
+// **A lit lamp hums** (`:374` the room's own sound). 100 Hz of mains, its second, a ballast buzz at
+// 60 and a whine at 2400, all whole cycles over the six seconds so the loop closes on itself.
+{
+  const seconds = 6;
+  const out = new Float32Array(n(seconds));
+  for (let i = 0; i < out.length; i++) {
+    const t = i / RATE;
+    const ac = Math.sin(2 * Math.PI * 100 * t) * 0.5 + Math.sin(2 * Math.PI * 200 * t) * 0.16;
+    const buzz = Math.sin(2 * Math.PI * 60 * t) * 0.09;
+    const whine = Math.sin(2 * Math.PI * 2400 * t) * 0.02;
+    const breathe = 0.88 + 0.12 * Math.sin(2 * Math.PI * 0.5 * t);
+    out[i] = (ac + buzz + whine) * breathe * 0.5;
+  }
+  write('lamp_hum', out);
+}
+
+// **A machine at a stop** (`:419` by state): a relay that ticks, a winding that is not turning.
+{
+  const seconds = 2;
+  const out = new Float32Array(n(seconds));
+  const noise = rng(83);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / RATE;
+    const hum = Math.sin(2 * Math.PI * 50 * t) * 0.08;
+    let tick = 0;
+    for (const at of [0.15, 0.95, 1.55]) {
+      if (t >= at) tick += Math.sin(2 * Math.PI * 520 * (t - at)) * Math.exp(-(t - at) * 90) * 0.22;
+    }
+    const edge = Math.min(1, t / 0.05) * Math.min(1, (seconds - t) / 0.05);
+    out[i] = (hum + tick + noise() * 0.01) * edge;
+  }
+  write('machine_idle', out);
+}
+
+// The districts' own air, under the ventilation bed: the foundry's low roar and grit, and the
+// pit's water, its drip and its rumble. A room with nothing moving in it is still a room.
+{
+  const seconds = 4;
+  const air = (name, draw) => {
+    const out = new Float32Array(n(seconds));
+    const noise = rng(97);
+    let low = 0;
+    for (let i = 0; i < out.length; i++) {
+      const t = i / RATE;
+      const white = noise();
+      low = low * 0.994 + white * 0.006;
+      const edge = Math.min(1, t / 0.25) * Math.min(1, (seconds - t) / 0.25);
+      out[i] = draw(t, white, low) * edge;
+    }
+    write(name, out);
+  };
+  air('ambient_foundry', (t, white, low) =>
+    (white - low) * 0.1 +
+    Math.sin(2 * Math.PI * 38 * t) * 0.14 +
+    Math.sin(2 * Math.PI * 76 * t) * 0.05 +
+    Math.sin(2 * Math.PI * 0.75 * t) * 0.04 * (low * 6),
+  );
+  air('ambient_pit', (t, white, low) => {
+    let drip = 0;
+    for (const at of [0.7, 2.4]) {
+      if (t >= at) drip += Math.sin(2 * Math.PI * 1200 * (t - at)) * Math.exp(-(t - at) * 22) * 0.18;
+    }
+    return (white - low) * 0.13 + Math.sin(2 * Math.PI * 31 * t) * 0.1 + drip;
+  });
+}
+
+// **Something standing still is still there** (`:402` the entity through walls): a slow breath,
+// two swells in three seconds, and no word in it.
+{
+  const seconds = 3;
+  const out = new Float32Array(n(seconds));
+  const noise = rng(101);
+  let low = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / RATE;
+    const white = noise();
+    low = low * 0.985 + white * 0.015;
+    const swell = Math.pow(Math.max(0, Math.sin((Math.PI * t) / 1.5)), 2);
+    const body = Math.sin(2 * Math.PI * 47 * t) * 0.1;
+    const edge = Math.min(1, t / 0.2) * Math.min(1, (seconds - t) / 0.2);
+    out[i] = ((white - low) * 0.16 * swell + body * swell) * edge;
+  }
+  write('entity_presence', out);
+}
+
 // The entity: a mass moving on a floor, and the drag of something heavy scraping after it.
 {
   const seconds = 1.6;
