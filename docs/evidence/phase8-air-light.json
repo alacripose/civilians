@@ -1,0 +1,192 @@
+{
+  "url": "https://alacripose.github.io/civilians",
+  "air": {
+    "dust": 700,
+    "steamPuffs": 24,
+    "steamVisible": 24,
+    "shaftsWithDust": 32,
+    "lamps": 32
+  },
+  "rooms": {
+    "intake-hall": 12.1218,
+    "corridor": 15.1502,
+    "machine-hall": 9.0945,
+    "pump-house": 12.3365,
+    "the-pit": 5.9933,
+    "foundry": 10.5815,
+    "ruin": 6.9935
+  },
+  "roomsAfterLampSwitch": {
+    "intake-hall": 10.2054,
+    "corridor": 15.0846,
+    "machine-hall": 9.0939,
+    "pump-house": 12.3365,
+    "the-pit": 5.9933,
+    "foundry": 10.5815,
+    "ruin": 6.7747
+  },
+  "change": {
+    "intake-hall": -1.9164,
+    "corridor": -0.0656,
+    "machine-hall": -0.0006,
+    "pump-house": 0,
+    "the-pit": 0,
+    "foundry": 0,
+    "ruin": -0.2188
+  },
+  "hallLamp": {
+    "before": [
+      {
+        "light": "lamp-0",
+        "value": 1.9164
+      },
+      {
+        "light": "lamp-1",
+        "value": 0.3143
+      },
+      {
+        "light": "lamp-2",
+        "value": 0.1335
+      },
+      {
+        "light": "lamp-3",
+        "value": 0.0101
+      },
+      {
+        "light": "lamp-22",
+        "value": 0.0928
+      },
+      {
+        "light": "lamp-24",
+        "value": 0.0017
+      },
+      {
+        "light": "lamp-25",
+        "value": 0.0264
+      },
+      {
+        "light": "lamp-27",
+        "value": 0.0053
+      },
+      {
+        "light": "lamp-30",
+        "value": 0.0551
+      },
+      {
+        "light": "lamp-31",
+        "value": 0.3827
+      }
+    ],
+    "after": [
+      {
+        "light": "lamp-1",
+        "value": 0.3143
+      },
+      {
+        "light": "lamp-2",
+        "value": 0.1335
+      },
+      {
+        "light": "lamp-3",
+        "value": 0.0101
+      },
+      {
+        "light": "lamp-22",
+        "value": 0.0928
+      },
+      {
+        "light": "lamp-24",
+        "value": 0.0017
+      },
+      {
+        "light": "lamp-25",
+        "value": 0.0264
+      },
+      {
+        "light": "lamp-27",
+        "value": 0.0053
+      },
+      {
+        "light": "lamp-30",
+        "value": 0.0551
+      },
+      {
+        "light": "lamp-31",
+        "value": 0.3827
+      }
+    ]
+  },
+  "lampPower": {
+    "before": [
+      8.837026799572289,
+      8.205307040728155,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      9,
+      9,
+      9,
+      9,
+      9,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      6.4283707770251155,
+      7,
+      7,
+      6.783072217612397,
+      7,
+      4.947881122833763,
+      6,
+      6,
+      3.913117546975448,
+      7.540178064378675
+    ],
+    "after": [
+      0,
+      8.205307040728155,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      9,
+      9,
+      9,
+      9,
+      9,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      6.4283707770251155,
+      7,
+      7,
+      6.783072217612397,
+      7,
+      4.947881122833763,
+      6,
+      6,
+      3.913117546975448,
+      7.540178064378675
+    ]
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ]
+}

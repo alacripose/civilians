@@ -1,0 +1,114 @@
+{
+  "url": "https://alacripose.github.io/civilians/?perf=90",
+  "audio": {
+    "started": true,
+    "authored": true,
+    "sources": 12,
+    "files": [
+      {
+        "name": "vent",
+        "seconds": 4
+      },
+      {
+        "name": "machine_porter",
+        "seconds": 2
+      },
+      {
+        "name": "machine_fitter",
+        "seconds": 2
+      },
+      {
+        "name": "machine_sweeper",
+        "seconds": 2
+      },
+      {
+        "name": "entity_move",
+        "seconds": 1.6
+      },
+      {
+        "name": "step_walk",
+        "seconds": 0.22
+      },
+      {
+        "name": "step_crouch",
+        "seconds": 0.2
+      },
+      {
+        "name": "door_shut",
+        "seconds": 0.75
+      },
+      {
+        "name": "step_concrete",
+        "seconds": 0.32
+      },
+      {
+        "name": "step_metal",
+        "seconds": 0.32
+      },
+      {
+        "name": "step_grate",
+        "seconds": 0.32
+      },
+      {
+        "name": "lamp_hum",
+        "seconds": 6
+      },
+      {
+        "name": "machine_idle",
+        "seconds": 2
+      },
+      {
+        "name": "ambient_foundry",
+        "seconds": 4
+      },
+      {
+        "name": "ambient_pit",
+        "seconds": 4
+      },
+      {
+        "name": "entity_presence",
+        "seconds": 3
+      }
+    ],
+    "vent": 0.22,
+    "machine_gains": [
+      0,
+      0.0139,
+      0.3729
+    ],
+    "machine_idle_gains": [
+      0.2214,
+      0,
+      0
+    ],
+    "entity_gain": 0.4739,
+    "presence_gain": 0,
+    "lamp_hum_gain": 0.0644,
+    "beds": {
+      "ambient_foundry": 0,
+      "ambient_pit": 0
+    },
+    "entity_loss": 0.222,
+    "machine_loss": [
+      0.193,
+      19.44,
+      0.191
+    ]
+  },
+  "perf": {
+    "frames": 90,
+    "steady_frames": 60,
+    "mean_ms": 5.272,
+    "p95_ms": 4.3,
+    "max_ms": 58.2,
+    "first_frame_ms": 0.5,
+    "fps": 189.69,
+    "gl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "url": "https://alacripose.github.io/civilians/?perf=90",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ]
+}
