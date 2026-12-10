@@ -1340,6 +1340,10 @@ export type EntityRig = {
   arms: THREE.Object3D[];
   legs: THREE.Object3D[];
   shadow: THREE.Mesh;
+  /// The arm that goes through an opening ahead of a folded body, so a room shows a limb.
+  reach: THREE.Object3D;
+  /// The shadow it throws on the wall it is walking at: seen before the body is.
+  ahead: THREE.Mesh;
 };
 
 /// The thing that comes looking: a long body, too many ribs, arms past its knees and a head that
@@ -1453,7 +1457,37 @@ export function makeEntity(): EntityRig {
   shadow.position.y = 0.012;
   root.add(shadow);
 
-  return { root, torso, head, arms, legs, shadow };
+  // **A limb through the opening** (`:355` nothing whole in a room). When the body folds into a
+  // hatch or a duct it puts one arm out ahead of itself, so what the room shows is an arm and not
+  // a whole body. It lies along the body's own forward, which is its local +x, and it is hidden
+  // unless the body is compressed.
+  const reach = new THREE.Group();
+  reach.position.set(0.1, 0.52, 0);
+  const forearm = tube(0.055, 0.042, 0.72, 0.36, 0, 0, skin, reach, 6);
+  forearm.rotation.z = -Math.PI / 2;
+  for (const f of [-0.05, 0, 0.05]) {
+    const finger = part(0.12, 0.016, 0.016, 0.76, f * 0.4, f, bone, reach);
+    finger.rotation.y = f * 2.2;
+  }
+  reach.visible = false;
+  root.add(reach);
+
+  // **The shadow it throws on the wall it walks at.** A flat dark thing on the wall, placed by the
+  // page where the body's line meets the geometry, so a room can show the shadow while the body is
+  // still in the doorway beside it.
+  const ahead = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 1.7),
+    new THREE.MeshBasicMaterial({
+      map: map('glow'),
+      color: 0x05070a,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    }),
+  );
+  ahead.visible = false;
+
+  return { root, torso, head, arms, legs, shadow, reach, ahead };
 }
 
 /// The pose. A walking body swings; a compressed body folds; a standing one is still and wrong.
@@ -1476,11 +1510,22 @@ export function poseEntity(rig: EntityRig, height: number, walk: number, speed: 
   rig.head.rotation.z = Math.sin(walk * 0.35) * 0.1;
   rig.head.rotation.x = 0.2 + Math.sin(walk * 0.21) * 0.06;
   rig.shadow.scale.setScalar(1 - (1 - squash) * 0.35);
+  // The arm reaches further the lower the body folds, so a body in a hatch is a limb in a hatch.
+  rig.reach.visible = height < 1.3;
+  if (rig.reach.visible) {
+    rig.reach.position.x = 0.08 + (1.3 - height) * 0.55;
+    rig.reach.rotation.z = (1.3 - height) * 0.2;
+  }
 }
 
 // ---- Lamps and dust ------------------------------------------------------------------------
 
-export type LampRig = { group: THREE.Group; setOn: (on: boolean) => void };
+export type LampRig = {
+  group: THREE.Group;
+  setOn: (on: boolean) => void;
+  /// The dust in the lamp's own beam, moved on the frame clock.
+  update: (dt: number) => void;
+};
 
 export type LampKind = 'warm' | 'sodium' | 'cool' | 'red';
 
@@ -1599,11 +1644,115 @@ export function makeLampFixture(
   shaft.position.y = -shaftHeight / 2 - 0.02;
   group.add(shaft);
 
+  // **Dust in the beam, and only in the beam** (`civilians_game_contract.md:1221`). The particles
+  // are born inside the cone and die at its foot, so a lamp is a volume with air moving in it and
+  // not a coloured wedge. The room's own float is `makeDust`; this is the part the light catches.
+  const moteCount = kind === 'cool' ? 130 : kind === 'red' ? 18 : 96;
+  const motePos = new Float32Array(moteCount * 3);
+  const moteDrift = new Float32Array(moteCount * 3);
+  const mr = seeded(90210 + Math.round(Math.abs(centre.x) * 31 + Math.abs(centre.z) * 17));
+  const resetMote = (i: number) => {
+    // The cone is narrow at the bulb and `shaftRadius` at the floor, so a particle's height sets
+    // how far from the axis it may sit: that is what makes the cloud a cone and not a cylinder.
+    const h = mr();
+    const spread = 0.16 + (shaftRadius - 0.16) * h;
+    const angle = mr() * Math.PI * 2;
+    const radius = Math.sqrt(mr()) * spread;
+    motePos[i * 3] = Math.cos(angle) * radius;
+    motePos[i * 3 + 1] = -0.04 - h * (shaftHeight - 0.06);
+    motePos[i * 3 + 2] = Math.sin(angle) * radius;
+    moteDrift[i * 3] = (mr() - 0.5) * 0.035;
+    moteDrift[i * 3 + 1] = -(0.03 + mr() * 0.06);
+    moteDrift[i * 3 + 2] = (mr() - 0.5) * 0.035;
+  };
+  for (let i = 0; i < moteCount; i++) resetMote(i);
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const motes = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({
+      size: kind === 'cool' ? 0.028 : 0.034,
+      map: map('dust'),
+      color: new THREE.Color(tone.light).lerp(new THREE.Color(0xffffff), 0.45),
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    }),
+  );
+  motes.frustumCulled = false;
+  group.add(motes);
+
   return {
     group,
     setOn: (on: boolean) => {
       glow.visible = on;
       shaft.visible = on;
+      motes.visible = on;
+    },
+    update: (dt: number) => {
+      if (!motes.visible) return;
+      for (let i = 0; i < moteCount; i++) {
+        const i3 = i * 3;
+        motePos[i3] += moteDrift[i3] * dt;
+        motePos[i3 + 1] += moteDrift[i3 + 1] * dt;
+        motePos[i3 + 2] += moteDrift[i3 + 2] * dt;
+        if (motePos[i3 + 1] < -shaftHeight - 0.1) resetMote(i);
+      }
+      (moteGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+    },
+  };
+}
+
+export type Steam = { group: THREE.Group; update: (dt: number, camera: THREE.Camera) => void };
+
+/// Steam at a vent: a column of soft puffs that rises, spreads and thins (`:1229` vapour).
+///
+/// A plume is a vertical stack of sprites, because a still has to show it and a sprite always faces
+/// the camera: six puffs from the vent mouth to the top of its rise, each one wider than the last
+/// and fainter, and the whole column breathing on the frame clock. No words, no colour of its own —
+/// it is the room's air catching a room's light.
+export function makeSteam(spots: Array<[number, number, number]>, height = 1.5, puffs = 6): Steam {
+  const group = new THREE.Group();
+  // The puffs are planes turned to the camera on the frame clock, which is the same path the
+  // lamp's halo takes: a sprite did not draw on this renderer, and a still that cannot show the
+  // vapour is not evidence of it.
+  const parts: Array<{ mesh: THREE.Mesh; opacity: number; phase: number; rise: number; x: number }> = [];
+  spots.forEach(([x, y, z], s) => {
+    for (let i = 0; i < puffs; i++) {
+      const t = (i + 0.5) / puffs;
+      const opacity = 0.5 * (1 - t) * (1 - t);
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({
+          map: map('glow'),
+          color: 0xdfe7e4,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        }),
+      );
+      mesh.position.set(x, y + t * height, z);
+      mesh.scale.setScalar(0.42 + t * 1.1);
+      group.add(mesh);
+      parts.push({ mesh, opacity, phase: s * 0.9 + i * 0.42, rise: t, x });
+    }
+  });
+  return {
+    group,
+    update: (dt: number, camera: THREE.Camera) => {
+      for (const p of parts) {
+        p.phase += dt * 0.55;
+        const breathe = 0.85 + 0.15 * Math.sin(p.phase);
+        p.mesh.scale.setScalar((0.42 + p.rise * 1.1) * breathe);
+        (p.mesh.material as THREE.MeshBasicMaterial).opacity = p.opacity * breathe;
+        // A slow sideways wander, so the column is air and not a stack of discs.
+        p.mesh.position.x = p.x + Math.sin(p.phase * 0.7) * 0.12;
+        p.mesh.quaternion.copy(camera.quaternion);
+      }
     },
   };
 }
@@ -1629,11 +1778,13 @@ export function makeDust(count = 700): Dust {
   const points = new THREE.Points(
     geo,
     new THREE.PointsMaterial({
-      size: 0.032,
+      // A mote the camera nearly touches is a bokeh ball: small and faint keeps the float fine and
+      // keeps the floor readable.
+      size: 0.022,
       map: map('dust'),
       color: 0xd6dcd8,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.16,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,

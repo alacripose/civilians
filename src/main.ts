@@ -15,6 +15,8 @@ import {
   MAT_DOOR_FOUNDRY,
   MAT_DOOR_PUMP,
   MAT_LAMP,
+  MAT_FOUNDRY,
+  MAT_GRATE,
   MAT_LAMP_COOL,
   MAT_LAMP_RED,
   MAT_LAMP_SODIUM,
@@ -28,6 +30,7 @@ import {
   makeEntity,
   makeLampFixture,
   makeMachine,
+  makeSteam,
   SURFACES,
   poseEntity,
   surface,
@@ -131,8 +134,13 @@ type WalkSample = {
 // Evidence poses. Each one stands where the feature it shows is visible.
 const SHOTS: Record<string, Shot> = {
   'room-a': { pos: [-3.2, 0.0, 10.6], yaw: -0.72, pitch: -0.06, crouch: false },
-  // The corridor pose is fixed so a before-and-after still is the same frame twice.
-  'corridor': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
+  // **A true corridor view.** The old `corridor` pose stood at z 2.6 facing the hall's own door,
+  // so the still was a door close-up and not the corridor. The shot now stands inside the corridor
+  // at its north end and looks its length, both walls and the far door in one frame.
+  'corridor': { pos: [0.0, 0.0, -3.4], yaw: 0.0, pitch: 0.02, crouch: false },
+  // The old pose, kept under its own name so the earlier before-and-after pairs still have a
+  // frame to be compared with.
+  'corridor-door': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
   // Down the corridor towards the machine hall, with the corridor's own lamp in the frame: the
   // service route as it reads now.
   'corridor-lamp': { pos: [0.0, 0.0, 3.4], yaw: 3.1416, pitch: 0.0, crouch: false },
@@ -188,15 +196,21 @@ const SHOTS: Record<string, Shot> = {
   // Inside a hiding place, looking out: §7.4 `:483`, `:496`, `:498`.
   'hiding': { pos: [-6.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.02, crouch: true },
   // The folded body in the low hatch, seen from inside the service stub (`:1420`).
-  'hatch': { pos: [-8.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.0, crouch: true },
+  'hatch': { pos: [-6.7, 0.0, 10.4], yaw: 1.5708, pitch: -0.02, crouch: true },
   // The entity that comes looking, seen across the hall (`:1404`): the wide frame, for the route
   // and the distance, and a close frame for what the body is, which crops it.
   'entity': { pos: [3.2, 0.0, 9.8], yaw: -2.75, pitch: -0.03, crouch: false },
   'entity-wide': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
   // The facility's own machines, which do not walk: a pump in the pump house, a press and a hoist
   // in the foundry, a control cabinet in the machine hall (`:1221`-`:1232`).
-  'plant': { pos: [-18.4, -3.4, -11.4], yaw: -1.5708, pitch: -0.04, crouch: false },
-  'foundry-plant': { pos: [34.0, 0.0, -8.6], yaw: -2.1, pitch: -0.05, crouch: false },
+  // From the pit's own floor, far enough back that the pump is the subject and not the piece of
+  // plant the old camera stood beside.
+  'plant': { pos: [-19.2, -3.4, -11.6], yaw: -1.51, pitch: -0.04, crouch: false },
+  // The press from the south-east, where the ram's gap and the flywheel are in one frame: the
+  // machine is where it was built, only the camera moved (`:1221`-`:1232`).
+  'foundry-plant': { pos: [32.6, 0.0, -10.6], yaw: -1.77, pitch: 0.0, crouch: false },
+  // The control cabinet in the machine hall, from the front of its own panel.
+  'cabinet': { pos: [-4.5, 0.0, -4.8], yaw: -1.86, pitch: 0.03, crouch: false },
   'hoist': { pos: [33.5, 0.0, -9.0], yaw: 2.28, pitch: -0.02, crouch: false },
   // The porter's rounds bring it to the board once the card is out (`:1401`).
   'board-watch': { pos: [0.2, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
@@ -355,6 +369,17 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
 
     const mesh = new THREE.Mesh(geometry, materialForMesh);
     mesh.position.copy(center);
+    // The floor's own material, for the boot that lands on it (`:1245` footsteps by surface). The
+    // drawn slab is always `floor.vmat`, so the brush's material is the only record of plate,
+    // grating or concrete, and it is kept on the mesh the sound ray will hit.
+    if (slab) {
+      mesh.userData.floor =
+        mat === MAT_STEEL || mat === MAT_FOUNDRY
+          ? 'metal'
+          : mat === MAT_GRATE
+            ? 'grate'
+            : 'concrete';
+    }
     add(mesh);
     // The `.vmat` decides whether this surface has an ink outline; the mesh only gives it a shape.
     attachOutline(mesh, Math.hypot(size[0], size[1], size[2]));
@@ -455,6 +480,9 @@ function buildEntity(scene: THREE.Scene, civ: Wasm): EntityRig {
   const rig = makeEntity();
   rig.root.position.set(civ.civ_entity_x(), civ.civ_entity_y(), civ.civ_entity_z());
   scene.add(rig.root);
+  // The wall shadow is placed in world space by `updateEntity`, so it belongs to the scene and not
+  // to the body's own transform.
+  scene.add(rig.ahead);
   return rig;
 }
 
@@ -463,6 +491,8 @@ function buildEntity(scene: THREE.Scene, civ: Wasm): EntityRig {
 /// walk, and a body the core folded into a hatch folds with it.
 let entityWalk = 0;
 const entityPrev = new THREE.Vector3(1e9, 0, 0);
+// One ray from the body to the wall it walks at, reused every frame.
+const entityRay = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 3.4);
 
 function updateEntity(civ: Wasm, rig: EntityRig, dt: number): void {
   const x = civ.civ_entity_x();
@@ -475,8 +505,29 @@ function updateEntity(civ: Wasm, rig: EntityRig, dt: number): void {
   else entityWalk += step * 3.4;
   entityPrev.set(x, y, z);
   rig.root.position.set(x, y, z);
-  rig.root.rotation.y = -civ.civ_entity_facing();
+  const facing = civ.civ_entity_facing();
+  rig.root.rotation.y = -facing;
   poseEntity(rig, height, entityWalk, dt > 0 ? step / dt : 0);
+  // **The shadow before the body** (`:355`). One ray from the body's chest along its facing, and
+  // the shadow goes up on whatever it is walking at, so a room can show the shadow of something
+  // that has not come into it yet. Nothing here moves the body: it is the light and the geometry.
+  const dirX = Math.cos(facing);
+  const dirZ = Math.sin(facing);
+  entityRay.ray.origin.set(x, y + 1.05, z);
+  entityRay.ray.direction.set(dirX, 0, dirZ);
+  entityRay.near = 0;
+  entityRay.far = 3.4;
+  const hit = entityRay.intersectObjects(worldMeshes, false)[0];
+  if (hit && hit.distance < 3.4 && hit.face) {
+    const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+    rig.ahead.position.copy(hit.point).addScaledVector(normal, 0.035);
+    rig.ahead.lookAt(hit.point.clone().add(normal));
+    rig.ahead.scale.setScalar(0.85 + Math.min(0.6, hit.distance * 0.18));
+    (rig.ahead.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - hit.distance / 3.4);
+    rig.ahead.visible = true;
+  } else {
+    rig.ahead.visible = false;
+  }
 }
 
 function updateMachines(civ: Wasm, machines: MachineMesh[], last: THREE.Vector3[]): void {
@@ -616,11 +667,38 @@ async function main() {
   renderer.setClearColor(0x141a1e, 1);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x141a1e, 26, 78);
-  // Enough fill that a district's own walls, doors and lamps read at a glance, without a bright
-  // room look: the fill is the ambience, the district's own light is the difference. `:322` the
-  // palette is desaturated, so the fill is cool and the lamps are the only saturated colour.
-  scene.add(new THREE.HemisphereLight(0x8b9aa8, 0x2b241d, 1.15));
-  scene.add(new THREE.AmbientLight(0x39424a, 0.72));
+  // **Every space carries its own fill and its own ambience** (`civilians_game_contract.md:324`,
+  // `:332`, `:334`). One hemisphere light for the whole facility made the pit as open as the
+  // foundry and every room the same colour. A low global light now holds only the silhouette, and
+  // each space has a fill of its own colour and strength, standing where the space is: the room a
+  // surface is in is part of what lights it.
+  scene.add(new THREE.HemisphereLight(0x7f8b96, 0x241f1a, 0.6));
+  const globalFill = new THREE.AmbientLight(0x39424a, 0.26);
+  scene.add(globalFill);
+  // The spaces, at the height a body's eye reads them, with the colour and the strength each one
+  // gets from what happens in it. `:324` intake hall, corridor, foundry, pump house, the pit, the
+  // ruin; `:332` the machine hall is the foundry's own half of the walk.
+  const SPACES: Array<{
+    name: string;
+    at: [number, number, number];
+    colour: number;
+    power: number;
+    range: number;
+  }> = [
+    { name: 'intake-hall', at: [0, 2.5, 9.0], colour: 0x9fb3c0, power: 15, range: 26 },
+    { name: 'corridor', at: [0, 2.2, -0.5], colour: 0xbcae94, power: 7, range: 16 },
+    { name: 'machine-hall', at: [0, 2.5, -9.0], colour: 0x92a0ab, power: 13, range: 26 },
+    { name: 'pump-house', at: [-19.5, 2.4, -9.0], colour: 0x94aaa4, power: 12, range: 24 },
+    { name: 'the-pit', at: [-21.5, -1.7, -9.0], colour: 0x77888f, power: 6, range: 14 },
+    { name: 'foundry', at: [33.5, 2.8, -9.0], colour: 0xb09880, power: 16, range: 30 },
+    { name: 'ruin', at: [0, 2.4, 16.0], colour: 0x6f7d84, power: 5, range: 20 },
+  ];
+  const spaceFills = SPACES.map((s) => {
+    const light = new THREE.PointLight(s.colour, s.power, s.range, 2);
+    light.position.set(s.at[0], s.at[1], s.at[2]);
+    scene.add(light);
+    return { name: s.name, light };
+  });
 
   // The family lens: 70 degrees vertical and a 0.1 m near plane (`Camera::standard`,
   // `shploingus-clean/crates/voxel-client/src/camera.rs:96-100`). The far plane stays this
@@ -643,6 +721,31 @@ async function main() {
   // Dust in the air, carried in a box around the viewer (`:1231`).
   const dust = makeDust();
   scene.add(dust.points);
+  // Steam at the vents (`:1229` vapour): the pump's gland in the pit, the press pit in the
+  // foundry, a leaking joint over the corridor, a floor drain in the intake hall. Vapour where
+  // the facility works, so a room's air is the room's.
+  const steam = makeSteam([
+    [-22.0, -3.35, -11.0],
+    [34.6, 0.05, -9.2],
+    [-1.5, 2.05, -2.4],
+    [5.6, 0.05, 6.4],
+  ]);
+  scene.add(steam.group);
+  // A read of the air, so a still is backed by counts: how many particles the room's float has,
+  // how many puffs the plumes are built from, and how many lamps carry dust in their beam.
+  (window as unknown as { __civAir?: () => unknown }).__civAir = () => ({
+    dust: (dust.points.geometry.getAttribute('position') as THREE.BufferAttribute).count,
+    steamPuffs: steam.group.children.length,
+    steamVisible: steam.group.children.filter((c) => c.visible).length,
+    shaftsWithDust: lampFixtures.filter((f) => f.group.children.some((c) => c instanceof THREE.Points)).length,
+    lamps: lampFixtures.length,
+  });
+  // The air, on the frame clock: the room's float, the plumes, and each lamp's own beam dust.
+  const stepAtmosphere = (dt: number) => {
+    dust.update(dt, camera.position);
+    steam.update(dt, camera);
+    for (const fixture of lampFixtures) fixture.update(dt);
+  };
   // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
   // after the scene build because the lamp list is filled by the brush pack, and a save names the
   // lamps the world has.
@@ -1053,6 +1156,32 @@ async function main() {
   // dark panel. This is the change the civilian observes and the save keeps. `:1335` of the game
   // contract asks for it. A lamp near the thing that comes looking also loses most of its power
   // and stutters, so the light is manipulable by a threat as well as by the civilian (`:334`).
+  // Where the civilian is standing, as the sound needs it: the floor under the boot, the room's
+  // name, and every lamp with its state. One downward ray, one nearest-space read.
+  const floorRay = new THREE.Raycaster();
+  const placeInfo = () => {
+    floorRay.ray.origin.copy(camera.position);
+    floorRay.ray.direction.set(0, -1, 0);
+    floorRay.near = 0;
+    floorRay.far = 2.4;
+    const hit = floorRay.intersectObjects(worldMeshes, false)[0];
+    const surface = (hit?.object.userData.floor ?? 'concrete') as 'concrete' | 'metal' | 'grate';
+    let space = 'intake-hall';
+    let best = Infinity;
+    for (const s of SPACES) {
+      const d = Math.hypot(camera.position.x - s.at[0], camera.position.z - s.at[2]);
+      if (d < best) {
+        best = d;
+        space = s.name;
+      }
+    }
+    return {
+      surface,
+      space,
+      lamps: lampLights.map((l, i) => ({ at: l.position, on: civ.civ_lamp_on(i) !== 0 })),
+    };
+  };
+
   const applyLamps = (now: number = performance.now() / 1000) => {
     const lampCount = civ.civ_lamp_count();
     const ex = civ.civ_entity_x();
@@ -1078,6 +1207,34 @@ async function main() {
   // describe it.
   (window as unknown as { __civLampPower?: () => number[] }).__civLampPower = () =>
     lampLights.map((l) => l.intensity);
+
+  // **What the light is at a point**, summed from the lights that are in the scene: every space's
+  // fill and every lamp, with the falloff a Three.js point light uses. `:324` a surface's light is
+  // the room's; `:334` a switched lamp changes the light near it and not across the facility. A
+  // probe reads two rooms before and after a switch and gets numbers, not a description.
+  const lightAt = (x: number, y: number, z: number) => {
+    const at = new THREE.Vector3(x, y, z);
+    const parts: Array<{ light: string; value: number }> = [];
+    let total = globalFill.intensity * 0.5;
+    const add = (name: string, l: THREE.PointLight) => {
+      const d = Math.max(0.05, l.position.distanceTo(at));
+      const cutoff = l.distance > 0 ? l.distance : 1e4;
+      const ratio = Math.min(1, d / cutoff);
+      const value = (l.intensity * Math.pow(1 - Math.pow(ratio, 4), 2)) / (d * d);
+      total += value;
+      parts.push({ light: name, value });
+    };
+    for (const s of spaceFills) add(s.name, s.light);
+    for (let i = 0; i < lampLights.length; i++) add(`lamp-${i}`, lampLights[i]);
+    return {
+      at: [x, y, z],
+      total: Number(total.toFixed(4)),
+      parts: parts
+        .filter((p) => p.value > 0.0005)
+        .map((p) => ({ light: p.light, value: Number(p.value.toFixed(4)) })),
+    };
+  };
+  (window as unknown as { __civLightAt?: typeof lightAt }).__civLightAt = lightAt;
 
   // Two query affordances, for stills taken by a headless browser that cannot move
   // the mouse or hold a key. `?shot=` stands the camera at an evidence pose;
@@ -1131,7 +1288,7 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines, lastMachinePos);
     updateEntity(civ, entityRig, 1 / 60);
-    dust.update(1 / 60, camera.position);
+    stepAtmosphere(1 / 60);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
     (window as unknown as { __civEntity: number[] }).__civEntity = [
@@ -1142,7 +1299,7 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps(0);
-    audio.place(machines, entityRig.root);
+    audio.place(machines, entityRig.root, placeInfo());
     renderer.render(scene, camera);
     (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
     return;
@@ -1170,7 +1327,7 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines, lastMachinePos);
     updateEntity(civ, entityRig, dt);
-    dust.update(dt, camera.position);
+    stepAtmosphere(dt);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
     (window as unknown as { __civEntity: number[] }).__civEntity = [
@@ -1181,7 +1338,7 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps(now / 1000);
-    audio.place(machines, entityRig.root);
+    audio.place(machines, entityRig.root, placeInfo());
     renderer.render(scene, camera);
     if (perfLeft > 0) {
       perfFrames.push(dt * 1000);

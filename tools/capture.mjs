@@ -89,6 +89,8 @@ const HUD_READY = () => document.querySelector('#hud-pos')?.textContent.trim() !
 const SHOTS = [
   { name: 'room-a', file: '01-room-a-intake.png', query: '?shot=room-a', ready: SHOT_READY },
   { name: 'corridor', file: '02-corridor.png', query: '?shot=corridor', ready: SHOT_READY },
+  // The old corridor pose under its own name, so an earlier pair keeps its frame.
+  { name: 'corridor-door', file: '02a-corridor-door.png', query: '?shot=corridor-door', ready: SHOT_READY },
   { name: 'corridor-lamp', file: '02b-corridor-lamp.png', query: '?shot=corridor-lamp', ready: SHOT_READY },
   { name: 'vertical-link', file: '03-vertical-link.png', query: '?shot=vertical-link', ready: SHOT_READY },
   { name: 'duct', file: '04-duct-crouch.png', query: '?shot=duct', ready: SHOT_READY },
@@ -138,9 +140,20 @@ const SHOTS = [
   { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
   // The facility's own machines, which do not walk: a pump, a press, a hoist, a control cabinet.
   { name: 'plant', file: '42-pump-house-plant.png', query: '?shot=plant', ready: SHOT_READY },
-  { name: 'foundry-plant', file: '43-foundry-machines.png', query: '?shot=foundry-plant', ready: SHOT_READY },
   { name: 'entity-wide', file: '44-entity-wide.png', query: '?shot=entity-wide&place=0.2,6.2', ready: SHOT_READY },
   { name: 'hoist', file: '45-foundry-hoist.png', query: '?shot=hoist', ready: SHOT_READY },
+  // The press with its ram and its flywheel in one frame, and the control cabinet on its own
+  // panel: the two stills the earlier pass did not have.
+  { name: 'press', file: '43b-foundry-press.png', query: '?shot=foundry-plant', ready: SHOT_READY },
+  { name: 'cabinet', file: '46-control-cabinet.png', query: '?shot=cabinet', ready: SHOT_READY },
+  // The shadow it puts on the wall it is walking at, before the body is round the corner: the body
+  // is placed south of the hall and sent at the south wall, and the frame is from the west side.
+  {
+    name: 'entity-shadow',
+    file: '47-entity-shadow-on-the-wall.png',
+    query: '?shot=entity-wide&place=1.6,6.2&go=1.6,4.0&hold=200',
+    ready: SHOT_READY,
+  },
 
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
   { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
