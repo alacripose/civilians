@@ -21,7 +21,11 @@ if (process.env.CIV_AUDIO) {
     args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=90';
+  // The path is the caller's: a bare `perf` run measures at the spawn, and a shot path measures
+  // where the civilian actually stands (`?shot=foundry-walk`), which is the only way to read a
+  // district's own bed.
+  const url =
+    (process.env.CIV_URL || 'http://127.0.0.1:4173') + (process.env.CIV_AUDIO_PATH || '/?perf=90');
   await page.goto(url, { waitUntil: 'load' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -146,12 +150,13 @@ const SHOTS = [
   // panel: the two stills the earlier pass did not have.
   { name: 'press', file: '43b-foundry-press.png', query: '?shot=foundry-plant', ready: SHOT_READY },
   { name: 'cabinet', file: '46-control-cabinet.png', query: '?shot=cabinet', ready: SHOT_READY },
-  // The shadow it puts on the wall it is walking at, before the body is round the corner: the body
-  // is placed south of the hall and sent at the south wall, and the frame is from the west side.
+  // The shadow it puts on the wall it is walking at: the body is placed three metres from the intake
+  // hall's west wall and sent at it, and the frame is from the east side, which is the pose the
+  // shadow probe reported (`tools/probe-shadow.mjs`). `:355` nothing whole in a room.
   {
     name: 'entity-shadow',
-    file: '47-entity-shadow-on-the-wall.png',
-    query: '?shot=entity-wide&place=1.6,6.2&go=1.6,4.0&hold=200',
+    file: '48-entity-shadow-on-the-wall.png',
+    query: '?shot=hall-wall&run=4.2',
     ready: SHOT_READY,
   },
 
@@ -225,13 +230,17 @@ try {
         save: probe.__civSave ? probe.__civSave() : 0,
         interact: probe.__civInteractResult ?? null,
         entity: probe.__civEntity ?? null,
+        // Where the entity's wall shadow stands in this frame, or `0` when no wall is in its reach:
+        // a still that shows a patch can then say the page put it there.
+        shadow: probe.__civEntityShadow ?? null,
       };
     });
     seen[shot.name] = hud;
     await page.screenshot({ path: join(outDir, shot.file) });
     console.log(
       `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save} interact=${hud.interact} entity=${
-        hud.entity ? hud.entity.map((v) => v.toFixed(2)).join(',') : '-'}`,
+        hud.entity ? hud.entity.map((v) => v.toFixed(2)).join(',') : '-'}${
+        hud.shadow ? ` shadow=${hud.shadow.map((v) => v.toFixed(2)).join(',')}` : ''}`,
     );
   }
 

@@ -201,6 +201,17 @@ const SHOTS: Record<string, Shot> = {
   // and the distance, and a close frame for what the body is, which crops it.
   'entity': { pos: [3.2, 0.0, 9.8], yaw: -2.75, pitch: -0.03, crouch: false },
   'entity-wide': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
+  // **The wall shadow, in shot.** The body is placed three metres from the intake hall's west wall
+  // and sent at it, and this camera stands east of it and a little south, so one frame holds the
+  // body and the patch it throws ahead of itself on the wall. The pose comes from the page's own
+  // numbers: `tools/probe-shadow.mjs` found the shadow first visible at (−6.24, 1.05, 10.96) with
+  // the body at (−3.17, 9.82). `:355` nothing whole in a room.
+  'entity-wall': { pos: [0.6, 0.0, 7.4], yaw: -1.087, pitch: 0.05, crouch: false },
+  // **Its shadow on the wall in front of the civilian.** The body stands two metres from the intake
+  // hall's south wall and looks at it; the thing that comes looking walks at him from the hall, and
+  // the frame holds the shadow it throws past him while the body itself is still behind the
+  // camera. `:355` the shadow before the body, and `:1404` what comes looking.
+  'hall-wall': { pos: [2.0, 0.0, 6.4], yaw: 2.45, pitch: 0.06, crouch: false },
   // The facility's own machines, which do not walk: a pump in the pump house, a press and a hoist
   // in the foundry, a control cabinet in the machine hall (`:1221`-`:1232`).
   // From the pit's own floor, far enough back that the pump is the subject and not the piece of
@@ -523,11 +534,19 @@ function updateEntity(civ: Wasm, rig: EntityRig, dt: number): void {
     rig.ahead.position.copy(hit.point).addScaledVector(normal, 0.035);
     rig.ahead.lookAt(hit.point.clone().add(normal));
     rig.ahead.scale.setScalar(0.85 + Math.min(0.6, hit.distance * 0.18));
-    (rig.ahead.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - hit.distance / 3.4);
+    // Nearer the wall, darker the shadow, but never so faint that a frame cannot show it: a
+    // shadow three metres away is still a person standing between the light and the wall.
+    (rig.ahead.material as THREE.MeshBasicMaterial).opacity =
+      0.5 + 0.4 * (1 - hit.distance / 3.4);
     rig.ahead.visible = true;
   } else {
     rig.ahead.visible = false;
   }
+  // Where the wall shadow went, so a still can report it instead of a reader hoping: `1` and the
+  // point it stands on, or `0` when the body has no wall within its reach.
+  (window as unknown as { __civEntityShadow: number[] }).__civEntityShadow = rig.ahead.visible
+    ? [1, rig.ahead.position.x, rig.ahead.position.y, rig.ahead.position.z, hit!.distance]
+    : [0, 0, 0, 0, hit ? hit.distance : -1];
 }
 
 function updateMachines(civ: Wasm, machines: MachineMesh[], last: THREE.Vector3[]): void {
@@ -1243,6 +1262,11 @@ async function main() {
   const params = new URLSearchParams(window.location.search);
   const shotName = params.get('shot');
   const press = params.get('press');
+  // A still that needs the world to keep running. A pose cannot show an errand — the entity's wall
+  // shadow exists only while a body walks at a wall, which takes seconds of the core's own clock —
+  // so `run=4.6` starts the ordinary frame loop at this pose and takes the frame 4.6 s into it. The
+  // walk is still the core's; the page only waits in front of it.
+  let shotRunUntil = 0;
   if (shotName || press) {
     document.body.classList.add('playing');
     lock?.classList.add('hidden');
@@ -1251,6 +1275,16 @@ async function main() {
     if (shot) {
       civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
       if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
+    }
+    // A camera the shot table does not have: `?cam=x,y,z&yaw=r&pitch=r` stands the body where the
+    // caller says, so a frame can be framed from the geometry a probe reported instead of from a
+    // pose guessed in advance. The body is still the core's.
+    const cam = params.get('cam');
+    if (cam) {
+      const [cx, cy, cz] = cam.split(',').map(Number);
+      civ.civ_teleport(cx, cy, cz, Number(params.get('yaw') ?? '0') || 0);
+      const pitch = Number(params.get('pitch') ?? '0') || 0;
+      civ.civ_look(0, -pitch / 0.0022);
     }
     // A still can put the entity on a route the facility's own errand does not take. The walk is
     // still the core's: the page only says where it is going.
@@ -1301,8 +1335,14 @@ async function main() {
     applyLamps(0);
     audio.place(machines, entityRig.root, placeInfo());
     renderer.render(scene, camera);
-    (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
-    return;
+    const run = Math.max(0, Math.min(30, Number(params.get('run') ?? '0') || 0));
+    if (run > 0 && !press) {
+      // Hand the pose to the frame loop below, which reports the still when the run is over.
+      shotRunUntil = performance.now() + run * 1000;
+    } else {
+      (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
+      return;
+    }
   }
 
   let last = performance.now();
@@ -1366,6 +1406,13 @@ async function main() {
           ua: navigator.userAgent,
         };
       }
+    }
+    if (shotRunUntil > 0 && now >= shotRunUntil) {
+      // The deadline: this frame is the still. The loop stops so the image does not move on
+      // between the report and the screenshot.
+      shotRunUntil = 0;
+      (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
+      return;
     }
     if (samples) {
       samples.push({

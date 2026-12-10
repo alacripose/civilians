@@ -85,6 +85,10 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
   let vent: GainNode | null = null;
+  /// **What actually leaves the mix.** A gain of 0.34 is a wire, not a sound: an analyser on the
+  /// master reads the samples that reach the output, so a run can say the room is audible and not
+  /// only that a source exists.
+  let analyser: AnalyserNode | null = null;
   const buffers: Partial<Record<(typeof NAMES)[number], AudioBuffer>> = {};
   const machines: Voice[] = [];
   const idles: Voice[] = [];
@@ -212,6 +216,9 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     void ctx.resume();
     master = ctx.createGain();
     master.gain.value = 0.8;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    master.connect(analyser);
     master.connect(ctx.destination);
     void load();
   };
@@ -315,8 +322,21 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
 
   /// What the page is actually playing, and the wall loss each placed source was given. A sound
   /// cannot be seen in a still and cannot be heard in a headless run, so it is measured instead.
-  const measure = (machineMeshes: Machines, where: THREE.Object3D) => ({
+  const measure = (machineMeshes: Machines, where: THREE.Object3D) => {
+    // The mix's own level at this instant: the RMS of the samples arriving at the output, so a
+    // silent graph and a playing one are different numbers.
+    let rms = 0;
+    if (analyser) {
+      const samples = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(samples);
+      let sum = 0;
+      for (const s of samples) sum += s * s;
+      rms = Math.sqrt(sum / samples.length);
+    }
+    return {
     started: !!ctx,
+    running: ctx ? ctx.state === 'running' : false,
+    rms: Number(rms.toFixed(5)),
     authored: usingFiles,
     sources: usingFiles ? 6 + machines.length * 2 : 0,
     // Every file the page decoded, with its length: the proof that a file loaded and can be
@@ -344,7 +364,8 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
         loss(m.mesh.position.x, m.mesh.position.y, m.mesh.position.z).toFixed(3),
       ),
     ),
-  });
+    };
+  };
 
   return { start, place, measure };
 }

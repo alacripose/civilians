@@ -641,6 +641,55 @@ const MAP_DRAW: Record<string, () => THREE.Texture> = {
     }),
 
   // A dust mote.
+  // **The shadow of a body, from the body's shape.** A round glow on a wall reads as a smudge on
+  // the paint; this is a head, shoulders, a narrow waist and two legs, drawn dark with a soft edge,
+  // so what a room shows is the shadow of someone standing between the light and the wall.
+  silhouette: () =>
+    paint(256, 3, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      // The figure fills the tall middle of a square map: 40 px of transparent air above the head
+      // and below the feet, 128 px across the shoulders.
+      c.fillStyle = '#000000';
+      c.shadowColor = 'rgba(0,0,0,0.9)';
+      c.shadowBlur = 9;
+      const cx = s * 0.5;
+      const sy = (v: number) => (40 + v * 176) / 256 * s;
+      // Head, then the neck that carries it.
+      c.beginPath();
+      c.ellipse(cx, sy(0.06), s * 0.062, s * 0.075, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillRect(cx - s * 0.028, sy(0.16), s * 0.056, s * 0.05);
+      // Shoulders, waist and hips: wide at the top, narrow below the ribs.
+      c.beginPath();
+      c.moveTo(cx - s * 0.125, sy(0.2));
+      c.lineTo(cx + s * 0.125, sy(0.2));
+      c.lineTo(cx + s * 0.094, sy(0.46));
+      c.lineTo(cx + s * 0.070, sy(0.72));
+      c.lineTo(cx - s * 0.070, sy(0.72));
+      c.lineTo(cx - s * 0.094, sy(0.46));
+      c.closePath();
+      c.fill();
+      // Arms, past the knees as the body's are (`:355` a limb that is too long).
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(cx + side * s * 0.125, sy(0.22));
+        c.lineTo(cx + side * s * 0.172, sy(0.74));
+        c.lineTo(cx + side * s * 0.146, sy(0.76));
+        c.lineTo(cx + side * s * 0.100, sy(0.28));
+        c.closePath();
+        c.fill();
+      }
+      // Two legs, and the gap between them so the wall shows through.
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(cx + side * s * 0.014, sy(0.71));
+        c.lineTo(cx + side * s * 0.070, sy(0.71));
+        c.lineTo(cx + side * s * 0.062, sy(0.99));
+        c.lineTo(cx + side * s * 0.014, sy(0.99));
+        c.closePath();
+        c.fill();
+      }
+    }),
   dust: () =>
     paint(32, 191, (c, s) => {
       const g = c.createRadialGradient(s * 0.5, s * 0.5, 0, s * 0.5, s * 0.5, s * 0.5);
@@ -1478,8 +1527,9 @@ export function makeEntity(): EntityRig {
   const ahead = new THREE.Mesh(
     new THREE.PlaneGeometry(1.15, 1.7),
     new THREE.MeshBasicMaterial({
-      map: map('glow'),
-      color: 0x05070a,
+      // A body's shape, not a round glow: the room reads a figure between the light and the wall.
+      map: map('silhouette'),
+      color: 0x070a0d,
       transparent: true,
       opacity: 0,
       depthWrite: false,
