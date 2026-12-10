@@ -352,9 +352,32 @@ for (const [name, vias, tx, tz, low] of only ? STOPS.filter((s) => s[0] === only
     continue;
   }
   say(`${name}: ${path.length} cells planned from (${here.x.toFixed(2)}, ${here.z.toFixed(2)})`);
-  const end = await walkPath(path, 90000);
-  const off = Math.hypot(end.x - tx, end.z - tz);
+  let end = await walkPath(path, 90000);
+  let off = Math.hypot(end.x - tx, end.z - tz);
   say(`${name}: arrived at (${end.x.toFixed(2)}, ${end.z.toFixed(2)}), ${off.toFixed(2)} m off, found ${end.found}`);
+  // A leg that ended somewhere else is walked again on a fresh plan from where the body actually
+  // is, exactly as a corridor point is. Measured 2026-12-10: the fitter's tin leg planned 1.6 m and
+  // ended 5.6 m away in the pump house, and the key was pressed at a wall.
+  if (off > 1.0) {
+    const again = astar([end.x, end.z], [tx, tz]);
+    if (again) {
+      end = await walkPath(again, 60000);
+      off = Math.hypot(end.x - tx, end.z - tz);
+      say(
+        `  retried the leg: at (${end.x.toFixed(2)}, ${end.z.toFixed(2)}), ${off.toFixed(2)} m off, found ${end.found}`,
+      );
+    }
+  }
+  // The last step is a player's. A walk stops when it is near its point, and "near" is 0.34 m, so a
+  // body can stop at the edge of a discovery's 1.2 m reach and press the key at nothing. Measured
+  // 2026-12-10: the ruin tally's stand point is 1.0 m from the tally and the body stopped 0.41 m
+  // short of the stand point, which put the tally 1.32 m away and the reach out of it.
+  if (off > 0.25) {
+    const closer = await walkPath([[tx, tz]], 8000);
+    say(
+      `  closer: at (${closer.x.toFixed(2)}, ${closer.z.toFixed(2)}), ${Math.hypot(closer.x - tx, closer.z - tz).toFixed(2)} m off`,
+    );
+  }
   let before = end.found;
   for (let i = 0; i < 4; i++) {
     if (low) await page.keyboard.down('ShiftLeft');

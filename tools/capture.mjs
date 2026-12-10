@@ -89,6 +89,7 @@ const HUD_READY = () => document.querySelector('#hud-pos')?.textContent.trim() !
 const SHOTS = [
   { name: 'room-a', file: '01-room-a-intake.png', query: '?shot=room-a', ready: SHOT_READY },
   { name: 'corridor', file: '02-corridor.png', query: '?shot=corridor', ready: SHOT_READY },
+  { name: 'corridor-lamp', file: '02b-corridor-lamp.png', query: '?shot=corridor-lamp', ready: SHOT_READY },
   { name: 'vertical-link', file: '03-vertical-link.png', query: '?shot=vertical-link', ready: SHOT_READY },
   { name: 'duct', file: '04-duct-crouch.png', query: '?shot=duct', ready: SHOT_READY },
   // The readouts are the developer instrument, so these two ask for them: a player's page

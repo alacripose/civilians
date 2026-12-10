@@ -121,9 +121,11 @@ type WalkSample = {
 // Evidence poses. Each one stands where the feature it shows is visible.
 const SHOTS: Record<string, Shot> = {
   'room-a': { pos: [-3.2, 0.0, 10.6], yaw: -0.72, pitch: -0.06, crouch: false },
+  // The corridor pose is fixed so a before-and-after still is the same frame twice.
+  'corridor': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
   // Down the corridor towards the machine hall, with the corridor's own lamp in the frame: the
-  // still is of a lit service route, not of a wall.
-  'corridor': { pos: [0.0, 0.0, 3.4], yaw: 3.1416, pitch: 0.0, crouch: false },
+  // service route as it reads now.
+  'corridor-lamp': { pos: [0.0, 0.0, 3.4], yaw: 3.1416, pitch: 0.0, crouch: false },
   'vertical-link': { pos: [14.2, 0.0, -8.4], yaw: -0.852, pitch: 0.34, crouch: false },
   'duct': { pos: [8.3, 0.0, -9.175], yaw: -1.5708, pitch: 0.0, crouch: true },
   // Under the intake lamp: close enough to reach its switch, eyes up at it, so the still shows
