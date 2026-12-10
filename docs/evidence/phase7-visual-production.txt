@@ -1,0 +1,90 @@
+Phase 7, item 2: the visual production pass, on the deployed page.
+
+Ala played https://alacripose.github.io/civilians/ and said it is still a blockout, not the contracted
+game. That is the contract's own finding, not a matter of taste:
+
+    :1220  The existing primitive-based renderer is suitable for prototyping and blockout.
+    :1222  It is not sufficient by itself to deliver the complete visual identity.
+    :1455  Complete visual production.
+
+Section 5 says what the treatment is, and 17.6 lists the pipelines:
+
+    :307   painted steel, cast iron, riveted metal, industrial concrete, cables, pipes, mechanical
+           assemblies, institutional furnishings
+    :319   stylized and painterly, emphasizing strong material shapes rather than indiscriminate
+           surface noise
+    :325   The dominant palette is desaturated.
+    :329   Ordinary lighting draws heavily from: :331 industrial sodium lamps, warning lights, work
+           lights, instrument panels, electrical indicators, emergency illumination
+    :338   Lighting must be manipulable by both the civilian and threats.
+    :356   The entity should rarely be shown completely.
+    :1231  Particles and dust.
+    :1234  Decals and institutional markings.
+
+What was built, in `src/visual.ts` and the renderer in `src/main.ts`:
+
+1. Materials. Every brush is drawn with a hand-painted map of its family, measured in metres across
+   the face, not stretched per box: board-marked concrete with pour seams, tie holes and water at the
+   foot; painted steel with a lap seam, a rivet row, chipped edges and a hand's wear band; dense rivet
+   rows for the pump district's plates; pitted cast iron for the foundry; plank board, coarse cloth
+   and dented tin for the personal spaces; a vented locker; a punched card; the shift board; the wall
+   plan; the institutional sign. Painted steel and cast metal take a low sheen; concrete, ruin, wood
+   and cloth stay matte, so a domestic object never reads as a machine (`:307`, `:319`). The palette is
+   unchanged and desaturated (`:325`).
+2. Electrically lit fixtures. Every lamp brush now carries a housing, a shade, a guard bar, a halo and
+   a shaft of lit air, and all four go out with the bulb. The civilian's switch is the core's and is
+   unchanged; the page's lamp list is the core's (`:338`, `:331`).
+3. The facility's other ordinary lights: three warning beacons (corridor mouth, machine hall door,
+   the ruin's broken wall), and two instrument panels with electrical indicators, one on the machine
+   hall's west wall and one in the pump house (`:329`, `:331`, `:335`).
+4. Pipes, cables and assemblies. Each long wall carries a conduit and a cable at service height,
+   with the wall's own thickness deciding the face, so the runs follow the world and not a list of
+   coordinates. A ceiling pipe run with hangers crosses the machine hall, risers and a manifold stand
+   in the pump house, and a gantry crosses the foundry floor (`:307`, `:314`, `:315`).
+5. Machine models. A porter is a tall carrying frame on wheels with a load against its chest and a
+   head lamp; a fitter is a low bench with a vice, a pipe frame and stock; a sweeper is a drum on a
+   chassis with a bag and a handle. The wheels and the broom turn with the distance the core stepped,
+   and a machine standing at a stop does not move (`:1227`, `:1361`).
+6. Entity anatomy and animation. The red crate is gone. The body is a tapered chest with three rib
+   bands, a spine, a neck, a head that is mostly jaw, and arms long enough to pass the knee, with
+   fingers. Legs swing from a walk phase built from the distance the core moved it; the head sways;
+   and a body the core folds into a hatch folds forward instead of shrinking like a box. It is dark,
+   thin and usually partly behind something (`:355`, `:1228`).
+7. Dust: 700 motes wrapped in a box around the viewer, drifting, additive, so a lamp reads as a
+   volume (`:1231`).
+8. Markings, all non-verbal: a painted lane down each working route, a hazard band at every door
+   threshold, one painted band at the foot of each door leaf, and a district mark on each leaf — a
+   square, a triangle, three bars. `:1584` forbids invented lore and `:326` asks for vivid occult
+   symbols; a mark cannot invent lore the way a word can, so no word and no invented symbol is
+   written anywhere, and no occult symbol is claimed.
+
+Nothing collides that did not before. The brush list is drawn one to one; the runs, the paint, the
+fixtures and the props lie on or inside a brush that collides, and the level and the core are
+unchanged.
+
+Before and after, the same pose twice, from the deployed page (`docs/evidence/`):
+
+| place | before | after | what changed |
+|---|---|---|---|
+| intake hall | `phase7-before-41-hall-material-pass.png` | `phase7-after-41-hall-material-pass.png` | one brown slab door and flat walls became a painted leaf with a push band, a handle and one hazard band, board-marked concrete with pour seams and tie holes, a painted lane, a threshold band, a district mark, a conduit and a cable, and dust in the lamp's air (`:307`, `:319`, `:1234`) |
+| corridor | `phase7-before-02-corridor.png` | `phase7-after-02-corridor.png` | a flat leaf became a painted leaf with a warning beacon and its guard above it, a lane at the feet and a cable on the wall (`:331`, `:315`) |
+| corridor, down the route | — | `phase7-after-02b-corridor-lamp.png` | the new view: the corridor's own lamp, its shaft, the lane and the far doorway (`:331`, `:329`) |
+| foundry | `phase7-before-16-foundry.png` | `phase7-after-16-foundry.png` | flat blue-grey boxes became pitted cast iron, a cold work lamp with a housing, a guard and a shaft, the mezzanine grating and wall conduits (`:317`, `:331`) |
+| pump house | `phase7-before-15-pump-house.png` | `phase7-after-15-pump-house.png` | riveted plate walls and floor, a riser bank and manifold, an instrument panel with indicators, the sodium lamp's shaft, and the district door's own mark (`:307`, `:335`) |
+| entity in the hall | `phase7-before-32-entity-in-the-hall.png` | `phase7-after-32-entity-in-the-hall.png` | a red crate became a thin anatomical body with a jaw, ribs, long arms, a walk pose and a shadow, standing beside the porter's new model and partly hidden by it (`:355`, `:1228`, `:1227`) |
+| lamp lit and unlit | `phase7-before-09-lamp-lit.png`, `phase7-before-10-lamp-switched-off.png` | `phase7-after-09-lamp-lit.png`, `phase7-after-10-lamp-switched-off.png` | a flat bright square became a fixture with a housing, shade, guard, halo and lit shaft; switched off it is a dark fixture with no halo, no shaft and no light (`:331`, `:338`) |
+
+What is not done, and is not claimed:
+
+- Sound production (`:1456`) is untouched by this pass. The sound bed is the earlier one.
+- `:338` also says threats must be able to manipulate lighting. They cannot: only the civilian's
+  switch and the save exist. That half of the line is still open.
+- `:326` asks for vivid occult symbols. None is drawn; only abstract non-verbal marks are, and no
+  invented text of any kind.
+- The maps are painted by code at load, not authored asset files. That is a material pass and a
+  pipeline the repository can carry, not a texture-art pass.
+- The entity has a walk cycle and a fold. It has no skeletal animation beyond that.
+- Shadows are a contact disc under the entity and the darkening of the light itself; there are no
+  shadow maps.
+- Perf and the full playthrough are measured after this pass, in `phase7-play-live-visual.log` and
+  the perf receipt; the numbers are in those files, not in this sentence.

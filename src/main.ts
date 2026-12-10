@@ -15,6 +15,9 @@ import {
   MAT_DOOR_FOUNDRY,
   MAT_DOOR_PUMP,
   MAT_LAMP,
+  MAT_LAMP_COOL,
+  MAT_LAMP_RED,
+  MAT_LAMP_SODIUM,
   MAT_STEEL,
   boxGeometry,
   buildDetail,
@@ -30,6 +33,7 @@ import {
   surface,
   type BrushRec,
   type EntityRig,
+  type LampKind,
   type LampRig,
   type MachineRig,
 } from './visual';
@@ -184,8 +188,15 @@ const SHOTS: Record<string, Shot> = {
   'hiding': { pos: [-6.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.02, crouch: true },
   // The folded body in the low hatch, seen from inside the service stub (`:1420`).
   'hatch': { pos: [-8.9, 0.0, 10.6], yaw: 1.5708, pitch: 0.0, crouch: true },
-  // The entity that comes looking, seen across the hall (`:1404`).
-  'entity': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
+  // The entity that comes looking, seen across the hall (`:1404`): the wide frame, for the route
+  // and the distance, and a close frame for what the body is, which crops it.
+  'entity': { pos: [3.2, 0.0, 9.8], yaw: -2.75, pitch: -0.03, crouch: false },
+  'entity-wide': { pos: [-4.6, 0.0, 8.6], yaw: 1.5708, pitch: -0.02, crouch: false },
+  // The facility's own machines, which do not walk: a pump in the pump house, a press and a hoist
+  // in the foundry, a control cabinet in the machine hall (`:1221`-`:1232`).
+  'plant': { pos: [-18.4, -3.4, -11.4], yaw: -1.5708, pitch: -0.04, crouch: false },
+  'foundry-plant': { pos: [34.0, 0.0, -8.6], yaw: -2.1, pitch: -0.05, crouch: false },
+  'hoist': { pos: [33.5, 0.0, -9.0], yaw: 2.28, pitch: -0.02, crouch: false },
   // The porter's rounds bring it to the board once the card is out (`:1401`).
   'board-watch': { pos: [0.2, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
 };
@@ -240,6 +251,8 @@ let lampLights: THREE.PointLight[] = [];
 /// Each lamp's lit power and panel colour, so a switched lamp comes back to its district's own
 /// light and not to one warm value shared by every district.
 let lampTone: Array<{ power: number; bulb: number }> = [];
+// Which kind of light each lamp is, so its fixture and its spread are that kind's (`:332`).
+let lampKind: LampKind[] = [];
 /// The housings, halos and light shafts, in the same brush order, so a switched lamp takes its
 /// fixture's glow and shaft with it.
 let lampFixtures: LampRig[] = [];
@@ -269,6 +282,7 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   lampMeshes.length = 0;
   lampLights.length = 0;
   lampTone.length = 0;
+  lampKind.length = 0;
   lampFixtures.length = 0;
   const recs: BrushRec[] = [];
 
@@ -307,8 +321,19 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       // The fixture is the lamp's: housing, guard, halo and the shaft of lit air. They go out with
       // the bulb, so a switched lamp is a dark housing and not a lit housing over a dark room
       // (`:326`, `:333`).
-      const fixture = makeLampFixture(tone, center);
+      // The kind is the district's, read from the material the core gave the lamp: a sodium lamp is
+      // a caged bulkhead, a cool one a work trough, a red one a small guard (`:332`).
+      const kind: LampKind =
+        mat === MAT_LAMP_SODIUM
+          ? 'sodium'
+          : mat === MAT_LAMP_COOL
+            ? 'cool'
+            : mat === MAT_LAMP_RED
+              ? 'red'
+              : 'warm';
+      const fixture = makeLampFixture(tone, center, kind);
       add(fixture.group);
+      lampKind.push(kind);
       // The switch lives in the core. The page keeps the drawn things per lamp, in brush
       // order, so index i here is lamp i there: a lamp the civilian switches goes dark and the
       // save brings it back lit. `civilians_game_contract.md:1335`.
@@ -390,6 +415,9 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   // Pipes, cables, painted lanes, warning beacons, instrument panels and the foundry's gantry.
   // Nothing here collides: it lies on or in a brush that does.
   buildDetail(recs, add);
+  // The brush list, for a probe that must place a prop on the floor the core actually has: the
+  // drawn world and the collided world are the same list (`:307`), so it is the honest map.
+  (window as unknown as { __civRecs?: BrushRec[] }).__civRecs = recs.slice();
 
   return doors;
 }
@@ -1019,18 +1047,33 @@ async function main() {
 
   // The light a lamp state gives: lit is a warm light and a bright panel; off is no light and a
   // dark panel. This is the change the civilian observes and the save keeps. `:1335` of the game
-  // contract asks for it.
-  const applyLamps = () => {
+  // contract asks for it. A lamp near the thing that comes looking also loses most of its power
+  // and stutters, so the light is manipulable by a threat as well as by the civilian (`:334`).
+  const applyLamps = (now: number = performance.now() / 1000) => {
     const lampCount = civ.civ_lamp_count();
+    const ex = civ.civ_entity_x();
+    const ez = civ.civ_entity_z();
     for (let i = 0; i < lampLights.length && i < lampCount; i++) {
       const on = civ.civ_lamp_on(i) !== 0;
       const tone = lampTone[i] ?? { power: 12, bulb: LAMP_TONE[MAT_LAMP].bulb };
-      lampLights[i].intensity = on ? tone.power : 0;
+      let power = on ? tone.power : 0;
+      if (on) {
+        const d = Math.hypot(lampLights[i].position.x - ex, lampLights[i].position.z - ez);
+        if (d < 9) {
+          const near = 1 - d / 9;
+          power *= 1 - near * (0.35 + 0.3 * Math.abs(Math.sin(now * 7.3 + i)));
+        }
+      }
+      lampLights[i].intensity = power;
       const material = lampMeshes[i].material as THREE.MeshBasicMaterial;
       material.color.set(on ? tone.bulb : 0x1c1f22);
       lampFixtures[i]?.setOn(on);
     }
   };
+  // What each lamp is giving this frame, so a run can measure the threat's effect and not only
+  // describe it.
+  (window as unknown as { __civLampPower?: () => number[] }).__civLampPower = () =>
+    lampLights.map((l) => l.intensity);
 
   // Two query affordances, for stills taken by a headless browser that cannot move
   // the mouse or hold a key. `?shot=` stands the camera at an evidence pose;
@@ -1094,7 +1137,7 @@ async function main() {
     ];
     placeCamera();
     paintHud(flags);
-    applyLamps();
+    applyLamps(0);
     audio.place(machines, entityRig.root);
     renderer.render(scene, camera);
     (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
@@ -1133,7 +1176,7 @@ async function main() {
     ];
     placeCamera();
     paintHud(flags);
-    applyLamps();
+    applyLamps(now / 1000);
     audio.place(machines, entityRig.root);
     renderer.render(scene, camera);
     if (perfLeft > 0) {

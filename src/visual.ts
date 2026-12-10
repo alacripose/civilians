@@ -563,6 +563,83 @@ const MAP_DRAW: Record<string, () => THREE.Texture> = {
       c.fillRect(0, 0, s, s);
     }),
 
+  // The dirt a floor collects where it meets a wall: dark at the foot, gone by knee height.
+  grime: () =>
+    paint(64, 233, (c, s, r) => {
+      c.clearRect(0, 0, s, s);
+      const g = c.createLinearGradient(0, s, 0, 0);
+      g.addColorStop(0, 'rgba(14,16,17,0.85)');
+      g.addColorStop(0.45, 'rgba(16,18,19,0.45)');
+      g.addColorStop(1, 'rgba(18,20,21,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, s, s);
+      // Splashes and wear: a band with an even edge is a stripe, not dirt.
+      for (let i = 0; i < 26; i++) {
+        c.fillStyle = `rgba(10,12,13,${0.12 + r() * 0.22})`;
+        c.fillRect(r() * s, s * 0.45 + r() * s * 0.55, 2 + r() * 10, 1 + r() * 5);
+      }
+    }),
+
+  // A drain: a dark plate with bars across it, so a floor has somewhere for water to go.
+  drain: () =>
+    paint(64, 239, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.fillStyle = 'rgba(10,12,13,0.9)';
+      c.fillRect(s * 0.08, s * 0.08, s * 0.84, s * 0.84);
+      c.fillStyle = 'rgba(120,130,132,0.75)';
+      for (let i = 0; i < 7; i++) c.fillRect(s * 0.12, s * (0.14 + i * 0.11), s * 0.76, s * 0.035);
+      c.strokeStyle = 'rgba(150,160,162,0.6)';
+      c.lineWidth = 2;
+      c.strokeRect(s * 0.08, s * 0.08, s * 0.84, s * 0.84);
+    }),
+
+  // A district's mark, stencilled on a wall: the same square, triangle and circle its door carries,
+  // so the facility names a place by shape and not by a word (`:1584`).
+  stencil: () =>
+    paint(128, 241, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.strokeStyle = 'rgba(232,227,212,0.85)';
+      c.lineWidth = 7;
+      c.beginPath();
+      c.moveTo(s * 0.2, s * 0.72);
+      c.lineTo(s * 0.5, s * 0.24);
+      c.lineTo(s * 0.8, s * 0.72);
+      c.closePath();
+      c.stroke();
+      c.fillStyle = 'rgba(232,227,212,0.8)';
+      c.fillRect(s * 0.22, s * 0.82, s * 0.56, s * 0.07);
+      // Worn through, because a stencil in a working room is not new paint.
+      for (let i = 0; i < 30; i++) c.clearRect((i * 41) % s, (i * 67) % s, 4, 4);
+    }),
+
+  // Marks drawn by hand: a ring of short strokes, a few crosses beside it. Non-verbal on purpose.
+  chalk: () =>
+    paint(128, 251, (c, s, r) => {
+      c.clearRect(0, 0, s, s);
+      c.strokeStyle = 'rgba(226,222,206,0.8)';
+      c.lineWidth = 3;
+      for (let i = 0; i < 44; i++) {
+        const a = (i / 44) * Math.PI * 2;
+        const rr = s * (0.34 + r() * 0.04);
+        const x = s * 0.5 + Math.cos(a) * rr;
+        const y = s * 0.5 + Math.sin(a) * rr;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + Math.cos(a + 0.3) * 6, y + Math.sin(a + 0.3) * 6);
+        c.stroke();
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = s * (0.5 + Math.cos((i / 5) * Math.PI * 2 + 0.5) * 0.18);
+        const y = s * (0.5 + Math.sin((i / 5) * Math.PI * 2 + 0.5) * 0.18);
+        c.beginPath();
+        c.moveTo(x - 4, y - 4);
+        c.lineTo(x + 4, y + 4);
+        c.moveTo(x + 4, y - 4);
+        c.lineTo(x - 4, y + 4);
+        c.stroke();
+      }
+    }),
+
   // A dust mote.
   dust: () =>
     paint(32, 191, (c, s) => {
@@ -905,13 +982,228 @@ function props(add: Adder): void {
   add2([31.6, 4.9, -9.05], [32.4, 5.4, -8.95], rusty);
 }
 
-/// Everything this file draws that is not a brush: the wall runs, the paint, the fixtures and the
-/// props. Called once per world build, so a rebuild (a card leaving a tin) redraws it too.
+/// The facility's own machines, which do not walk: a pump, a press, a hoist and a control cabinet.
+/// Each is built to what it does, so its silhouette names it — a barrel and a volute, a frame and a
+/// ram, a mast and a hook, a door and a column of indicators (`:1221`-`:1232`).
+function plantProps(add: Adder): void {
+  const plate = vmatSurface('riveted-metal');
+  const iron = vmatSurface('cast-iron');
+  const pipeMat = vmatSurface('pipe');
+  const paint = vmatSurface('mechanical-assembly');
+  const skin = vmatSurface('painted-steel');
+
+  const box = (
+    g: THREE.Group,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    m: THREE.Material,
+  ) => {
+    const mesh = new THREE.Mesh(boxGeometry(w, h, d, 0.75), m);
+    mesh.position.set(x, y, z);
+    g.add(mesh);
+    return mesh;
+  };
+  const tube = (
+    g: THREE.Group,
+    rt: number,
+    rb: number,
+    h: number,
+    x: number,
+    y: number,
+    z: number,
+    m: THREE.Material,
+    axis: 'x' | 'y' | 'z' = 'y',
+  ) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 14), m);
+    mesh.position.set(x, y, z);
+    if (axis === 'x') mesh.rotation.z = Math.PI / 2;
+    if (axis === 'z') mesh.rotation.x = Math.PI / 2;
+    g.add(mesh);
+    return mesh;
+  };
+  // The pump house's floor is a pit 3.45 m down, so a machine there is placed on that floor and not
+  // on the rim above it. Measured from the brush list: the pit's slab is at y -3.6.
+  const place = (g: THREE.Group, x: number, z: number, facing: number, y = 0) => {
+    g.position.set(x, y, z);
+    g.rotation.y = facing;
+    add(g);
+  };
+
+  // A pump: a plinth, a horizontal barrel, a volute at the drive end and two pipe stubs. Low, wide
+  // and horizontal, so it reads against the tall risers it stands among.
+  const pump = new THREE.Group();
+  pump.scale.setScalar(1.4);
+  box(pump, 1.5, 0.16, 0.9, 0, 0.08, 0, iron);
+  tube(pump, 0.34, 0.34, 1.0, -0.1, 0.56, 0, skin, 'x');
+  tube(pump, 0.44, 0.44, 0.22, 0.48, 0.56, 0, iron, 'x');
+  box(pump, 0.34, 0.3, 0.3, -0.66, 0.56, 0, paint);
+  tube(pump, 0.11, 0.11, 0.52, -0.1, 1.0, 0, pipeMat);
+  tube(pump, 0.13, 0.13, 0.46, 0.52, 0.36, 0, pipeMat, 'x');
+  for (const x of [-0.5, 0.5]) box(pump, 0.1, 0.14, 0.1, x, 0.23, 0.3, iron);
+  // South of the pit's structural column at (-20.6, -9.2), so a still of the pump is not a still of
+  // the column in front of it.
+  place(pump, -22.4, -11.4, 0, -3.45);
+
+  // A press: two uprights, a crown, a ram between them and a bolster. Tall and open in the middle,
+  // the one shape in the foundry a body could stand inside.
+  const press = new THREE.Group();
+  box(press, 1.9, 0.3, 1.2, 0, 0.15, 0, plate);
+  for (const x of [-0.75, 0.75]) box(press, 0.36, 2.3, 0.9, x, 1.3, 0, iron);
+  box(press, 1.9, 0.4, 1.0, 0, 2.55, 0, plate);
+  // The ram and its slide: a press has a gap a body could stand in, and the ram is what fills it.
+  box(press, 0.5, 0.85, 0.5, 0, 2.0, 0, paint);
+  tube(press, 0.14, 0.14, 0.6, 0, 2.4, 0, pipeMat);
+  box(press, 0.8, 0.12, 0.7, 0, 1.55, 0, iron);
+  box(press, 1.1, 0.16, 0.9, 0, 1.75, 0, plate);
+  // A flywheel on the side, so the silhouette is a press and not a gateway.
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 18), paint);
+  wheel.rotation.z = Math.PI / 2;
+  wheel.position.set(0.78, 1.9, -0.75);
+  press.add(wheel);
+  box(press, 0.5, 0.9, 0.5, -1.2, 0.55, 0.45, paint);
+  place(press, 29.6, -11.2, -Math.PI / 2);
+
+  // A hoist: a mast, a jib arm, a chain of links, a hook and a winding drum. Thin and tall, with
+  // the load hanging where a body would not stand.
+  const hoist = new THREE.Group();
+  box(hoist, 0.7, 0.22, 0.7, 0, 0.11, 0, iron);
+  tube(hoist, 0.1, 0.13, 4.2, 0, 2.2, 0, plate);
+  box(hoist, 2.2, 0.16, 0.2, -1.0, 4.2, 0, plate);
+  box(hoist, 0.4, 0.3, 0.3, 0.35, 0.7, 0, paint);
+  for (let i = 0; i < 8; i++) {
+    const link = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 4, 8), iron);
+    link.position.set(-1.9, 3.55 - i * 0.16, 0);
+    link.rotation.y = i % 2 === 0 ? 0 : Math.PI / 2;
+    hoist.add(link);
+  }
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 5, 10, Math.PI * 1.4), iron);
+  hook.position.set(-1.9, 2.3, 0);
+  hoist.add(hook);
+  place(hoist, 36.9, -11.9, Math.PI);
+
+  // A control cabinet: a tall door, a handle and a column of indicators. A panel, not a machine, so
+  // its shape is flat and its light is a row of dots.
+  const cabinet = new THREE.Group();
+  box(cabinet, 0.9, 2.0, 0.5, 0, 1.0, 0, skin);
+  box(cabinet, 0.8, 0.06, 0.02, 0, 1.9, 0.26, iron);
+  const dotColours = [0x8fe08a, 0x1e2a1e, 0xe0a04a, 0x1e2a1e, 0xe0d05a];
+  for (let i = 0; i < 5; i++) {
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.03, 8),
+      new THREE.MeshBasicMaterial({ color: dotColours[i] }),
+    );
+    dot.position.set(-0.3 + i * 0.15, 1.55, 0.252);
+    cabinet.add(dot);
+  }
+  box(cabinet, 0.05, 0.18, 0.05, 0.34, 1.1, 0.27, iron);
+  place(cabinet, -6.2, -5.2, Math.PI / 2);
+}
+
+/// What a working facility carries on its surfaces: dirt at the foot of a wall, a drain in the
+/// floor, a district's mark stencilled on a wall, and marks someone drew by hand in the ruin. None
+/// of them is a word: prose belongs to the family writer (`:1584`), so every mark here is a shape.
+function markings(recs: BrushRec[], add: Adder): void {
+  const grime = new THREE.MeshBasicMaterial({
+    map: map('grime'),
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const stencil = new THREE.MeshBasicMaterial({
+    map: map('stencil'),
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
+  const drain = new THREE.MeshBasicMaterial({
+    map: map('drain'),
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
+  const chalk = new THREE.MeshBasicMaterial({
+    map: map('chalk'),
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
+
+  for (const b of recs) {
+    if (b.kind !== 0) continue;
+    const sx = b.max[0] - b.min[0];
+    const sy = b.max[1] - b.min[1];
+    const sz = b.max[2] - b.min[2];
+    const thin = Math.min(sx, sz);
+    const run = Math.max(sx, sz);
+    const cx = (b.min[0] + b.max[0]) * 0.5;
+    const cz = (b.min[2] + b.max[2]) * 0.5;
+
+    // A wall: dirt at its foot on both faces, and a mark where a person would read it.
+    if (sy >= 2.2 && thin <= 0.6 && run >= 4.0) {
+      const alongX = sx >= sz;
+      for (const side of [-1, 1]) {
+        const face = alongX ? (side < 0 ? b.min[2] : b.max[2]) : side < 0 ? b.min[0] : b.max[0];
+        const yaw = alongX ? (side < 0 ? Math.PI : 0) : side > 0 ? Math.PI / 2 : -Math.PI / 2;
+        const at = face + side * 0.012;
+        const band = new THREE.Mesh(new THREE.PlaneGeometry(run, 0.8), grime);
+        band.position.set(alongX ? cx : at, b.min[1] + 0.4, alongX ? at : cz);
+        band.rotation.y = yaw;
+        add(band);
+        // One mark per face, off centre: a wall covered in stencils is a notice board.
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.66), stencil);
+        mark.position.set(
+          alongX ? cx + run * 0.24 : at,
+          b.min[1] + 1.55,
+          alongX ? at : cz + run * 0.24,
+        );
+        mark.rotation.y = yaw;
+        add(mark);
+      }
+    }
+
+    // A floor slab: a drain on the grid a cleaner would use.
+    if (sy <= 0.35 && Math.min(sx, sz) >= 2.5) {
+      for (let x = b.min[0] + 3.0; x <= b.max[0] - 2.0; x += 6.0) {
+        for (let z = b.min[2] + 3.0; z <= b.max[2] - 2.0; z += 6.0) {
+          const grate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), drain);
+          grate.rotation.x = -Math.PI / 2;
+          grate.position.set(x, b.max[1] + 0.006, z);
+          add(grate);
+        }
+      }
+    }
+  }
+
+  // The ruin: a ring someone drew on the floor and left. Occult markings are a visual element the
+  // contract allows, and this one says nothing.
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), chalk);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0.6, 0.012, 16.9);
+  add(ring);
+}
+
+/// Everything this file draws that is not a brush: the wall runs, the paint, the fixtures, the
+/// facility's machines and the markings. Called once per world build, so a rebuild (a card leaving
+/// a tin) redraws it too.
 export function buildDetail(recs: BrushRec[], add: Adder): void {
   wallRuns(recs, add);
   floorPaint(recs, add);
   fixtures(add);
   props(add);
+  plantProps(add);
+  markings(recs, add);
 }
 
 // ---- Machines ------------------------------------------------------------------------------
@@ -1111,9 +1403,9 @@ export function makeEntity(): EntityRig {
   // Pelvis, then a tapered chest: six sides, so the light breaks on a body and not on a crate.
   part(0.38, 0.2, 0.24, 0, 0.02, 0, skin, torso);
   tube(0.26, 0.17, 0.5, 0, 0.33, 0, skin, torso, 6);
-  // Ribs: three bands the chest carries, not shelves on it.
-  for (let i = 0; i < 3; i++) {
-    const rib = tube(0.255 - i * 0.012, 0.255 - i * 0.012, 0.028, 0, 0.2 + i * 0.13, 0, bone, torso, 6);
+  // Ribs: two bands the chest carries, in the body's own surface, not shelves bolted on it.
+  for (let i = 0; i < 2; i++) {
+    const rib = tube(0.262 - i * 0.014, 0.262 - i * 0.014, 0.02, 0, 0.22 + i * 0.15, 0, skin, torso, 6);
     rib.rotation.y = Math.PI / 6;
   }
   // The spine runs down the back, so a side view is not a flat panel.
@@ -1144,9 +1436,17 @@ export function makeEntity(): EntityRig {
     arms.push(shoulder);
   }
 
+  // A contact shadow that fades at its edge: a hard black disc under a body reads as a hole in the
+  // floor, and this one has to hold the body down without drawing attention to itself.
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.6, 20),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false }),
+    new THREE.PlaneGeometry(1.5, 1.5),
+    new THREE.MeshBasicMaterial({
+      map: map('glow'),
+      color: 0x000000,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    }),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.012;
@@ -1167,6 +1467,11 @@ export function poseEntity(rig: EntityRig, height: number, walk: number, speed: 
   rig.legs[1].rotation.x = -s * swing;
   rig.arms[0].rotation.x = -s * swing * 0.8 - 0.12;
   rig.arms[1].rotation.x = s * swing * 0.8 - 0.12;
+  // The spine carries the walk, and the head is always turned a little off the body's facing: a
+  // body that swings from the hips reads as a body, a stack of parts reads as a model (`:355`).
+  rig.torso.rotation.z = s * 0.05 * Math.min(1, speed / 1.6);
+  rig.torso.position.x = s * 0.02;
+  rig.torso.position.y = 0.92 + Math.abs(Math.cos(walk)) * 0.018;
   rig.head.rotation.z = Math.sin(walk * 0.35) * 0.1;
   rig.head.rotation.x = 0.2 + Math.sin(walk * 0.21) * 0.06;
   rig.shadow.scale.setScalar(1 - (1 - squash) * 0.35);
@@ -1176,22 +1481,71 @@ export function poseEntity(rig: EntityRig, height: number, walk: number, speed: 
 
 export type LampRig = { group: THREE.Group; setOn: (on: boolean) => void };
 
-/// A lamp's fixture: a housing, a guard, a halo, and the shaft of lit air under it. The halo and
-/// the shaft go out with the bulb, because they are the bulb's, not the room's.
-export function makeLampFixture(tone: LampTone, centre: THREE.Vector3): LampRig {
+export type LampKind = 'warm' | 'sodium' | 'cool' | 'red';
+
+/// A lamp's fixture, built to the kind of light it is: a caged bulkhead for sodium, a long trough
+/// for a work light, a small domed guard for a warning, a shade for an ordinary lamp. The shaft of
+/// lit air fades at both ends, because a shaft with an even alpha is a glass wedge and not air.
+/// The halo and the shaft go out with the bulb, because they are the bulb's, not the room's.
+export function makeLampFixture(
+  tone: LampTone,
+  centre: THREE.Vector3,
+  kind: LampKind = 'warm',
+): LampRig {
   const group = new THREE.Group();
   group.position.copy(centre);
   const metal = vmatSurface('cast-iron');
-  const housing = new THREE.Mesh(boxGeometry(0.46, 0.1, 0.46, 0.5), metal);
-  housing.position.y = 0.16;
-  group.add(housing);
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.3, 0.14, 12, 1, true), metal);
-  shade.position.y = 0.09;
-  group.add(shade);
-  for (const dx of [-0.16, 0.16]) {
-    const bar = new THREE.Mesh(boxGeometry(0.012, 0.012, 0.34, 0.5), metal);
-    bar.position.set(dx, 0.0, 0);
-    group.add(bar);
+  const guard = vmatSurface('riveted-metal');
+
+  if (kind === 'cool') {
+    // A work light: a long trough with a diffuser face, so its pool is wide and flat.
+    const trough = new THREE.Mesh(boxGeometry(0.92, 0.1, 0.24, 0.5), metal);
+    trough.position.y = 0.16;
+    group.add(trough);
+    const face = new THREE.Mesh(
+      boxGeometry(0.84, 0.02, 0.18, 0.5),
+      new THREE.MeshBasicMaterial({ color: tone.bulb }),
+    );
+    face.position.y = 0.1;
+    group.add(face);
+    for (const dx of [-0.4, 0.4]) {
+      const hook = new THREE.Mesh(boxGeometry(0.02, 0.14, 0.02, 0.5), guard);
+      hook.position.set(dx, 0.24, 0);
+      group.add(hook);
+    }
+  } else {
+    const size = kind === 'red' ? 0.3 : 0.46;
+    const housing = new THREE.Mesh(boxGeometry(size, 0.1, size, 0.5), metal);
+    housing.position.y = 0.16;
+    group.add(housing);
+    const shade = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        kind === 'red' ? 0.14 : 0.09,
+        kind === 'red' ? 0.2 : 0.3,
+        0.14,
+        12,
+        1,
+        true,
+      ),
+      metal,
+    );
+    shade.position.y = 0.09;
+    group.add(shade);
+    const r = kind === 'red' ? 0.19 : 0.3;
+    for (let i = 0; i < 4; i++) {
+      const bar = new THREE.Mesh(boxGeometry(0.012, 0.012, r * 2, 0.5), guard);
+      bar.rotation.y = (i * Math.PI) / 2;
+      group.add(bar);
+    }
+    if (kind === 'sodium') {
+      // A caged bulkhead: two rings round the shade, so the still says which light it is.
+      for (const y of [0.03, -0.05]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, 0.008, 4, 16), guard);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = y;
+        group.add(ring);
+      }
+    }
   }
 
   const glow = new THREE.Sprite(
@@ -1204,20 +1558,41 @@ export function makeLampFixture(tone: LampTone, centre: THREE.Vector3): LampRig 
       depthWrite: false,
     }),
   );
-  glow.scale.setScalar(0.85);
+  glow.scale.setScalar(kind === 'cool' ? 1.15 : kind === 'red' ? 0.55 : 0.85);
+  (glow.material as THREE.SpriteMaterial).opacity = 0.26;
   group.add(glow);
 
-  const shaftHeight = Math.min(3.4, tone.range * 0.34);
+  const shaftHeight = kind === 'cool' ? 2.4 : Math.min(2.6, tone.range * 0.26);
+  const shaftRadius = kind === 'cool' ? 1.1 : kind === 'red' ? 0.4 : 0.6;
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 1.35, shaftHeight, 14, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: tone.light,
+    new THREE.CylinderGeometry(0.2, shaftRadius, shaftHeight, 16, 1, true),
+    // The falloff is the point: bright at the bulb, gone at the floor, so the cone reads as air and
+    // not as a pane of tinted glass. Measured 2026-12-10: an even alpha drew glass wedges across the
+    // foundry, and the light read as a stained window.
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(tone.light) },
+        uStrength: { value: kind === 'red' ? 0.014 : 0.026 },
+      },
+      vertexShader: `
+        varying float vH;
+        void main() {
+          vH = uv.y;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uStrength;
+        varying float vH;
+        void main() {
+          // A band that is strong under the bulb and gone by the floor, and gone again at the bulb.
+          float fade = smoothstep(0.0, 0.22, vH) * (1.0 - smoothstep(0.45, 1.0, vH));
+          gl_FragColor = vec4(uColor, fade * uStrength);
+        }`,
       transparent: true,
-      opacity: 0.04,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
-      fog: true,
     }),
   );
   shaft.position.y = -shaftHeight / 2 - 0.02;

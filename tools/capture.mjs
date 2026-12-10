@@ -136,6 +136,12 @@ const SHOTS = [
   // partial view and a shadow, which is what `:355` asks to show (`place` is the core's own).
   { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity&place=0.2,6.2', ready: SHOT_READY },
   { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
+  // The facility's own machines, which do not walk: a pump, a press, a hoist, a control cabinet.
+  { name: 'plant', file: '42-pump-house-plant.png', query: '?shot=plant', ready: SHOT_READY },
+  { name: 'foundry-plant', file: '43-foundry-machines.png', query: '?shot=foundry-plant', ready: SHOT_READY },
+  { name: 'entity-wide', file: '44-entity-wide.png', query: '?shot=entity-wide&place=0.2,6.2', ready: SHOT_READY },
+  { name: 'hoist', file: '45-foundry-hoist.png', query: '?shot=hoist', ready: SHOT_READY },
+
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
   { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
   { name: 'fitter-tin', file: '38-fitter-tin.png', query: '?shot=fitter-tin', ready: SHOT_READY },
