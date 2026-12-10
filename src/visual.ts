@@ -1038,15 +1038,16 @@ function plantProps(add: Adder): void {
   const pump = new THREE.Group();
   pump.scale.setScalar(1.4);
   box(pump, 1.5, 0.16, 0.9, 0, 0.08, 0, iron);
-  tube(pump, 0.34, 0.34, 1.0, -0.1, 0.56, 0, skin, 'x');
-  tube(pump, 0.44, 0.44, 0.22, 0.48, 0.56, 0, iron, 'x');
+  tube(pump, 0.34, 0.34, 1.0, -0.1, 0.56, 0, plate, 'x');
+  tube(pump, 0.44, 0.44, 0.22, 0.48, 0.56, 0, skin, 'x');
   box(pump, 0.34, 0.3, 0.3, -0.66, 0.56, 0, paint);
   tube(pump, 0.11, 0.11, 0.52, -0.1, 1.0, 0, pipeMat);
   tube(pump, 0.13, 0.13, 0.46, 0.52, 0.36, 0, pipeMat, 'x');
   for (const x of [-0.5, 0.5]) box(pump, 0.1, 0.14, 0.1, x, 0.23, 0.3, iron);
   // South of the pit's structural column at (-20.6, -9.2), so a still of the pump is not a still of
   // the column in front of it.
-  place(pump, -22.4, -11.4, 0, -3.45);
+  // Broadside to the pit's walkway, so a still shows the barrel and the volute and not the end cap.
+  place(pump, -22.4, -11.4, Math.PI / 2, -3.45);
 
   // A press: two uprights, a crown, a ram between them and a bolster. Tall and open in the middle,
   // the one shape in the foundry a body could stand inside.
