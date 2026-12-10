@@ -83,6 +83,96 @@ pub const DISCOVERIES: [Discovery; 4] = [
     },
 ];
 
+/// What an earlier discovery means now that later evidence is in. `:1437` earlier discoveries can
+/// be reinterpreted by later evidence: the same place reads differently after a later find.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Meaning {
+    /// Not found yet.
+    Unfound,
+    /// Found, and nothing found since changes it.
+    Alone,
+    /// Found, and a later find makes it one of a pair: the same tin in two rooms.
+    Paired,
+    /// Found, and a later find counts against it: the tally and the card disagree.
+    Contradicted,
+}
+
+/// What a discovery means, given everything else that has been found. `:1437`.
+pub fn meaning(story: &Story, id: &str) -> Meaning {
+    if !story.has(id) {
+        return Meaning::Unfound;
+    }
+    match id {
+        "fitter-tin" | "sweeper-tin" => {
+            let other = if id == "fitter-tin" { "sweeper-tin" } else { "fitter-tin" };
+            if story.has(other) {
+                Meaning::Paired
+            } else {
+                Meaning::Alone
+            }
+        }
+        "card" | "ruin-tally" => {
+            let other = if id == "card" { "ruin-tally" } else { "card" };
+            if story.has(other) {
+                Meaning::Contradicted
+            } else {
+                Meaning::Alone
+            }
+        }
+        _ => Meaning::Alone,
+    }
+}
+
+/// The civilian's identity, as the contract leaves it: unresolved. `:1442` the civilian's identity
+/// remains unresolved. A type with one variant cannot be resolved by accident.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Unresolved {
+    Unresolved,
+}
+
+/// The institution's history, as the contract leaves it: partly unknowable. `:1443`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Partial {
+    Partial,
+}
+
+/// What the world's state amounts to at the end. The contract names properties of the ending and
+/// not a resolution: `:1440` variations reflect accumulated discoveries and relationships, `:1441`
+/// the ending does not require resolving every mystery. So this is a reading of what was found and
+/// who knows whom, and it resolves nothing.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Ending {
+    /// How many discoveries were found.
+    pub found: usize,
+    /// How many of them were optional.
+    pub optional: usize,
+    /// How many districts they were in.
+    pub districts: usize,
+    /// How many machine relationships were formed.
+    pub relationships: usize,
+    /// The central story stands.
+    pub central: bool,
+    /// Always unresolved. `:1442`.
+    pub identity: Unresolved,
+    /// Always partial. `:1443`.
+    pub institution: Partial,
+}
+
+impl Ending {
+    /// Read the ending off what the world holds. `:1440`.
+    pub fn of(story: &Story, relationships: usize) -> Ending {
+        Ending {
+            found: story.order.len(),
+            optional: story.optional_found().len(),
+            districts: story.districts().len(),
+            relationships,
+            central: story.central(),
+            identity: Unresolved::Unresolved,
+            institution: Partial::Partial,
+        }
+    }
+}
+
 /// What has been found, and in what order. The order is kept because the contract asks that
 /// discoveries can happen in different orders, and a test can only state that if the order is a
 /// value. `:1436`.

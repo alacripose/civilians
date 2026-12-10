@@ -63,6 +63,7 @@ const SHOTS = [
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
   { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
   { name: 'fitter-tin', file: '38-fitter-tin.png', query: '?shot=fitter-tin', ready: SHOT_READY },
+  { name: 'ruin-tally', file: '39-ruin-tally.png', query: '?shot=ruin-tally', ready: SHOT_READY },
   // The place a bang came from: the body is placed in the hall and walks to the shut door.
   {
     name: 'door-noise',

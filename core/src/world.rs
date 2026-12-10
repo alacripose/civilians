@@ -477,6 +477,18 @@ impl World {
         None
     }
 
+    /// What the world's state amounts to at the end: what was found, in how many districts, and
+    /// who knows whom. It resolves nothing. `:1440`-`:1443`.
+    pub fn ending(&self) -> crate::story::Ending {
+        let relationships = self
+            .machines
+            .list
+            .iter()
+            .map(|m| m.knows.iter().filter(|(_, a)| *a > 0).count())
+            .sum();
+        crate::story::Ending::of(&self.story, relationships)
+    }
+
     /// The hiding place the civilian is in, if any. A place holds a body only if the body fits
     /// under its clearance, so entering one is a posture and not a label. `:483`, `:490`.
     pub fn hide_spot(&self) -> Option<usize> {

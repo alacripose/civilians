@@ -651,6 +651,113 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn the_story_survives_a_reload_and_an_older_save_is_refused() {
+    // `:1436` the order is the civilian's own, so the save has to carry it; a `CIV4` blob is from
+    // before the story existed and is refused rather than half-read.
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    w.step(dt, 0.0, 0.0, false, true);
+    w.teleport(-8.05, 0.0, 5.35, 0.0);
+    assert_eq!(w.discover_at(), Some(0));
+    w.teleport(38.45, 0.0, -2.95, 0.0);
+    assert_eq!(w.discover_at(), Some(2));
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    let ok = civilians_core::save::load(&mut fresh, &blob);
+    println!(
+        "saved {:?} ({} bytes); reloaded {} as {:?}",
+        w.story.order,
+        blob.len(),
+        ok,
+        fresh.story.order
+    );
+    assert!(ok, "the save did not load");
+    assert_eq!(fresh.story.order, w.story.order, "the order was lost on reload");
+    assert!(fresh.found_card);
+    // A save from before the story is refused and changes nothing.
+    let mut old = blob.clone();
+    old[0..4].copy_from_slice(b"CIV4");
+    let mut other = world();
+    let before = other.story.order.clone();
+    let refused = civilians_core::save::load(&mut other, &old);
+    println!("a CIV4 blob loaded {}; story {:?}", refused, other.story.order);
+    assert!(!refused, "a CIV4 save was accepted");
+    assert_eq!(other.story.order, before, "a refused save changed the world");
+}
+
+#[test]
+fn a_later_discovery_changes_what_an_earlier_one_means() {
+    // `:1437` earlier discoveries can be reinterpreted by later evidence: the same place reads
+    // differently after the later find, and the change is in the save.
+    use civilians_core::story::{meaning, Meaning};
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    w.step(dt, 0.0, 0.0, false, true);
+    w.teleport(-12.95, 0.0, -15.35, 0.0);
+    assert_eq!(w.discover_at(), Some(1));
+    let before = meaning(&w.story, "fitter-tin");
+    w.teleport(38.45, 0.0, -2.95, 0.0);
+    assert_eq!(w.discover_at(), Some(2));
+    let after = meaning(&w.story, "fitter-tin");
+    println!("the fitter's tin: {before:?} before the sweeper's tin, {after:?} after");
+    assert_eq!(before, Meaning::Alone);
+    assert_eq!(after, Meaning::Paired, "the later find did not change the earlier one");
+    // The change is in the save: a reload keeps both finds and the same meaning.
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    assert!(civilians_core::save::load(&mut fresh, &blob));
+    println!(
+        "after a reload: story {:?}, the fitter's tin {:?}",
+        fresh.story.order,
+        meaning(&fresh.story, "fitter-tin")
+    );
+    assert_eq!(fresh.story.order, w.story.order);
+    assert_eq!(meaning(&fresh.story, "fitter-tin"), Meaning::Paired);
+}
+
+#[test]
+fn the_ending_reflects_what_was_found_and_resolves_nothing() {
+    // `:1440` variations reflect accumulated discoveries and relationships, `:1441` the ending does
+    // not require resolving every mystery, `:1442` the identity stays unresolved, `:1443` the
+    // institution's history stays partly unknowable.
+    use civilians_core::story::{Partial, Unresolved};
+    let mut a = world();
+    let mut b = world();
+    let dt = 1.0 / 60.0;
+    a.step(dt, 0.0, 0.0, false, true);
+    a.teleport(-8.05, 0.0, 5.35, 0.0);
+    assert_eq!(a.discover_at(), Some(0));
+    b.step(dt, 0.0, 0.0, false, true);
+    b.teleport(-8.05, 0.0, 5.35, 0.0);
+    assert_eq!(b.discover_at(), Some(0));
+    b.teleport(-12.95, 0.0, -15.35, 0.0);
+    assert_eq!(b.discover_at(), Some(1));
+    b.teleport(4.2, 0.0, 20.6, 0.0);
+    assert_eq!(b.discover_at(), Some(3));
+    let ea = a.ending();
+    let eb = b.ending();
+    println!("a {ea:?}\nb {eb:?}");
+    assert!(ea.central && eb.central, "the central story does not stand");
+    assert_eq!(ea.optional, 0, "the ending needs an optional discovery");
+    assert_ne!(ea, eb, "the ending does not reflect what was found");
+    assert_eq!(ea.identity, Unresolved::Unresolved);
+    assert_eq!(ea.institution, Partial::Partial);
+    assert_eq!(eb.districts, 3);
+    // A relationship changes the ending too, and still resolves nothing.
+    let mut c = world();
+    for d in &mut c.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    c.advance_unobserved(240.0);
+    let ec = c.ending();
+    println!("c {ec:?}");
+    assert!(ec.relationships > 0, "no relationship was formed");
+    assert_ne!(ec, ea, "a relationship did not change the ending");
+    assert_eq!(ec.identity, Unresolved::Unresolved);
+}
+
+#[test]
 fn discoveries_can_be_found_in_any_order() {
     // Phase 6 `:1436` major discoveries can occur in different orders, and `:1435` they are spread
     // over the districts. Two worlds, the same four places, walked in opposite orders.

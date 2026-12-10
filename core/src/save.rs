@@ -29,7 +29,9 @@ use crate::world::World;
 /// The magic carries the version, so a reader can refuse a blob it does not know.
 /// `CIV2` adds the lamp states: a lighting change is part of the save, because
 /// `civilians_game_contract.md:1335` asks that it be persisted.
-pub const MAGIC: &[u8; 4] = b"CIV4";
+/// `CIV5` adds the story: what was found and in what order. A `CIV4` blob is refused by the magic
+/// and changes nothing, so a save from before the story existed is never half-read. `:1436`.
+pub const MAGIC: &[u8; 4] = b"CIV5";
 
 fn put_u32(out: &mut Vec<u8>, v: u32) {
     out.extend_from_slice(&v.to_le_bytes());
@@ -113,6 +115,16 @@ pub fn save(w: &World) -> Vec<u8> {
     // `CIV4` adds the discovery: the card is out of the tin, so the room reads differently and the
     // porter keeps the board stop on the next load. `:1399`, `:1401`.
     out.push(u8::from(w.found_card));
+    // `CIV5` adds the story: the discoveries and the order they were found in, so a reload keeps
+    // both the finds and what they mean together. `:1436`, `:1437`.
+    out.push(w.story.order.len().min(255) as u8);
+    for id in &w.story.order {
+        let index = crate::story::DISCOVERIES
+            .iter()
+            .position(|d| d.id == *id)
+            .unwrap_or(255);
+        out.push(index as u8);
+    }
     out
 }
 
@@ -226,6 +238,23 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
         return false;
     };
     at += 1;
+    // The story: a count and one index per discovery. An index the register does not have is a
+    // blob this world cannot read, and it is refused rather than dropped.
+    let Some(count) = bytes.get(at).copied() else {
+        return false;
+    };
+    at += 1;
+    let mut found: Vec<&'static str> = Vec::new();
+    for _ in 0..count {
+        let Some(index) = bytes.get(at).copied() else {
+            return false;
+        };
+        at += 1;
+        let Some(d) = crate::story::DISCOVERIES.get(index as usize) else {
+            return false;
+        };
+        found.push(d.id);
+    }
     if at != bytes.len() {
         return false;
     }
@@ -259,6 +288,7 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
             entry.kept = state.8;
         }
     }
+    w.story.order = found;
     w.found_card = *found_card != 0;
     // The card is put back in the rack and the porter keeps its board stop, so a load restores the
     // reading the room had and not only the flag.

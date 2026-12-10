@@ -179,6 +179,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The fourth district's discovery: the tally on the rubble ramp in the ruined wing. `:1435`.
+  'ruin-tally': { pos: [0.0, 0.0, 17.0], yaw: -2.28, pitch: -0.15, crouch: false },
   // A discovery in another district: the fitter's tin in the pump house alcove. Phase 6 `:1435`.
   'fitter-tin': { pos: [-14.0, 0.0, -13.2], yaw: 0.0, pitch: -0.22, crouch: false },
   // The entity at the shut door it heard: `:488` a bang is a place to go.

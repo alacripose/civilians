@@ -1,0 +1,51 @@
+Phase 6, the rest of it: the story in the save, reinterpretation, and the ending.
+
+1. The story in the save. The blob is `CIV5` now: after the card flag it carries a count and one
+   index per discovery, in the order they were found. A `CIV4` blob is refused by the magic before
+   anything is read, so a save from before the story existed is never half-read.
+
+   Test `the_story_survives_a_reload_and_an_older_save_is_refused`:
+
+       saved ["card", "sweeper-tin"] (302 bytes); reloaded true as ["card", "sweeper-tin"]
+       a CIV4 blob loaded false; story []
+
+   The order survives the reload, and the refused blob leaves the world as it was.
+
+2. `:1437` reinterpretation. `story::meaning` reads a discovery against everything else found: the
+   fitter's tin is `Alone` until the sweeper's tin is found, then it is `Paired` (the same tin in
+   two rooms); the card is `Alone` until the ruined tally is found, then it is `Contradicted` (the
+   tally counts a shift the card says never signed).
+
+   Test `a_later_discovery_changes_what_an_earlier_one_means`:
+
+       the fitter's tin: Alone before the sweeper's tin, Paired after
+       after a reload: story ["fitter-tin", "sweeper-tin"], the fitter's tin Paired
+
+   The same place reads differently after the later find, and the change is in the save, because
+   the meaning is read off the story and the story is in the blob.
+
+3. The ending. The contract names properties of the ending and no resolution: `:1440` ending
+   variations reflect accumulated discoveries and relationships, `:1441` the ending does not
+   require resolving every mystery, `:1442` the civilian's identity remains unresolved, `:1443`
+   the institution's ultimate history remains partially unknowable. It names no resolution to the
+   open mystery, so none is invented. `story::Ending` is a reading of what the world holds:
+   discoveries found, how many optional, how many districts, how many machine relationships, and
+   whether the central story stands. Identity is a type with one variant, `Unresolved`, and the
+   institution's history is `Partial`, so neither can be resolved by accident.
+
+   Test `the_ending_reflects_what_was_found_and_resolves_nothing`:
+
+       a Ending { found: 1, optional: 0, districts: 1, relationships: 0, central: true, identity: Unresolved, institution: Partial }
+       b Ending { found: 3, optional: 2, districts: 3, relationships: 0, central: true, identity: Unresolved, institution: Partial }
+       c Ending { found: 0, optional: 0, districts: 0, relationships: 2, central: false, identity: Unresolved, institution: Partial }
+
+   The card alone gives an ending with no optional discovery in it (`:1441`). More finds give a
+   different ending (`:1440`). Two machine relationships give a different ending again, with
+   nothing found. No ending resolves the identity or the institution.
+
+Still: docs/evidence/39-ruin-tally.png. The ruined wing: the red emergency light, the fallen
+partition, and the lit intake hall through the gap. The fourth discovery, the tally on the rubble
+ramp, is behind the partition in this frame. The save, the meaning and the ending are states with
+no screen of their own, so their proof is the test output and not the picture.
+
+Suite after this: 6 lib tests and 56 probe tests, all pass.
