@@ -29,7 +29,20 @@ use crate::world::World;
 /// The magic carries the version, so a reader can refuse a blob it does not know.
 /// `CIV2` adds the lamp states: a lighting change is part of the save, because
 /// `civilians_game_contract.md:1335` asks that it be persisted.
-pub const MAGIC: &[u8; 4] = b"CIV2";
+pub const MAGIC: &[u8; 4] = b"CIV3";
+
+fn put_u32(out: &mut Vec<u8>, v: u32) {
+    out.extend_from_slice(&v.to_le_bytes());
+}
+
+fn take_u32(bytes: &[u8], at: &mut usize) -> Option<u32> {
+    let end = at.checked_add(4)?;
+    let slice = bytes.get(*at..end)?;
+    *at = end;
+    let mut word = [0u8; 4];
+    word.copy_from_slice(slice);
+    Some(u32::from_le_bytes(word))
+}
 
 fn put_f32(out: &mut Vec<u8>, v: f32) {
     out.extend_from_slice(&v.to_le_bytes());
@@ -73,6 +86,29 @@ pub fn save(w: &World) -> Vec<u8> {
     out.extend_from_slice(&(w.lamps.len() as u32).to_le_bytes());
     for lamp in &w.lamps {
         out.push(u8::from(lamp.on));
+    }
+    // `CIV3` adds world time and the machines: `civilians_game_contract.md:1369` asks machine
+    // behaviour to persist across revisits and save/load, so a machine is part of the save and
+    // not a decoration the page rebuilds.
+    put_f32(&mut out, w.time as f32);
+    put_u32(&mut out, w.machines.list.len() as u32);
+    for machine in &w.machines.list {
+        for v in machine.feet {
+            put_f32(&mut out, v as f32);
+        }
+        put_u32(&mut out, machine.heading_for as u32);
+        put_f32(&mut out, machine.wait as f32);
+        put_u32(&mut out, machine.visited);
+        put_f32(&mut out, machine.travel as f32);
+        put_u32(&mut out, machine.met.len() as u32);
+        for place in &machine.met {
+            for v in place {
+                put_f32(&mut out, *v as f32);
+            }
+        }
+        put_u32(&mut out, machine.disagreements);
+        put_u32(&mut out, machine.personal.map(|p| p.kept).unwrap_or(0));
+        put_u32(&mut out, machine.ritual.map(|r| r.kept).unwrap_or(0));
     }
     out
 }
@@ -131,6 +167,58 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
         return false;
     };
     at += w.lamps.len();
+    let Some(time) = take_f32(bytes, &mut at) else {
+        return false;
+    };
+    let Some(machine_count) = take_u32(bytes, &mut at) else {
+        return false;
+    };
+    if machine_count as usize != w.machines.list.len() {
+        return false;
+    }
+    type MachineState = ([f64; 3], usize, f64, u32, f64, Vec<[f64; 3]>, u32, u32, u32);
+    let mut machine_states: Vec<MachineState> = Vec::with_capacity(machine_count as usize);
+    for _ in 0..machine_count {
+        let Some(feet) = take_triple(bytes, &mut at) else {
+            return false;
+        };
+        let (Some(heading_for), Some(wait), Some(visited), Some(travel)) = (
+            take_u32(bytes, &mut at),
+            take_f32(bytes, &mut at),
+            take_u32(bytes, &mut at),
+            take_f32(bytes, &mut at),
+        ) else {
+            return false;
+        };
+        let Some(met_count) = take_u32(bytes, &mut at) else {
+            return false;
+        };
+        let mut met = Vec::with_capacity(met_count as usize);
+        for _ in 0..met_count {
+            let Some(place) = take_triple(bytes, &mut at) else {
+                return false;
+            };
+            met.push(place);
+        }
+        let (Some(disagreements), Some(personal_kept), Some(ritual_kept)) = (
+            take_u32(bytes, &mut at),
+            take_u32(bytes, &mut at),
+            take_u32(bytes, &mut at),
+        ) else {
+            return false;
+        };
+        machine_states.push((
+            feet,
+            heading_for as usize,
+            wait as f64,
+            visited,
+            travel as f64,
+            met,
+            disagreements,
+            personal_kept,
+            ritual_kept,
+        ));
+    }
     if at != bytes.len() {
         return false;
     }
@@ -147,6 +235,22 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
     }
     for (lamp, state) in w.lamps.iter_mut().zip(lamp_states) {
         lamp.on = *state != 0;
+    }
+    w.time = time as f64;
+    for (machine, state) in w.machines.list.iter_mut().zip(machine_states) {
+        machine.feet = state.0;
+        machine.heading_for = state.1.min(machine.stops.len().saturating_sub(1));
+        machine.wait = state.2;
+        machine.visited = state.3;
+        machine.travel = state.4;
+        machine.met = state.5;
+        machine.disagreements = state.6;
+        if let Some(entry) = machine.personal.as_mut() {
+            entry.kept = state.7;
+        }
+        if let Some(entry) = machine.ritual.as_mut() {
+            entry.kept = state.8;
+        }
     }
     true
 }

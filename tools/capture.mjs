@@ -35,6 +35,7 @@ const SHOTS = [
   { name: 'ruin', file: '19-ruin.png', query: '?shot=ruin', ready: 'window.__civShotReady === true' },
   // Phase 3: a machine at work, after twenty seconds of its own routine (`:1359`).
   { name: 'machines', file: '20-machines.png', query: '?shot=machine-hall&hold=1200', ready: 'window.__civShotReady === true' },
+  { name: 'machine-ritual', file: '21-machines-ritual.png', query: '?shot=machine-ritual', ready: 'window.__civShotReady === true' },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

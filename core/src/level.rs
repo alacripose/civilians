@@ -630,6 +630,7 @@ pub fn test_facility() -> World {
         brushes: l.brushes,
         doors,
         machines: crate::machines::Machines::facility(),
+        time: 0.0,
         body: crate::motion::Player::new([0.0, 0.0, 9.5]),
         yaw: 0.0,
         pitch: 0.0,

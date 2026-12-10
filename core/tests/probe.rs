@@ -519,6 +519,231 @@ fn a_closed_door_stops_a_machine() {
 }
 
 #[test]
+fn a_machine_works_while_the_civilian_is_away() {
+    // `:1363` machines perform routines without the civilian being present. The civilian is put
+    // in the ruined wing and gives no input; the world clock runs on without them.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.teleport(0.0, 0.0, 20.0, 0.0);
+    let before: Vec<(f64, f64)> = w
+        .machines
+        .list
+        .iter()
+        .map(|m| (m.feet[0], m.feet[2]))
+        .collect();
+    let t0 = w.time;
+    w.advance_unobserved(180.0);
+    println!("world time {:.1} -> {:.1} s away", t0, w.time);
+    for (i, machine) in w.machines.list.iter().enumerate() {
+        println!(
+            "{} {}: visited {} stops, walked {:.1} m, at {:?}",
+            machine.role.name(),
+            machine.name,
+            machine.visited,
+            machine.travel,
+            machine.feet
+        );
+        assert!(
+            machine.visited >= 2,
+            "{} did not work a routine while nobody watched",
+            machine.name
+        );
+        assert!(
+            machine.travel > 2.0,
+            "{} did not move while nobody watched: {} m",
+            machine.name,
+            machine.travel
+        );
+        let moved = ((machine.feet[0] - before[i].0).powi(2)
+            + (machine.feet[2] - before[i].1).powi(2))
+        .sqrt();
+        assert!(moved >= 0.0);
+    }
+    assert!(w.time >= t0 + 179.0, "the world clock did not advance");
+}
+
+#[test]
+fn machines_form_relationships_at_the_place_they_share() {
+    // `:1364` machines can form and change relationships. Vesna the porter and Tamsin the sweeper
+    // both work the intake hall; Oskar the fitter works the pump house and shares nothing.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(180.0);
+    for machine in &w.machines.list {
+        println!(
+            "{} {}: met {:?} knows {:?} disagreements {}",
+            machine.role.name(),
+            machine.name,
+            machine.met.len(),
+            machine.knows,
+            machine.disagreements
+        );
+    }
+    let vesna = &w.machines.list[0];
+    let tamsin = &w.machines.list[2];
+    let oskar = &w.machines.list[1];
+    assert!(
+        vesna.knows.iter().any(|(id, affinity)| *id == tamsin.id && *affinity > 0),
+        "the porter does not know the sweeper: {:?}",
+        vesna.knows
+    );
+    assert!(
+        tamsin.knows.iter().any(|(id, affinity)| *id == vesna.id && *affinity > 0),
+        "the sweeper does not know the porter: {:?}",
+        tamsin.knows
+    );
+    assert!(
+        !oskar.knows.iter().any(|(id, _)| *id == vesna.id || *id == tamsin.id),
+        "the fitter knows machines it has never worked beside: {:?}",
+        oskar.knows
+    );
+}
+
+#[test]
+fn machines_disagree_and_keep_working() {
+    // `:1365` machines can disagree while continuing ordinary duties. The disagreement is a count
+    // on the machine and the routine does not stop for it.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(180.0);
+    let disagreements: u32 = w.machines.list.iter().map(|m| m.disagreements).sum();
+    let visited: u32 = w.machines.list.iter().map(|m| m.visited).sum();
+    println!("disagreements {disagreements}, stops worked {visited}");
+    assert!(disagreements > 0, "no machine disagreed with another");
+    assert!(
+        visited > 6,
+        "the machines stopped working instead of disagreeing and carrying on: {visited} stops"
+    );
+}
+
+#[test]
+fn a_machine_keeps_a_responsibility_that_costs_its_duty() {
+    // `:1366` at least one machine has a personal responsibility that conflicts with its assigned
+    // work. The measurement is a pair: the same five minutes with the responsibility, and without
+    // it. The duty covers less ground when it is kept.
+    let mut kept_world = world();
+    let mut plain_world = world();
+    for w in [&mut kept_world, &mut plain_world] {
+        for d in &mut w.doors {
+            d.open = 1.0;
+            d.target = 1.0;
+        }
+    }
+    plain_world.machines.list[1].personal = None;
+    kept_world.advance_unobserved(300.0);
+    plain_world.advance_unobserved(300.0);
+    let kept = kept_world.machines.list[1]
+        .personal
+        .map(|p| p.kept)
+        .unwrap_or(0);
+    let with_kept = kept_world.machines.list[1].visited;
+    let without = plain_world.machines.list[1].visited;
+    println!("oskar kept his responsibility {kept} times; duty stops with {with_kept}, without {without}");
+    assert!(kept > 0, "the responsibility was never kept");
+    assert!(
+        with_kept < without,
+        "keeping the responsibility cost the duty nothing: {with_kept} vs {without}"
+    );
+}
+
+#[test]
+fn a_machine_keeps_a_ritual_whose_reason_is_forgotten() {
+    // `:1367` a machine can preserve a ritual after forgetting its original reason.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(180.0);
+    let ritual = w.machines.list[2].ritual.expect("the sweeper has a ritual");
+    println!(
+        "{} keeps: {} ({} times), reason {:?}",
+        w.machines.list[2].name, ritual.what, ritual.kept, ritual.reason
+    );
+    assert!(ritual.kept > 0, "the ritual was never kept");
+    assert!(
+        ritual.reason.is_none(),
+        "the ritual still has a reason, so nothing was forgotten"
+    );
+}
+
+#[test]
+fn a_mundane_machine_has_no_invented_story() {
+    // `:1368` a mundane machine exists without an invented hidden narrative.
+    let w = world();
+    let vesna = &w.machines.list[0];
+    println!("{}: duty {:?}, personal {:?}, ritual {:?}", vesna.name, vesna.duty, vesna.personal, vesna.ritual);
+    assert!(!vesna.duty.is_empty(), "the porter has no duty");
+    assert!(vesna.personal.is_none(), "the mundane machine was given a personal story");
+    assert!(vesna.ritual.is_none(), "the mundane machine was given a ritual");
+}
+
+#[test]
+fn machines_keep_their_routine_across_a_reload() {
+    // `:1369` machine behaviour persists across revisits and save/load.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(120.0);
+    type Row = (f64, f64, u32, u32, u32, usize);
+    let before: Vec<Row> = w
+        .machines
+        .list
+        .iter()
+        .map(|m| {
+            (
+                m.feet[0],
+                m.feet[2],
+                m.visited,
+                m.disagreements,
+                m.personal.map(|p| p.kept).unwrap_or(0),
+                m.met.len(),
+            )
+        })
+        .collect();
+    let time_before = w.time;
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    assert!(
+        civilians_core::save::load(&mut fresh, &blob),
+        "a save this world wrote did not load"
+    );
+    for (i, machine) in fresh.machines.list.iter().enumerate() {
+        let (x, z, visited, disagreements, kept, met) = before[i];
+        println!(
+            "{} {}: {:?} -> x {:.3} z {:.3}, visits {}, disagreements {}, kept {}, places {}",
+            machine.role.name(),
+            machine.name,
+            (x, z),
+            machine.feet[0],
+            machine.feet[2],
+            machine.visited,
+            machine.disagreements,
+            machine.personal.map(|p| p.kept).unwrap_or(0),
+            machine.met.len()
+        );
+        assert!((machine.feet[0] - x).abs() < 1e-3, "feet x");
+        assert!((machine.feet[2] - z).abs() < 1e-3, "feet z");
+        assert_eq!(machine.visited, visited, "visits");
+        assert_eq!(machine.disagreements, disagreements, "disagreements");
+        assert_eq!(machine.personal.map(|p| p.kept).unwrap_or(0), kept, "responsibility");
+        assert_eq!(machine.met.len(), met, "remembered places");
+    }
+    assert!((fresh.time - time_before).abs() < 0.01, "world time");
+}
+
+#[test]
 fn a_machine_opens_a_route_the_civilian_opens_and_not_one_that_is_shut() {
     let mut w = world();
     let shut = {

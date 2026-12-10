@@ -1,0 +1,7 @@
+Phase 3 step 2 - routines without the civilian present. civilians_game_contract.md:1363
+Probe: cargo test --release --test probe a_machine_works_while_the_civilian_is_away
+Civilian standing in the ruined wing, no input for the whole run.
+world time 0.0 -> 180.0 s away
+porter Vesna: visited 26 stops, walked 113.9 m
+fitter Oskar: visited 15 stops, walked 127.3 m
+sweeper Tamsin: visited 22 stops, walked 135.4 m

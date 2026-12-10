@@ -1,0 +1,6 @@
+Phase 3 step 5 - machine behaviour persists across save and load. civilians_game_contract.md:1369
+Probe: cargo test --release --test probe machines_keep_their_routine_across_a_reload
+porter Vesna: x 0.000 z 2.000, visits 17, disagreements 2, places 5
+fitter Oskar: x -18.902 z -11.206, visits 10, disagreements 0, kept 4, places 3
+sweeper Tamsin: x 12.473 z -11.889, visits 15, disagreements 2, places 10
+Save magic CIV3 carries world time and every machine's feet, stop, wait, visits, remembered places, disagreements and kept duties

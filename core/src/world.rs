@@ -122,6 +122,8 @@ pub struct World {
     /// The facility's machines: identities, roles and the routes their work takes them on.
     /// `civilians_game_contract.md:1356`.
     pub machines: Machines,
+    /// World time, in seconds: the clock the machines' routines run on. `:1363`.
+    pub time: f64,
     pub pack: Vec<f32>,
 }
 
@@ -139,6 +141,7 @@ impl Default for World {
             near_lamp: -1,
             lamps: Vec::new(),
             machines: Machines::default(),
+            time: 0.0,
             pack: Vec::new(),
         }
     }
@@ -301,6 +304,7 @@ impl World {
         let mut machines = std::mem::take(&mut self.machines);
         machines.tick(self, dt as f64);
         self.machines = machines;
+        self.time += dt as f64;
 
         self.near_door = self.find_near_door();
         self.near_lamp = self.find_near_lamp();
@@ -383,6 +387,15 @@ impl World {
         self.yaw -= dx * LOOK_RAD_PER_MOTION_UNIT;
         self.pitch =
             (self.pitch - dy * LOOK_RAD_PER_MOTION_UNIT).clamp(-MAX_PITCH_RAD, MAX_PITCH_RAD);
+    }
+
+    /// Let world time pass with nobody in the room. The machines work their routines on this
+    /// clock, so leaving a district does not pause it. `civilians_game_contract.md:1363`.
+    pub fn advance_unobserved(&mut self, seconds: f64) {
+        let mut machines = std::mem::take(&mut self.machines);
+        machines.unobserved(self, seconds);
+        self.machines = machines;
+        self.time += seconds.max(0.0);
     }
 
     pub fn teleport(&mut self, x: f32, y: f32, z: f32, yaw: f32) {
