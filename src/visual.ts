@@ -769,23 +769,17 @@ function floorPaint(recs: BrushRec[], add: Adder): void {
 
 /// The painted band at a door's foot: its own geometry, on both faces, so it is at the foot from
 /// either side of the wall.
-export function hazardBand(width: number): THREE.Group {
-  const group = new THREE.Group();
-  const material = new THREE.MeshLambertMaterial({
+export function hazardBand(width: number): THREE.Mesh {
+  // A painted band is seen from both sides of the wall, so the plane is double-sided and unlit: a
+  // marking is paint, not a lit surface of its own.
+  const material = new THREE.MeshBasicMaterial({
     map: map('chevron'),
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
     depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
+    side: THREE.DoubleSide,
   });
-  for (const side of [1, -1]) {
-    const band = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.28), material);
-    band.position.z = side * 0.004;
-    if (side < 0) band.rotation.y = Math.PI;
-    group.add(band);
-  }
-  return group;
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, 0.28), material);
 }
 
 /// A district's mark, painted on its door: a square, a triangle, a circle. Abstract on purpose —
@@ -818,8 +812,14 @@ export function doorMark(mat: number): THREE.Mesh {
   const tex = new THREE.CanvasTexture(el);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mark = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.3, 0.3),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.7, depthWrite: false }),
+    new THREE.PlaneGeometry(0.34, 0.34),
+    new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
   );
   return mark;
 }

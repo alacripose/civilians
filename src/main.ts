@@ -327,38 +327,48 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
 
     if (kind === KIND_DOOR) {
       const axis: 'x' | 'z' = size[0] >= size[2] ? 'x' : 'z';
-      // The district's mark is painted on the leaf and slides with it. A mark and not a word:
-      // `:1584` forbids invented prose, so the sign says which district it is by shape.
-      const mark = doorMark(mat);
-      if (axis === 'x') mark.position.set(0, 0.12, size[2] / 2 + 0.006);
-      else {
-        mark.rotation.y = Math.PI / 2;
-        mark.position.set(size[0] / 2 + 0.006, 0.12, 0);
+      // A leaf is two faces and a room on each side, so everything painted on it is painted on
+      // both: measured 2026-12-10, a mark on one face was behind the leaf when the still was taken
+      // from the other room, and the door read as a plain slab.
+      const face = (axis === 'x' ? size[2] : size[0]) / 2;
+      const across = axis === 'x' ? size[0] * 0.86 : size[2] * 0.86;
+      for (const side of [1, -1]) {
+        // The district's mark: a square, a triangle, three bars. A mark and not a word, because
+        // `:1584` forbids invented prose and a shape cannot invent lore.
+        const mark = doorMark(mat);
+        mark.rotation.y = axis === 'x' ? (side < 0 ? Math.PI : 0) : (side * Math.PI) / 2;
+        mark.position.set(
+          axis === 'x' ? 0 : side * (face + 0.006),
+          0.12,
+          axis === 'x' ? side * (face + 0.006) : 0,
+        );
+        mesh.add(mark);
+        // A push band and a handle, the two things a hand tells about a door (`:319`).
+        const band = new THREE.Mesh(boxGeometry(across, 0.1, 0.03, 0.5), surface(MAT_STEEL));
+        band.position.set(
+          axis === 'x' ? 0 : side * (face + 0.02),
+          0.1,
+          axis === 'x' ? side * (face + 0.02) : 0,
+        );
+        if (axis === 'z') band.rotation.y = Math.PI / 2;
+        mesh.add(band);
+        const handle = new THREE.Mesh(boxGeometry(0.045, 0.28, 0.055, 0.5), surface(MAT_STEEL));
+        handle.position.set(
+          axis === 'x' ? across * 0.32 : side * (face + 0.05),
+          -0.05,
+          axis === 'x' ? side * (face + 0.05) : across * 0.32,
+        );
+        mesh.add(handle);
+        // The painted band at the foot (`:1234` a marking).
+        const stripe = hazardBand((axis === 'x' ? size[0] : size[2]) - 0.12);
+        stripe.rotation.y = axis === 'x' ? (side < 0 ? Math.PI : 0) : (side * Math.PI) / 2;
+        stripe.position.set(
+          axis === 'x' ? 0 : side * (face + 0.008),
+          -size[1] / 2 + 0.2,
+          axis === 'x' ? side * (face + 0.008) : 0,
+        );
+        mesh.add(stripe);
       }
-      mesh.add(mark);
-      // A push band and a handle: the two things a hand tells about a door before it tells you
-      // which district it is (`:319` strong shapes over surface noise).
-      const face = axis === 'x' ? size[2] / 2 + 0.02 : size[0] / 2 + 0.02;
-      const band = new THREE.Mesh(
-        boxGeometry(axis === 'x' ? size[0] * 0.86 : 0.03, 0.1, axis === 'x' ? 0.03 : size[2] * 0.86, 0.5),
-        surface(MAT_STEEL),
-      );
-      if (axis === 'x') band.position.set(0, 0.1, face);
-      else band.position.set(face, 0.1, 0);
-      mesh.add(band);
-      const handle = new THREE.Mesh(boxGeometry(0.045, 0.28, 0.055, 0.5), surface(MAT_STEEL));
-      if (axis === 'x') handle.position.set(size[0] * 0.32, -0.05, face + 0.03);
-      else handle.position.set(face + 0.03, -0.05, size[2] * 0.32);
-      mesh.add(handle);
-      // The band at the foot, on both faces and at the foot from either side (`:1234` a marking).
-      const stripe = hazardBand((axis === 'x' ? size[0] : size[2]) - 0.12);
-      stripe.position.set(
-        axis === 'x' ? 0 : face,
-        -size[1] / 2 + 0.2,
-        axis === 'x' ? face : 0,
-      );
-      if (axis === 'z') stripe.rotation.y = Math.PI / 2;
-      mesh.add(stripe);
       doors.push({
         brush: i,
         mesh,
