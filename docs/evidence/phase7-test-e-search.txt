@@ -1,0 +1,88 @@
+Phase 7, item E step 6: the body searches. Landed, not backed out.
+
+## The two properties that disagreed
+
+Contract, `:1422` (Phase 5 acceptance):
+
+    It can search a last-known location rather than automatically knowing the civilian's
+    current location.
+
+Contract, `:1426` (Phase 5 acceptance):
+
+    Threat behavior remains bounded by actual senses and physical constraints.
+
+Contract, section 20.1 Test E, step 6:
+
+    Verify that the entity searches using available information.
+
+The existing test `the_entity_searches_where_it_last_saw_the_civilian` asserted:
+
+    assert_eq!(e.last_known, Some([3.0, 0.0, 8.6]), "the belief moved to a civilian the entity
+    cannot see");
+
+## Which governs, and why
+
+`:1422` and `:1426` govern; the test's assertion was stronger than either of them. `:1426` bounds
+the belief by the body's *senses*, not by freezing it for ever: a sweep that carries the body into a
+place where it can see the civilian is a sighting, and a sighting must move the belief or the body
+would be ignoring its own eyes. The contract asks for the search (`:1422`, Test E step 6); it never
+asks for a belief that cannot change. So the test now checks the real rule: every change of
+`last_known` is checked with a copy of the body's own `look` at that place, and the body must reach
+the last place it saw the civilian. The search was the part that was missing, not the belief.
+
+## What changed, in the body
+
+- `Entity::tick` no longer idles after losing sight: it walks to the place it last saw the civilian,
+  then sweeps the places around that place (`Entity::search_step`), then stops. A place is searched
+  when the body is within its own width of the place's *approach*, because a body cannot stand on a
+  point. `:1422`, `:1425`.
+- A helper's finding is a place to look at, so errands are walked to the approach, not into the
+  narrow place. `:1423` the narrow places are the helpers' ground.
+- A place with no clear line from the body is given up on and the search moves on, and an errand the
+  body cannot reach in six seconds is dropped. `:1418` the routes it uses are routes that exist.
+- **It opens doors.** A shut door at the leaf the body is pushing is turned by the body itself
+  (`World::step`), and the leaf opens at its own speed, so the body waits for it. `:1420` its body
+  acts on an opening; a place it cannot walk to is not a place it can search.
+- A real defect surfaced while wiring this and is fixed: `hiding::sees` sampled the sight line every
+  0.5 m at knee height, so a 0.25 m partition leaf was stepped over and the body looked straight
+  through a wall. It now samples every 0.12 m at 1.2 m. Measured before the fix: the body walked at
+  the ruined wing's partition for 40 s and never searched. After: it walks around it.
+
+## Measurements, `cargo test --release`, 6 lib + 72 probe = 78 tests, 0 failed
+
+`test_e_physical_entity_pursuit` (Test E):
+
+    seen at Some([0.0, 0.0, 18.5]); walked 7.9 m; nearest to the last seen place 2.25 m;
+    to where the civilian went 0.35 m; places searched []; places given up []
+
+  It walks to the place it last saw the civilian, then finds the civilian 0.35 m away: a search that
+  succeeds does not stop to count places. Step 6 is measured by the next test.
+
+`the_body_sweeps_the_places_near_where_it_lost_the_civilian` (new):
+
+    without a belief: searched [], walked 0 m;
+    with one: searched [0], skipped [], walked 398 m, ended at (-1.98, 6.23)
+
+  The control is the same body with no belief: it searches nothing at all. With the belief it walks
+  to the place and counts the place it looked into.
+
+`the_entity_pushes_a_shut_door_open_to_search` (new):
+
+    the shut door the body pushed: 1 of 6 open, through true, at (0.00, 8.24)
+
+  Every door starts shut; the body walks at the hall door, turns it, waits for the leaf and walks
+  through to the place it was told about.
+
+`the_entity_searches_where_it_last_saw_the_civilian` (rewritten to the contract):
+
+    belief Some([-7.0, 0.0, 5.55]); feet (-6.66, 5.63); nearest 0.47 m; searched []
+
+  It reaches the last-seen place within 0.47 m; the belief changed only on a sighting, and each
+  change is checked with the body's own eyes.
+
+## No still
+
+A search is a walk over forty seconds, and a still cannot show it. Every capture still reports the
+body's place (`__civEntity`), and the last hall capture reported `entity=-2.15,9.43,1.95`; a reader
+can place the body from that, but no still in this evidence proves the sweep. The two tests above
+are the evidence.

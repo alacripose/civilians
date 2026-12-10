@@ -90,6 +90,23 @@ pub extern "C" fn civ_tick(dt_ms: f32, fwd: f32, strafe: f32, jump: u32, crouch:
     flags
 }
 
+/// How many discoveries the civilian has made, and whether the central story stands. The page
+/// keeps no story state of its own, and the ending is a core value: this is the instrument a play
+/// session reports with, not a word of the ending itself. `:1399`, `:1568`.
+#[no_mangle]
+pub extern "C" fn civ_found() -> u32 {
+    state().story.order.len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_central() -> u32 {
+    if state().story.central() {
+        1
+    } else {
+        0
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn civ_interact() -> i32 {
     state().interact()

@@ -388,6 +388,23 @@ impl World {
         let mut entity = std::mem::take(&mut self.entity);
         let civilian = [self.body.motion.feet[0], self.body.motion.feet[1], self.body.motion.feet[2]];
         entity.tick(self, civilian, dt as f64);
+        // A body this heavy turns a shut door it pushes: it stands at the leaf and moves into it.
+        // `:1420` its body acts on an opening, and `:1422` a place it cannot walk to is not a place
+        // it can search. The door still opens at its own speed, so the body waits for it.
+        if entity.moving {
+            for i in 0..self.doors.len() {
+                if self.doors[i].target > 0.5 {
+                    continue;
+                }
+                let b = self.brushes[self.doors[i].brush];
+                let f = entity.feet;
+                let dx = (b.min[0].max(f[0] as f32).min(b.max[0]) - f[0] as f32) as f64;
+                let dz = (b.min[2].max(f[2] as f32).min(b.max[2]) - f[2] as f32) as f64;
+                if (dx * dx + dz * dz).sqrt() < 1.1 {
+                    self.doors[i].target = 1.0;
+                }
+            }
+        }
         self.entity = entity;
         // A helper that walks within arm's length of a hiding place has looked into it, and what it
         // found stays found for the body that cannot reach it. `:1424`.

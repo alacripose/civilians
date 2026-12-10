@@ -219,12 +219,16 @@ pub fn sees(world: &World, from: [f64; 3], to: [f64; 3], cap: Capability, moving
     let dx = to[0] - from[0];
     let dz = to[2] - from[2];
     let flat = (dx * dx + dz * dz).sqrt();
-    let steps = 8.max((flat / 0.5) as usize);
+    // A wall leaf is 0.2-0.3 m thick and a body is a metre and a half tall: a sight line sampled
+    // every half metre steps over the leaf and reports the wall as open, and one taken at knee
+    // height sees under a barrier the body cannot see past. Measured 2026-12-10: an entity looked
+    // through the ruined wing's partition and walked at a wall for forty seconds.
+    let steps = 8.max((flat / 0.12) as usize);
     for i in 1..steps {
         let t = i as f64 / steps as f64;
         let x = from[0] + dx * t;
         let z = from[2] + dz * t;
-        let y = from[1] + 0.6;
+        let y = from[1] + 1.2;
         if world.solid_at(x as f32, y as f32, z as f32) {
             return false;
         }

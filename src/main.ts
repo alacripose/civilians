@@ -60,6 +60,8 @@ type Wasm = {
   civ_noise_z(): number;
   civ_noise_loudness(): number;
   civ_greetings(): number;
+  civ_found(): number;
+  civ_central(): number;
 };
 
 const FLAG_GROUNDED = 1;
@@ -835,6 +837,19 @@ async function main() {
     return out;
   };
   probe.__civSave = () => civ.civ_save();
+  // A play session's instrument: where the body is, what it stands at, what it has found and
+  // whether the central story stands. Nothing here is drawn; `:285` keeps the page bare.
+  (probe as unknown as { __civPlay?: () => unknown }).__civPlay = () => ({
+    x: civ.civ_player_x(),
+    z: civ.civ_player_z(),
+    yaw: civ.civ_player_yaw(),
+    near: civ.civ_near_door(),
+    found: civ.civ_found(),
+    central: civ.civ_central() === 1,
+    save: civ.civ_save(),
+    locked: document.pointerLockElement !== null,
+    entity: [civ.civ_entity_x(), civ.civ_entity_z()],
+  });
   (probe as unknown as { __civNear?: () => number[] }).__civNear = () => [
     civ.civ_near_lamp(),
     civ.civ_near_door(),

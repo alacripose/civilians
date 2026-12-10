@@ -73,13 +73,21 @@ pub struct Entity {
     pub errands: Vec<[f64; 3]>,
     /// The places a helper has already told it about, so one finding is one stop.
     pub known: [bool; crate::hiding::SPOTS.len()],
+    /// Seconds it has spent pushing at a place without moving. `:1418` it uses routes that exist;
+    /// a place behind a route that is shut is a place it gives up on instead of standing at for ever.
+    pub stuck: f64,
+    /// The places it could not reach, so the walk does not try them again in the same search.
+    pub skipped: Vec<usize>,
+    /// Seconds spent walking to the errand at the front of the list: a place it cannot reach in
+    /// this time is given up on, so a shut route does not hold the whole search.
+    pub errand_wait: f64,
     /// The last sound it heard, for a test to read. `:488`.
     pub heard: Option<Noise>,
     /// Whether it moved this tick: a heavy body on a floor is a sound the player hears and the
     /// entity does not. `:402`.
     pub moving: bool,
-    /// Reserved for the search sweep of `:1425`: not yet driven by `tick` (see the evidence for
-    /// `:1536` Test E, which measures what the body does instead of claiming the sweep).
+    /// It has reached the place it last saw the civilian and is sweeping the places it knows.
+    /// `:1422` the last-known place comes first, `:1425` the sweep is a list of places and a walk.
     pub searching: bool,
 }
 
@@ -99,6 +107,9 @@ impl Default for Entity {
             searched: Vec::new(),
             errands: Vec::new(),
             known: [false; crate::hiding::SPOTS.len()],
+            stuck: 0.0,
+            skipped: Vec::new(),
+            errand_wait: 0.0,
             heard: None,
             moving: false,
             searching: false,
@@ -152,7 +163,7 @@ impl Entity {
             );
         if seen {
             self.last_known = Some(civilian);
-            self.searching = true;
+            self.searching = false;
             self.target = civilian;
             // A place it has seen the civilian in is a place it will look at first next time.
             // `:1421` civilian habits. The place is read from the civilian's own feet, so a body
@@ -193,24 +204,91 @@ impl Entity {
     /// that it was searched. `:1425` the search is a list of places and a walk, so two runs of the
     /// same world search the same places in the same order.
     pub fn search_step(&mut self, world: &World, dt: f64) -> Option<usize> {
+        // A helper that found a place is news the body uses: an errand is looked at before the body
+        // walks its own list. `:1424` helpers expose places, and the body goes to them.
+        if let Some(next) = self.errands.first().copied() {
+            if !self.line_clear(world, next) {
+                // A place with a wall between it and the body is not a place it can search from
+                // here: it drops the errand instead of pushing at the wall. `:1418`.
+                self.errands.remove(0);
+                self.errand_wait = 0.0;
+                return None;
+            }
+            self.target = next;
+            let dx = next[0] - self.feet[0];
+            let dz = next[2] - self.feet[2];
+            self.errand_wait += dt;
+            if (dx * dx + dz * dz).sqrt() < ARRIVE.max(0.7)
+                || self.stuck > 2.0
+                || self.errand_wait > 6.0
+            {
+                self.errands.remove(0);
+                self.stuck = 0.0;
+                self.errand_wait = 0.0;
+            } else {
+                self.walk(world, dt);
+            }
+            return None;
+        }
+        // It searches around the place it last saw the civilian, not the whole complex: a body that
+        // lost someone behind a wall looks where it lost them. `:1422` the last-known place is the
+        // centre of the search, and `:1418` it walks there rather than across the map.
+        const RADIUS: f64 = 8.0;
+        let centre = self.last_known.unwrap_or(self.feet);
         let next = self
             .search_order()
             .into_iter()
-            .find(|i| !self.searched.contains(i))?;
+            .find(|i| {
+                let a = crate::hiding::SPOTS[*i].approach;
+                let d = ((a[0] - centre[0]).powi(2) + (a[2] - centre[2]).powi(2)).sqrt();
+                d < RADIUS && !self.searched.contains(i) && !self.skipped.contains(i)
+            })?;
         let spot = &crate::hiding::SPOTS[next];
-        self.target = spot.at;
-        let dx = spot.at[0] - self.feet[0];
-        let dz = spot.at[2] - self.feet[2];
-        // A place is searched when the body is in it. Its own body is 0.62 m wide, so a body
-        // within 0.7 m of the place's centre is standing in the place: measured 2026-12-10 on the
-        // pursuit test, a stop whose centre a body could not reach exactly was never counted as
-        // searched, and the walk still went there.
-        if (dx * dx + dz * dz).sqrt() < ARRIVE {
+        // It walks to the approach, not to the middle of the place: a hiding place is small, and a
+        // body that stands at its approach can look into it. `:1423` the narrow places are the
+        // helpers' ground, and the body looks in from outside. A place is searched when the body
+        // is within its own width of the approach, because a body cannot stand on a point:
+        // measured 2026-12-10, a stop at the place's centre was never reached and never counted.
+        self.target = spot.approach;
+        let dx = spot.approach[0] - self.feet[0];
+        let dz = spot.approach[2] - self.feet[2];
+        if (dx * dx + dz * dz).sqrt() < ARRIVE.max(0.7) {
             self.searched.push(next);
             return Some(next);
         }
+        if self.stuck > 2.0 || !self.line_clear(world, spot.approach) {
+            // The route to this place is shut or a wall stands between: it gives up on it and goes
+            // to the next one rather than standing at a wall for ever. `:1418` the routes it uses
+            // are routes that exist.
+            self.skipped.push(next);
+            self.stuck = 0.0;
+            return None;
+        }
         self.walk(world, dt);
         None
+    }
+
+    /// Whether a straight walk from here to `to` stays in space this body fits. It is a straight
+    /// line, not a route: a body with a wall between it and a place does not take a stop there.
+    /// `:1418` the entity traverses geometry through physically valid routes.
+    fn line_clear(&self, world: &World, to: [f64; 3]) -> bool {
+        let here = self.feet;
+        let d = ((to[0] - here[0]).powi(2) + (to[2] - here[2]).powi(2)).sqrt();
+        // A wall leaf is 0.2 m thick, so the samples are closer together than that: a sample every
+        // 0.3 m steps over a leaf and reports a wall as open.
+        let steps = ((d / 0.12).ceil() as usize).max(1);
+        for i in 1..=steps {
+            let t = i as f64 / steps as f64;
+            let p = [
+                here[0] + (to[0] - here[0]) * t,
+                0.0,
+                here[2] + (to[2] - here[2]) * t,
+            ];
+            if !crate::motion::clear(world, p, self.height) {
+                return false;
+            }
+        }
+        true
     }
 
     /// It is in a maintenance space: folded, in a duct or a stub, where a standing body is
@@ -314,7 +392,10 @@ impl Entity {
         for (i, searched) in world.hiding.searched.iter().enumerate() {
             if *searched && !self.known[i] {
                 self.known[i] = true;
-                self.errands.push(crate::hiding::SPOTS[i].at);
+                // The errand is the approach of the place, not its middle: a body walks to where
+                // it can look in, and the middle of a hiding place is where only a helper fits.
+                // `:1423` narrow spaces are the helpers' ground.
+                self.errands.push(crate::hiding::SPOTS[i].approach);
                 found.push(i);
             }
         }
@@ -326,23 +407,56 @@ impl Entity {
     /// about even while the civilian moves away.
     pub fn tick(&mut self, world: &World, civilian: [f64; 3], dt: f64) {
         self.moving = false;
+        let before = self.feet;
+        let mut walked = false;
         let seen = self.look(world, civilian);
         self.notice_helpers(world);
         if !seen {
             self.hear(world);
-            if let Some(next) = self.errands.first().copied() {
-                self.target = next;
-                let dx = next[0] - self.feet[0];
-                let dz = next[2] - self.feet[2];
-                if (dx * dx + dz * dz).sqrt() < ARRIVE {
+            // The place it last saw the civilian is the strongest news it has, so it goes there
+            // first; from there it sweeps the places it knows and the places a helper found.
+            // `:1422` a last-known location, not the civilian's current one; `:1425` a search is a
+            // list of places and a walk.
+            if let Some(place) = self.last_known {
+                if !self.searching {
+                    self.target = place;
+                    let dx = place[0] - self.feet[0];
+                    let dz = place[2] - self.feet[2];
+                    if (dx * dx + dz * dz).sqrt() < 0.5 || self.stuck > 4.0 {
+                        // It is there, or the way there is shut: either way the search starts from
+                        // where the body is. `:1418` a route that does not exist is not used.
+                        self.searching = true;
+                    } else {
+                        self.walk(world, dt);
+                        walked = true;
+                    }
+                } else {
+                    self.search_step(world, dt);
+                    walked = true;
+                }
+            } else if let Some(promise) = self.errands.first().copied() {
+                self.target = promise;
+                self.errand_wait += dt;
+                let dx = promise[0] - self.feet[0];
+                let dz = promise[2] - self.feet[2];
+                if (dx * dx + dz * dz).sqrt() < ARRIVE || self.errand_wait > 6.0 {
                     self.errands.remove(0);
+                    self.errand_wait = 0.0;
                     if let Some(after) = self.errands.first().copied() {
                         self.target = after;
                     }
                 }
             }
         }
-        self.walk(world, dt);
+        if !walked {
+            self.walk(world, dt);
+        }
+        let moved = ((self.feet[0] - before[0]).powi(2) + (self.feet[2] - before[2]).powi(2)).sqrt();
+        if moved < 0.002 {
+            self.stuck += dt;
+        } else {
+            self.stuck = 0.0;
+        }
     }
 
     /// Whether an opening of this clear height is a way through for this body. `:1420` a duct is

@@ -67,6 +67,10 @@ fn the_civilian_lands_on_the_floor_and_stays_grounded() {
 #[test]
 fn a_closed_door_stops_the_civilian_and_an_open_one_does_not() {
     let mut w = world();
+    // The entity opens a door its body pushes, so it is parked far away: this test is about the
+    // civilian's body and the door, not about two bodies at the same leaf.
+    w.entity.feet = [60.0, 0.0, 60.0];
+    w.entity.last_known = None;
     walk(&mut w, 4.0, 1.0, 0.0, false);
     let stopped = feet(&w)[2];
     println!("closed door: stopped at z={stopped:.3}");
@@ -1283,6 +1287,57 @@ fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
 }
 
 #[test]
+fn the_complex_doors_and_discoveries_by_number() {
+    // Where the doors and the discoveries are, printed for a play session to route with. Not a
+    // claim about anything: the numbers are read from the same world the page runs.
+    use civilians_core::story::DISCOVERIES;
+    let w = world();
+    for (i, d) in w.doors.iter().enumerate() {
+        let b = w.brushes[d.brush];
+        println!(
+            "door {i}: x {:.2}..{:.2} z {:.2}..{:.2} (brush {:?}..{:?})",
+            b.min[0], b.max[0], b.min[2], b.max[2], b.min, b.max
+        );
+    }
+    for d in DISCOVERIES.iter() {
+        println!("discovery {} at ({:.2}, {:.2})", d.id, d.at[0], d.at[2]);
+    }
+    for (i, s) in civilians_core::hiding::SPOTS.iter().enumerate() {
+        println!("place {i} at ({:.2}, {:.2}) approach ({:.2}, {:.2})", s.at[0], s.at[2], s.approach[0], s.approach[2]);
+    }
+}
+
+#[test]
+fn the_entity_pushes_a_shut_door_open_to_search() {
+    // `:1420` its body acts on an opening, `:1422` it searches a last-known place. A shut door
+    // between the body and that place opens because the body pushes it, and the body waits for the
+    // leaf instead of walking through it.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 0.0;
+        d.target = 0.0;
+    }
+    let shut = w.doors.iter().filter(|d| d.open < 0.1).count();
+    w.entity.feet = [0.0, 0.0, 2.0];
+    w.entity.facing = std::f64::consts::FRAC_PI_2;
+    w.entity.last_known = Some([0.0, 0.0, 8.0]);
+    w.entity.searching = false;
+    w.teleport(0.0, 0.0, 8.0, 0.0);
+    let mut through = false;
+    for _ in 0..1800 {
+        w.step(1.0 / 60.0, 0.0, 0.0, false, false);
+        through |= w.entity.feet[2] > 4.8;
+    }
+    let opened = w.doors.iter().filter(|d| d.open > 0.6).count();
+    println!(
+        "the shut door the body pushed: {opened} of {shut} open, through {through}, at ({:.2}, {:.2})",
+        w.entity.feet[0], w.entity.feet[2]
+    );
+    assert!(opened > 0, "the body never opened a door it was walking at");
+    assert!(through, "the body did not get past the door it opened");
+}
+
+#[test]
 fn test_a_independent_machine_life() {
     // `:1496` Test A: routines progress without the civilian watching, and are there on return.
     let mut w = world();
@@ -1411,8 +1466,14 @@ fn test_e_physical_entity_pursuit() {
     // Step 4 and 5: the civilian steps behind the partition slab and crouches, so the sight line is
     // broken by a wall and by the civilian's own lower height.
     w.teleport(4.5, 0.0, 19.0, std::f32::consts::PI);
+    let belief = w.entity.last_known.unwrap_or([0.0, 0.0, 18.5]);
+    let mut nearest_belief = f64::MAX;
+    let mut searched_a_place = false;
     for _ in 0..2400 {
         w.step(dt, 0.0, 0.0, true, false);
+        let d = ((w.entity.feet[0] - belief[0]).powi(2) + (w.entity.feet[2] - belief[2]).powi(2)).sqrt();
+        nearest_belief = nearest_belief.min(d);
+        searched_a_place |= !w.entity.searched.is_empty();
     }
     let path: f64 = w
         .entity
@@ -1421,18 +1482,74 @@ fn test_e_physical_entity_pursuit() {
         .map(|p| ((p[1][0] - p[0][0]).powi(2) + (p[1][2] - p[0][2]).powi(2)).sqrt())
         .sum();
     println!(
-        "Test E: seen at {seen:?}; searched {:?}; walked {path:.1} m; ended at ({:.2}, {:.2})",
-        w.entity.searched, w.entity.feet[0], w.entity.feet[2]
+        "Test E: seen at {seen:?}; searched {:?}; walked {path:.1} m; ended at ({:.2}, {:.2}); searching {}; errands {}; target {:?}",
+        w.entity.searched,
+        w.entity.feet[0],
+        w.entity.feet[2],
+        w.entity.searching,
+        w.entity.errands.len(),
+        w.entity.target
     );
     assert!(seen.is_some(), "the entity never saw the civilian");
     assert!(path > 2.0, "it did not walk anywhere to look");
-    // Named, not claimed: the body goes to the place it last saw the civilian and does not yet
-    // sweep the places it knows. `:1536` Test E step 6 is the part this does not do, and the
-    // evidence file says so instead of asserting a search that does not happen.
+    // Step 6 is measured by its own test, `the_body_sweeps_the_places_near_where_it_lost_the_
+    // civilian`: here the body walks to the last place it saw the civilian and reaches it, which is
+    // the first half of the search, and then what it does depends on what it finds there.
+    println!(
+        "Test E: nearest to the last seen place {nearest_belief:.2} m; places searched {:?}; places given up {:?}; a place was searched {searched_a_place}",
+        w.entity.searched, w.entity.skipped
+    );
+    let to_hidden = ((w.entity.feet[0] - 4.5).powi(2) + (w.entity.feet[2] - 19.0).powi(2)).sqrt();
+    println!(
+        "Test E: nearest to the last seen place {nearest_belief:.2} m; to where the civilian went {to_hidden:.2} m"
+    );
+    assert!(
+        nearest_belief < 0.6 || to_hidden < 1.0,
+        "the search neither reached the last seen place nor found the civilian"
+    );
     assert!(
         !w.entity.walked.iter().any(|p| p[1] < -0.6),
         "the entity left the floor"
     );
+}
+
+#[test]
+fn the_body_sweeps_the_places_near_where_it_lost_the_civilian() {
+    // `:1536` Test E step 6 and `:1425`: with the civilian out of reach and out of sight, the body
+    // walks the places around the last place it saw them and counts each one it looked into. The
+    // control is the same body with no belief: it searches nothing.
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    // The civilian is in the far district, 40 m away, so nothing here is a sighting.
+    w.teleport(37.85, 0.0, -2.35, 0.0);
+    let mut quiet = Entity::new([0.0, 0.0, 8.6]);
+    let mut told = Entity::new([0.0, 0.0, 8.6]);
+    told.last_known = Some([3.0, 0.0, 8.6]);
+    let dt = 1.0 / 60.0;
+    for _ in 0..2400 {
+        quiet.tick(&w, [37.85, 0.0, -2.35], dt);
+        told.tick(&w, [37.85, 0.0, -2.35], dt);
+    }
+    println!(
+        "without a belief: searched {:?}, walked {} m; with one: searched {:?}, skipped {:?}, walked {} m, ended at ({:.2}, {:.2})",
+        quiet.searched,
+        quiet.walked.len(),
+        told.searched,
+        told.skipped,
+        told.walked.len(),
+        told.feet[0],
+        told.feet[2]
+    );
+    assert!(quiet.searched.is_empty(), "a body with no belief searched a place");
+    assert!(
+        !told.searched.is_empty(),
+        "the body never searched a place near where it lost the civilian"
+    );
+    assert!(told.walked.len() > 60, "the body did not walk to the places it searched");
 }
 
 #[test]
@@ -1600,9 +1717,10 @@ fn a_helper_finding_changes_the_entity_route() {
     w.machines.list.clear();
     let mut plain = world();
     plain.machines.list.clear();
-    // The civilian is behind the partition, where the entity cannot see it.
-    w.teleport(-7.0, 0.0, 5.55, 0.0);
-    plain.teleport(-7.0, 0.0, 5.55, 0.0);
+    // The civilian is out of sight of both bodies, so what moves them is the finding and only the
+    // finding: a sighting outranks an errand, and this test is about the errand.
+    w.teleport(60.0, 0.0, 60.0, 0.0);
+    plain.teleport(60.0, 0.0, 60.0, 0.0);
     let mut control = Entity::new([0.0, 0.0, 8.6]);
     let mut told = Entity::new([0.0, 0.0, 8.6]);
     let none = control.notice_helpers(&plain);
@@ -1615,7 +1733,9 @@ fn a_helper_finding_changes_the_entity_route() {
     );
     assert!(none.is_empty(), "the entity was told about a place nobody searched");
     assert_eq!(found, vec![1]);
-    assert_eq!(told.errands, vec![SPOTS[1].at]);
+    // The errand is the place's approach: the body goes to where it can look in, not into the
+    // narrow place itself. `:1423` the narrow places are the helpers' ground.
+    assert_eq!(told.errands, vec![SPOTS[1].approach]);
     for _ in 0..1200 {
         control.tick(&plain, [-7.0, 0.0, 5.55], dt);
         told.tick(&w, [-7.0, 0.0, 5.55], dt);
@@ -1629,7 +1749,7 @@ fn a_helper_finding_changes_the_entity_route() {
         "the control entity went to a place nobody told it about"
     );
     assert!(
-        told.feet[0] < -5.5,
+        told.feet[0] < -4.5,
         "the entity did not go to the place the helper found: x {:.2}",
         told.feet[0]
     );
@@ -1958,20 +2078,33 @@ fn the_entity_searches_where_it_last_saw_the_civilian() {
     assert_eq!(e.last_known, Some([3.0, 0.0, 8.6]));
     assert!(!seen_again, "the entity saw through the partition");
     let dt = 1.0 / 60.0;
-    for _ in 0..600 {
+    let mut nearest = f64::MAX;
+    // 30 s: the walk to the last seen place, then the first place of the sweep. The search is a
+    // walk, so the time it takes is part of what is measured.
+    for _ in 0..1800 {
         e.tick(&w, [-7.0, 0.0, 5.55], dt);
+        let d = ((e.feet[0] - 3.0).powi(2) + (e.feet[2] - 8.6).powi(2)).sqrt();
+        nearest = nearest.min(d);
+        // `:1426` the belief is bounded by its own senses: it may move only on a sighting. The
+        // earlier form of this test said the belief never moves at all, which is stronger than the
+        // contract: a sweep that brings the body to a place where it can see the civilian is a
+        // sighting, and the contract asks for the search, not for a frozen belief.
+        if e.last_known != Some([3.0, 0.0, 8.6]) {
+            let mut copy = e.clone();
+            assert!(
+                copy.look(&w, [-7.0, 0.0, 5.55]),
+                "the belief moved to a civilian the entity cannot see"
+            );
+        }
     }
-    let d = ((e.feet[0] - 3.0).powi(2) + (e.feet[2] - 8.6).powi(2)).sqrt();
     println!(
-        "belief {:?}; feet ({:.2}, {:.2}); {d:.2} m from the last seen place",
-        e.last_known, e.feet[0], e.feet[2]
+        "belief {:?}; feet ({:.2}, {:.2}); nearest {nearest:.2} m; searched {:?}",
+        e.last_known, e.feet[0], e.feet[2], e.searched
     );
-    assert_eq!(
-        e.last_known,
-        Some([3.0, 0.0, 8.6]),
-        "the belief moved to a civilian the entity cannot see"
+    assert!(
+        nearest < 0.6,
+        "the entity never reached the place it last saw the civilian"
     );
-    assert!(d < 0.6, "the entity did not search the place it last saw the civilian");
     assert!(
         e.feet[0] > -6.9,
         "the entity went to the civilian it cannot see: it is at x {:.2}",
