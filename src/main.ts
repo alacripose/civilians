@@ -11,6 +11,9 @@ import { makeAudio } from './audio';
 import {
   LAMP_TONE,
   MAT_COLOR,
+  MAT_DOOR,
+  MAT_DOOR_FOUNDRY,
+  MAT_DOOR_PUMP,
   MAT_LAMP,
   MAT_STEEL,
   boxGeometry,
@@ -282,7 +285,11 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       (min[1] + max[1]) * 0.5,
       (min[2] + max[2]) * 0.5,
     );
-    const geometry = boxGeometry(size[0], size[1], size[2]);
+    // A door is one leaf and wears one painted band at its foot, so its map covers the leaf once.
+    // Measured 2026-12-10: at the generic 2 m tile a 2.4 m leaf showed the hazard band twice, and
+    // the second one sat across the top of the door.
+    const isDoorLeaf = mat === MAT_DOOR || mat === MAT_DOOR_PUMP || mat === MAT_DOOR_FOUNDRY;
+    const geometry = boxGeometry(size[0], size[1], size[2], isDoorLeaf ? Math.max(1, size[1]) : 2);
 
     if (kind === KIND_LAMP) {
       const tone = LAMP_TONE[mat] ?? LAMP_TONE[MAT_LAMP];

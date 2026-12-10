@@ -1256,11 +1256,11 @@ export function makeDust(count = 700): Dust {
   const points = new THREE.Points(
     geo,
     new THREE.PointsMaterial({
-      size: 0.05,
+      size: 0.032,
       map: map('dust'),
       color: 0xd6dcd8,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.3,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,

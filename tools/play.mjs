@@ -216,12 +216,14 @@ async function press(code, ms = 80) {
 async function unstick(n) {
   await page.keyboard.up('KeyW');
   await page.keyboard.down('KeyS');
-  await sleep(1200);
+  await sleep(600 + (n % 2) * 250);
   await page.keyboard.up('KeyS');
-  const side = n % 2 === 0 ? 'KeyA' : 'KeyD';
-  await page.keyboard.down(side);
-  await sleep(700);
-  await page.keyboard.up(side);
+  // No strafe. A side-step out of a doorway is a walk the aim loop did not ask for, and with the
+  // camera's right now truly the camera's right a fixed side can carry the body out of the opening
+  // and across the room behind it. Measured 2026-12-10: the fitter's doorway cost a 5.6 m walk west
+  // into the pump house, and the key was pressed at a wall. Backing out and re-aiming is enough,
+  // because the aim loop already goes for the middle of an opening it stands at.
+  await sleep(250);
 }
 
 // Pursuit of a planned route: aim at a point along it, advance that point as the body reaches it,
