@@ -179,6 +179,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The entity at the shut door it heard: `:488` a bang is a place to go.
+  'door-noise': { pos: [0.0, 0.0, 5.2], yaw: 0.0, pitch: -0.02, crouch: false },
   // The entity in the crawl duct: the vent route a standing body cannot take. `:494`, `:1423`.
   'vent': { pos: [12.2, 0.0, -9.2], yaw: -1.5708, pitch: 0.0, crouch: true },
   // The helper in the hiding place with the civilian: `:1423`, `:1424`.

@@ -651,6 +651,163 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
+    // `:488` noise is a detection factor. A crouched walk is quiet and a walk is not, and what the
+    // entity gets from a sound is the place the sound was at, not the place the civilian is at.
+    use civilians_core::threat::Entity;
+    let dt = 1.0 / 60.0;
+    let mut quiet = world();
+    quiet.teleport(3.5, 0.0, 8.6, 0.0);
+    for _ in 0..20 {
+        quiet.step(dt as f32, 1.0, 0.0, false, true);
+    }
+    let mut e = Entity::new([0.0, 0.0, 8.6]);
+    let quiet_step = quiet.footstep();
+    let heard_quiet = quiet_step.and_then(|n| e.hear_at(n));
+    let mut loud = world();
+    loud.teleport(3.5, 0.0, 8.6, 0.0);
+    for _ in 0..20 {
+        loud.step(dt as f32, 1.0, 0.0, false, false);
+    }
+    let loud_step = loud.footstep().expect("a walking body made no sound");
+    let heard_loud = e.hear_at(loud_step);
+    println!(
+        "crouched footstep {:.2} at 3.5 m: heard {:?}; walk {:.2}: heard {:?}",
+        quiet_step.map(|n| n.loudness).unwrap_or(0.0),
+        heard_quiet.map(|n| n.loudness),
+        loud_step.loudness,
+        heard_loud.map(|n| n.loudness)
+    );
+    assert!(heard_quiet.is_none(), "a crouched walk was heard");
+    assert!(heard_loud.is_some(), "a walk at 3.5 m was not heard");
+    assert!(
+        e.last_known.is_none(),
+        "a sound became knowledge of where the civilian is"
+    );
+    assert_eq!(
+        e.errands.first().copied(),
+        Some(loud_step.at),
+        "the sound did not become a place to go"
+    );
+    // A machine that is always working is heard and is not news: it does not change the route.
+    let hum = civilians_core::threat::Noise {
+        at: [1.0, 0.0, 8.6],
+        loudness: 0.18,
+        news: false,
+    };
+    let before = e.errands.clone();
+    let heard_hum = e.hear_at(hum);
+    println!(
+        "a machine working at 1 m: heard {:?}; the route is unchanged {}",
+        heard_hum.map(|n| n.loudness),
+        e.errands == before
+    );
+    assert!(heard_hum.is_some(), "a machine working at 1 m was not heard");
+    assert_eq!(e.errands, before, "a machine's hum changed the route");
+    // The civilian goes somewhere else, behind a wall. The entity goes to the sound.
+    loud.teleport(-7.0, 0.0, 5.55, 0.0);
+    for _ in 0..600 {
+        e.tick(&loud, [-7.0, 0.0, 5.55], dt);
+    }
+    let visited = e.walked.iter().any(|p| {
+        ((p[0] - loud_step.at[0]).powi(2) + (p[2] - loud_step.at[2]).powi(2)).sqrt() < 0.5
+    });
+    println!(
+        "the sound was at ({:.2}, {:.2}); the entity visited it: {visited}; it ended at ({:.2}, {:.2})",
+        loud_step.at[0], loud_step.at[2], e.feet[0], e.feet[2]
+    );
+    assert!(e.last_known.is_none(), "the belief moved to a civilian it cannot see");
+    assert!(visited, "the entity did not go to the noise");
+    assert!(e.feet[0] > -4.5, "the entity went to the civilian behind the wall");
+}
+
+#[test]
+fn a_shut_door_is_a_noise_the_entity_walks_to() {
+    // `:488` a shut door is one of the sounds a body can hear, and it has a place.
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    // The hall's north door, open, then shut by the civilian standing at it.
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.teleport(0.0, 0.0, 5.0, 0.0);
+    for _ in 0..20 {
+        w.step(dt as f32, 0.0, 0.0, false, false);
+    }
+    let door = w.interact();
+    let noise = w.noise().expect("a shut door made no sound");
+    println!(
+        "the door answered {door}; the noise is at ({:.2}, {:.2}) at {:.2}",
+        noise.at[0], noise.at[2], noise.loudness
+    );
+    assert!(door >= 0, "the civilian was not at a door");
+    assert!(noise.loudness > 0.8, "a shut door is quieter than a footstep");
+    let mut e = Entity::new([0.0, 0.0, 9.0]);
+    let heard = e.hear(&w).expect("the entity did not hear the door from 5 m");
+    println!("heard at ({:.2}, {:.2})", heard.at[0], heard.at[2]);
+    for _ in 0..600 {
+        e.tick(&w, [-7.0, 0.0, 5.55], dt);
+    }
+    println!("the entity walked to ({:.2}, {:.2})", e.feet[0], e.feet[2]);
+    assert!(
+        e.feet[2] < 5.4,
+        "the entity did not walk to the door: z {:.2}",
+        e.feet[2]
+    );
+}
+
+#[test]
+fn a_helper_finding_changes_the_entity_route() {
+    // `:1424` a helper exposes a hiding place, and the finding is a stop on the entity's own route
+    // and not only a better reading of the place.
+    use civilians_core::hiding::SPOTS;
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    // No helpers in either world: the finding is set by hand, so the control is a world where
+    // nobody has looked into the place and the trial is the same world with the finding in it.
+    w.machines.list.clear();
+    let mut plain = world();
+    plain.machines.list.clear();
+    // The civilian is behind the partition, where the entity cannot see it.
+    w.teleport(-7.0, 0.0, 5.55, 0.0);
+    plain.teleport(-7.0, 0.0, 5.55, 0.0);
+    let mut control = Entity::new([0.0, 0.0, 8.6]);
+    let mut told = Entity::new([0.0, 0.0, 8.6]);
+    let none = control.notice_helpers(&plain);
+    // The sweeper has been in the service stub.
+    w.hiding.searched[1] = true;
+    let found = told.notice_helpers(&w);
+    println!(
+        "before the sweep the entity was told {none:?}; after it, {found:?}; errands {:?}",
+        told.errands
+    );
+    assert!(none.is_empty(), "the entity was told about a place nobody searched");
+    assert_eq!(found, vec![1]);
+    assert_eq!(told.errands, vec![SPOTS[1].at]);
+    for _ in 0..1200 {
+        control.tick(&plain, [-7.0, 0.0, 5.55], dt);
+        told.tick(&w, [-7.0, 0.0, 5.55], dt);
+    }
+    println!(
+        "control ended at ({:.2}, {:.2}); told ended at ({:.2}, {:.2}), errands {:?}",
+        control.feet[0], control.feet[2], told.feet[0], told.feet[2], told.errands
+    );
+    assert!(
+        control.feet[0] > -4.5,
+        "the control entity went to a place nobody told it about"
+    );
+    assert!(
+        told.feet[0] < -5.5,
+        "the entity did not go to the place the helper found: x {:.2}",
+        told.feet[0]
+    );
+    assert!(told.errands.is_empty(), "the stop was not cleared when it arrived");
+}
+
+#[test]
 fn the_entity_takes_the_vent_route_a_standing_body_cannot() {
     // Phase 5 ventilation and maintenance-space navigation, and `:494` connected passages: the
     // crawl duct between the machine hall and the stairwell is 1.15 m clear, so a folded body

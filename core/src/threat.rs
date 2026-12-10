@@ -25,6 +25,20 @@ pub const SIGHT_CONE: f64 = 1.05;
 pub const ENTITY_SPEED: f64 = 1.15;
 /// How near a stop counts as reached.
 pub const ARRIVE: f64 = 0.35;
+/// The quietest thing it can hear, after the distance has taken its share. `:488`.
+pub const HEAR: f64 = 0.12;
+/// How fast a sound falls off with distance: at 4 m it is half as loud.
+pub const HEAR_FALLOFF: f64 = 4.0;
+
+/// A sound in the world: how loud it is at its own place, and where that place is. `:488`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Noise {
+    pub at: [f64; 3],
+    pub loudness: f64,
+    /// Whether the sound is news: a footstep and a shut door are, a machine that is always working
+    /// is not. A body hears both and only goes to the news. `:488`.
+    pub news: bool,
+}
 
 /// The body that comes looking. `:1418` it moves through geometry on valid routes, `:1419` it
 /// never teleports, `:1422` it searches where it last saw the civilian.
@@ -54,6 +68,13 @@ pub struct Entity {
     pub habit: [u32; crate::hiding::SPOTS.len()],
     /// The places it has searched, in the order it searched them. `:1425` observable.
     pub searched: Vec<usize>,
+    /// The places it is going to next, newest first: a helper's finding, or a noise. `:1424`,
+    /// `:488`.
+    pub errands: Vec<[f64; 3]>,
+    /// The places a helper has already told it about, so one finding is one stop.
+    pub known: [bool; crate::hiding::SPOTS.len()],
+    /// The last sound it heard, for a test to read. `:488`.
+    pub heard: Option<Noise>,
 }
 
 impl Default for Entity {
@@ -70,6 +91,9 @@ impl Default for Entity {
             duck: true,
             habit: [0; crate::hiding::SPOTS.len()],
             searched: Vec::new(),
+            errands: Vec::new(),
+            known: [false; crate::hiding::SPOTS.len()],
+            heard: None,
         }
     }
 }
@@ -215,10 +239,75 @@ impl Entity {
         next == self.feet && distance < ARRIVE
     }
 
-    /// One tick of the entity: look, then walk. `:1422` what is not seen is not known, so the
-    /// target stays at the last place it was seen even while the civilian moves away.
+    /// What it can hear. `:488` a sound is a place, and a body that hears one goes there: it does
+    /// not learn where the civilian is, only where the sound was.
+    pub fn hear(&mut self, world: &World) -> Option<Noise> {
+        let noise = world.noise()?;
+        self.hear_at(noise)
+    }
+
+    /// One sound, offered to the body. `:488` what it gets is a place to go, not the civilian's
+    /// place: `last_known` stays the last place it *saw* the civilian, so a sound never turns into
+    /// knowledge of where the civilian is now.
+    pub fn hear_at(&mut self, noise: Noise) -> Option<Noise> {
+        let dx = noise.at[0] - self.feet[0];
+        let dz = noise.at[2] - self.feet[2];
+        let distance = (dx * dx + dz * dz).sqrt();
+        let heard = noise.loudness / (1.0 + distance / HEAR_FALLOFF);
+        if heard <= HEAR {
+            return None;
+        }
+        self.heard = Some(noise);
+        // The sound is the newest thing it knows, so it goes to the front of what it is doing,
+        // unless it is already going there or is standing in it.
+        let near = distance < 0.5;
+        let known = self
+            .errands
+            .iter()
+            .any(|p| (p[0] - noise.at[0]).abs() < 0.5 && (p[2] - noise.at[2]).abs() < 0.5);
+        if noise.news && !near && !known {
+            self.errands.insert(0, noise.at);
+            if self.errands.len() > 4 {
+                self.errands.truncate(4);
+            }
+        }
+        Some(noise)
+    }
+
+    /// A helper's finding becomes a stop on the entity's own route. `:1424` a helper exposes a
+    /// hiding place, and the body that could not read it now goes there.
+    pub fn notice_helpers(&mut self, world: &World) -> Vec<usize> {
+        let mut found = Vec::new();
+        for (i, searched) in world.hiding.searched.iter().enumerate() {
+            if *searched && !self.known[i] {
+                self.known[i] = true;
+                self.errands.push(crate::hiding::SPOTS[i].at);
+                found.push(i);
+            }
+        }
+        found
+    }
+
+    /// One tick of the entity: look, take what the helpers found, listen, then walk. `:1422` what
+    /// is not seen is not known, so the target stays at the last place it was seen, heard or told
+    /// about even while the civilian moves away.
     pub fn tick(&mut self, world: &World, civilian: [f64; 3], dt: f64) {
-        self.look(world, civilian);
+        let seen = self.look(world, civilian);
+        self.notice_helpers(world);
+        if !seen {
+            self.hear(world);
+            if let Some(next) = self.errands.first().copied() {
+                self.target = next;
+                let dx = next[0] - self.feet[0];
+                let dz = next[2] - self.feet[2];
+                if (dx * dx + dz * dz).sqrt() < ARRIVE {
+                    self.errands.remove(0);
+                    if let Some(after) = self.errands.first().copied() {
+                        self.target = after;
+                    }
+                }
+            }
+        }
         self.walk(world, dt);
     }
 

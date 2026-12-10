@@ -194,6 +194,8 @@ pub struct World {
     pub entity: crate::threat::Entity,
     /// The hiding places and what has been looked into. `:481`-`:498`.
     pub hiding: crate::hiding::Hiding,
+    /// The last door that shut: where it was and when. A shut door is a noise. `:488`.
+    pub bang: Option<([f64; 3], f64)>,
     pub pack: Vec<f32>,
 }
 
@@ -215,6 +217,7 @@ impl Default for World {
             found_card: false,
             entity: crate::threat::Entity::default(),
             hiding: crate::hiding::Hiding::default(),
+            bang: None,
             pack: Vec::new(),
         }
     }
@@ -451,6 +454,52 @@ impl World {
         crate::hiding::SPOTS.iter().position(|s| s.holds(feet, body))
     }
 
+    /// The loudest thing in the world right now, and where it is. `:488` noise is one of the
+    /// detection factors, and this is what a body with ears can hear: a footstep, a machine
+    /// working, a door that just shut.
+    pub fn noise(&self) -> Option<crate::threat::Noise> {
+        let mut loudest: Option<crate::threat::Noise> = None;
+        let mut offer = |at: [f64; 3], loudness: f64, news: bool| {
+            if loudest.map(|n| loudness > n.loudness).unwrap_or(true) {
+                loudest = Some(crate::threat::Noise { at, loudness, news });
+            }
+        };
+        // A footstep: a crouched walk is quiet, a walk is not, and a body that is still makes no
+        // sound at all.
+        if self.moving() {
+            let feet = self.body.motion.feet;
+            offer(feet, if self.crouched { 0.12 } else { 0.4 }, true);
+        }
+        // A machine working: it hums while it walks and is quiet while it waits. It is quieter than
+        // a footstep, so it is heard only when it is close: measured 2026-12-10, a hum at 0.25 was
+        // heard across the hall and the entity followed the machines instead of the civilian.
+        for m in &self.machines.list {
+            if m.wait <= 0.0 {
+                offer(m.feet, 0.18, false);
+            }
+        }
+        // A door that shut within the last second and a half.
+        if let Some((at, when)) = self.bang {
+            if self.time - when < 1.5 {
+                offer(at, 0.85, true);
+            }
+        }
+        loudest
+    }
+
+    /// The civilian's own footstep, and nothing else: what a test needs to separate a quiet walk
+    /// from a loud one while machines hum in the same room. `:488`.
+    pub fn footstep(&self) -> Option<crate::threat::Noise> {
+        if !self.moving() {
+            return None;
+        }
+        Some(crate::threat::Noise {
+            at: self.body.motion.feet,
+            loudness: if self.crouched { 0.12 } else { 0.4 },
+            news: true,
+        })
+    }
+
     /// A helper is in the place with the civilian: it is in the way and it is noisy. `:1424`.
     pub fn helper_near(&self) -> bool {
         let feet = self.body.motion.feet;
@@ -553,6 +602,16 @@ impl World {
         }
         let d = &mut self.doors[i as usize];
         d.target = if d.target > 0.5 { 0.0 } else { 1.0 };
+        // A door that is being shut is a bang, and a bang is a noise with a place. `:488`.
+        if d.target < 0.5 {
+            let b = &self.brushes[d.brush];
+            let at = [
+                ((b.min[0] + b.max[0]) * 0.5) as f64,
+                ((b.min[1] + b.max[1]) * 0.5) as f64,
+                ((b.min[2] + b.max[2]) * 0.5) as f64,
+            ];
+            self.bang = Some((at, self.time));
+        }
         i
     }
 

@@ -1,0 +1,44 @@
+Phase 5, the two gaps named at the end of the last report, closed.
+
+1. Noise. §7.4 gave a sound a number and nothing listened. Now `World::noise` names the loudest
+   thing in the world and where it is: a footstep (0.12 crouched, 0.40 walking), a machine working
+   (0.18), a door that shut within 1.5 s (0.85). `Entity::hear_at` takes a sound, falls it off with
+   distance (`loudness / (1 + d / 4)`), and if what is left is over `HEAR` (0.12) it becomes a
+   place to go. A sound never becomes knowledge of where the civilian is: `last_known` is set only
+   by seeing.
+
+   Test `the_entity_hears_a_loud_walk_and_not_a_quiet_one`:
+
+       crouched footstep 0.12 at 3.5 m: heard None; walk 0.40: heard Some(0.4)
+       a machine working at 1 m: heard Some(0.18); the route is unchanged true
+       the sound was at (3.50, 7.31); the entity visited it: true; it ended at (3.18, 7.42)
+
+   The quiet walk is not heard and the loud one is. A machine that is always working is heard and
+   is not news, so it does not change the route: measured 2026-12-10, a hum at 0.25 was heard
+   across the hall and the entity followed the machines instead of the civilian. The civilian then
+   went behind the partition and the entity walked to the place the sound came from, not to the
+   civilian, and its belief stayed empty.
+
+   Test `a_shut_door_is_a_noise_the_entity_walks_to`:
+
+       the door answered 0; the noise is at (0.00, 4.15) at 0.85
+       heard at (0.00, 4.15)
+       the entity walked to (0.00, 4.50)
+
+2. A helper's finding is a stop on the entity's route. `Entity::notice_helpers` turns each place a
+   helper has searched into an errand, once, and `Entity::tick` walks the errands when it cannot
+   see the civilian. Test `a_helper_finding_changes_the_entity_route`:
+
+       before the sweep the entity was told []; after it, [1]; errands [[-6.9, 0.0, 10.6]]
+       control ended at (0.00, 8.60); told ended at (-6.57, 10.58), errands []
+
+   The control world has no finding in it and the entity stays where it was. The trial world has
+   the finding and the entity walks into the service stub, 6.6 m away, and clears the stop when it
+   arrives.
+
+Still: docs/evidence/37-the-shut-door.png. A sound cannot be photographed, and a still with the
+entity in the open hall always ends with the entity at the camera, because it sees the civilian
+and walks to them. So this still shows what can be shown: the door that made the bang, shut, and
+the body coming to it. The sound itself is in the test output and not in the picture.
+
+Suite after this: 6 lib tests and 51 probe tests, all pass.
