@@ -118,6 +118,10 @@ function paint(
   if (!c) throw new Error('no canvas 2d context for a material map');
   draw(c, size, seeded(seed));
   const t = new THREE.CanvasTexture(el);
+  // The canvas is drawn the way a wall is seen: its foot at the bottom of the image. A box face
+  // samples v = 0 at its foot, so the image is not flipped. Measured 2026-12-10: with the default
+  // flip a door wore its hazard band across the top and a wall its water stains along the ceiling.
+  t.flipY = false;
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
