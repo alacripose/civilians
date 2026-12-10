@@ -651,6 +651,85 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn the_whole_world_can_be_walked_without_getting_stuck() {
+    // Phase 7 `:1465` the full world can be explored without broken collision or navigation. The
+    // body walks the real movement to each waypoint: no teleport between legs, and the doors are
+    // set open, which is a state a player reaches with the key.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let route: [(&str, [f64; 3]); 28] = [
+        ("intake hall", [0.0, 0.0, 7.6]),
+        ("north door lane", [0.0, 0.0, 4.6]),
+        ("corridor", [0.0, 0.0, 0.0]),
+        ("machine hall door lane", [0.0, 0.0, -4.6]),
+        ("machine hall", [0.0, 0.0, -9.0]),
+        ("pump door lane", [-6.2, 0.0, -9.0]),
+        ("pump house", [-12.0, 0.0, -9.0]),
+        ("pump house north strip", [-12.0, 0.0, -13.0]),
+        ("past the sump", [-25.0, 0.0, -13.0]),
+        ("pump ruin door lane", [-25.0, 0.0, -9.0]),
+        // The fallen slab in the pump ruin fills x -32..-29, z -11..-8.5, so the waypoint is
+        // beside it and not in it.
+        ("pump ruin", [-31.0, 0.0, -6.5]),
+        // Back out through the ruin's own opening, not through its wall.
+        ("pump ruin door lane again", [-25.0, 0.0, -9.0]),
+        ("back past the sump", [-25.0, 0.0, -13.0]),
+        ("pump house again", [-12.0, 0.0, -13.0]),
+        ("pump door lane again", [-6.2, 0.0, -9.0]),
+        ("machine hall again", [0.0, 0.0, -9.0]),
+        ("corridor again", [0.0, 0.0, 0.0]),
+        ("intake hall again", [0.0, 0.0, 7.6]),
+        ("ruin door lane", [0.0, 0.0, 12.6]),
+        ("ruined wing", [0.0, 0.0, 20.0]),
+        ("intake hall third time", [0.0, 0.0, 7.6]),
+        ("machine hall third time", [0.0, 0.0, -9.0]),
+        ("link to the stairwell", [6.0, 0.0, -12.0]),
+        ("stairwell", [14.0, 0.0, -12.0]),
+        ("stairwell east", [20.0, 0.0, -8.0]),
+        ("foundry link", [26.0, 0.0, -8.0]),
+        // The foundry's stair fills x 29..30.4, z -9.95..-5, so the way round it is south.
+        ("foundry south of the stair", [28.5, 0.0, -11.0]),
+        ("foundry", [32.0, 0.0, -11.0]),
+    ];
+    let dt = 1.0 / 60.0;
+    let mut lowest = 0.0f64;
+    for (name, target) in route {
+        let mut t = 0.0;
+        let mut best = f64::MAX;
+        let mut arrived = false;
+        while t < 60.0 {
+            let feet = w.body.motion.feet;
+            if feet[1] < lowest {
+                lowest = feet[1];
+            }
+            let dx = target[0] - feet[0];
+            let dz = target[2] - feet[2];
+            let d = (dx * dx + dz * dz).sqrt();
+            if d < best {
+                best = d;
+            }
+            if d < 0.6 {
+                arrived = true;
+                break;
+            }
+            w.yaw = (-dx).atan2(-dz) as f32;
+            w.step(dt as f32, 1.0, 0.0, false, false);
+            t += dt;
+        }
+        println!(
+            "{name}: arrived {arrived} in {:.1} s, closest {:.2} m, feet ({:.2}, {:.2}, {:.2})",
+            t, best, w.body.motion.feet[0], w.body.motion.feet[1], w.body.motion.feet[2]
+        );
+        assert!(arrived, "{name} could not be walked to: closest {:.2} m", best);
+    }
+    println!("lowest feet on the whole route: {lowest:.2} m");
+    assert!(lowest > -0.6, "the body fell through the floor: {lowest:.2} m");
+}
+
+#[test]
 fn the_story_survives_a_reload_and_an_older_save_is_refused() {
     // `:1436` the order is the civilian's own, so the save has to carry it; a `CIV4` blob is from
     // before the story existed and is refused rather than half-read.

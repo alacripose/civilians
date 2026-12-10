@@ -1,0 +1,55 @@
+Phase 7, from `:1452`. Stage 1: the full world can be walked. `:1465` the full world can be
+explored without broken collision or navigation.
+
+Test `the_whole_world_can_be_walked_without_getting_stuck`. The body walks the real movement to
+each waypoint: `w.yaw` is turned toward the target and `w.step` is called with forward input, so
+there is no teleport between legs. The doors are set open, which is a state a player reaches with
+the key; the property under test is the walking, not the door.
+
+The route, 28 waypoints, every district and back:
+
+    intake hall: arrived true in 0.3 s, closest 0.47 m
+    north door lane: arrived true in 0.7 s, closest 0.45 m
+    corridor: arrived true in 1.1 s, closest 0.51 m
+    machine hall door lane: arrived true in 1.1 s, closest 0.58 m
+    machine hall: arrived true in 1.1 s, closest 0.45 m
+    pump door lane: arrived true in 1.4 s, closest 0.46 m
+    pump house: arrived true in 1.4 s, closest 0.43 m
+    pump house north strip: arrived true in 0.9 s, closest 0.42 m
+    past the sump: arrived true in 2.9 s, closest 0.57 m
+    pump ruin door lane: arrived true in 0.9 s, closest 0.43 m
+    pump ruin: arrived true in 1.4 s, closest 0.45 m
+    pump ruin door lane again: arrived true in 1.4 s, closest 0.53 m
+    back past the sump: arrived true in 0.9 s, closest 0.58 m
+    pump house again: arrived true in 2.9 s, closest 0.58 m
+    pump door lane again: arrived true in 1.7 s, closest 0.48 m
+    machine hall again: arrived true in 1.4 s, closest 0.41 m
+    corridor again: arrived true in 2.0 s, closest 0.45 m
+    intake hall again: arrived true in 1.7 s, closest 0.50 m
+    ruin door lane: arrived true in 1.2 s, closest 0.53 m
+    ruined wing: arrived true in 1.7 s, closest 0.59 m
+    intake hall third time: arrived true in 2.7 s, closest 0.44 m
+    machine hall third time: arrived true in 3.8 s, closest 0.42 m
+    link to the stairwell: arrived true in 1.5 s, closest 0.45 m
+    stairwell: arrived true in 1.8 s, closest 0.41 m
+    stairwell east: arrived true in 1.6 s, closest 0.44 m
+    foundry link: arrived true in 1.4 s, closest 0.54 m
+    foundry south of the stair: arrived true in 1.1 s, closest 0.39 m
+    foundry: arrived true in 0.8 s, closest 0.44 m
+    lowest feet on the whole route: 0.00 m
+
+Every leg arrives, and the feet never go below the floor: the body does not fall through anything
+on the route.
+
+Three places were found by the walk and are recorded as geometry, not fixed: the waypoint at
+(-30, -9) was inside the fallen slab in the pump ruin (x -32..-29, z -11..-8.5); the waypoint at
+(30, -8) was inside the foundry's stair (x 29..30.4, z -9.95..-5); and the return from the pump
+ruin had to go back through the ruin's own opening instead of cutting the corner through its wall.
+The route now goes round each of them. These are waypoint faults in the test, not collision faults
+in the world: the body was stopped by solid geometry each time, which is the behaviour under test.
+
+Still: docs/evidence/40-foundry.png. The foundry, the last district the route reaches: cold
+blue-grey walls, the mezzanine slab overhead, the stair on the right, the sweeper's alcove doorway
+on the left. The walk itself is a sequence and has no single frame; the test output is its proof.
+
+Suite after this stage: 6 lib tests and 57 probe tests, all pass.
