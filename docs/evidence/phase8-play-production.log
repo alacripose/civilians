@@ -1,0 +1,60 @@
+spawn: (0.00, 9.50) yaw 0.000 locked true found 0 central false
+collision world: 234 x 167 cells at 0.3 m, 1423 solid
+  via (-5.60, 6.60): at (-5.86, 6.22), 0.46 m off
+  via (-7.00, 5.90): at (-6.87, 5.76), 0.19 m off
+the card in the tin: 5 cells planned from (-6.87, 5.76)
+the card in the tin: arrived at (-7.68, 5.30), 0.22 m off, found 0
+  KeyE at the card in the tin (crouched): found 1, central true, save 337
+  standing at (-7.75, 5.26), entity (-4.55, 6.16)
+  out of the nook: at (-6.95, 5.85)
+  via (-5.60, 6.60): at (-5.96, 6.17), 0.56 m off
+  via (-4.00, 6.60): at (-3.98, 6.80), 0.20 m off
+  via (0.00, 8.00): at (0.16, 7.71), 0.33 m off
+  via (0.00, 11.60): at (0.19, 11.49), 0.22 m off
+  via (0.00, 14.50): at (0.08, 14.29), 0.22 m off
+the ruin tally: 19 cells planned from (0.08, 14.29)
+the ruin tally: arrived at (4.02, 19.57), 0.18 m off, found 1
+  KeyE at the ruin tally: found 2, central true, save 386
+  standing at (4.24, 19.77), entity (0.18, 13.54)
+  out of the nook: at (0.15, 14.17)
+  via (0.00, 14.50): at (0.01, 14.26), 0.24 m off
+  via (0.00, 11.60): at (0.14, 11.69), 0.17 m off
+  via (0.00, 8.00): at (0.20, 8.16), 0.25 m off
+  via (0.00, 5.60): at (0.18, 5.88), 0.33 m off
+  via (0.00, 3.00): at (0.16, 3.48), 0.50 m off
+  via (0.00, -3.00): at (0.10, -2.57), 0.44 m off
+  via (0.00, -5.50): at (0.08, -5.40), 0.13 m off
+  via (-6.20, -9.00): at (-6.16, -8.91), 0.09 m off
+  via (-8.80, -9.00): at (-8.62, -8.87), 0.22 m off
+  via (-11.60, -11.20): at (-11.41, -11.42), 0.29 m off
+  via (-12.30, -13.20): at (-12.18, -12.79), 0.43 m off
+  via (-14.00, -13.50): at (-13.74, -13.37), 0.29 m off
+  via (-13.70, -14.70): at (-13.62, -14.40), 0.31 m off
+the fitter's tin: 5 cells planned from (-13.64, -14.50)
+the fitter's tin: arrived at (-12.58, -14.83), 0.04 m off, found 2
+  KeyE at the fitter's tin: found 3, central true, save 487
+  standing at (-12.58, -15.00), entity (-2.11, 6.40)
+  out of the nook: at (-13.45, -14.57)
+  via (-12.30, -13.00): at (-12.14, -13.30), 0.34 m off
+  via (-8.80, -9.00): at (-9.08, -8.88), 0.30 m off
+  via (-5.50, -9.00): at (-5.68, -8.76), 0.30 m off
+  via (6.20, -12.00): at (5.99, -11.88), 0.24 m off
+  via (8.40, -12.00): at (8.35, -11.84), 0.17 m off
+  via (12.60, -12.00): at (12.56, -11.87), 0.14 m off
+  via (14.60, -11.20): at (14.50, -11.53), 0.35 m off
+  via (16.80, -8.60): at (16.76, -8.82), 0.22 m off
+  via (19.40, -8.00): at (19.31, -7.94), 0.11 m off
+  via (20.20, -8.00): at (20.20, -7.99), 0.01 m off
+  via (22.50, -8.00): at (22.32, -7.89), 0.21 m off
+  via (26.40, -8.00): at (26.37, -7.98), 0.04 m off
+  via (28.50, -8.00): at (28.61, -7.89), 0.16 m off
+  via (33.00, -6.00): at (33.10, -5.90), 0.14 m off
+the sweeper's tin: 21 cells planned from (33.10, -5.90)
+the sweeper's tin: arrived at (37.41, -2.17), 0.48 m off, found 3
+  closer: at (37.69, -2.15), 0.26 m off
+  KeyE at the sweeper's tin: found 4, central true, save 560
+  standing at (37.89, -2.37), entity (-2.11, 6.40)
+  out of the nook: at (33.37, -5.76)
+end: found 4, central true, save 608 bytes, at (33.37, -5.76)
+reload: found 4 -> 4, save 608 -> 572 bytes, central true
+entity live: (-1.28, 9.09) -> (-3.44, 9.92), 2.32 m in 2 s
