@@ -1,0 +1,23 @@
+Phase 4, line `:1401`: "machine behavior and relationships can change as a consequence".
+
+Test: `machines_change_what_they_do_after_the_card_is_found` (core/tests/probe.rs), run
+with `cargo test --release --test probe machines_change -- --nocapture`. Two worlds, one
+with the discovery and one without, each left alone for 240 s of world time; the only
+difference between them is the civilian's reach at the tin.
+
+    control: porter at the board false; after the find: true; porter stops 12 vs 13
+    after a reload: porter stops 13, board stop true
+    test result: ok. 1 passed; 0 failed
+
+What changed: `World::after_discovery` calls `Machines::notice_discovery`, which inserts a
+stop at the shift board `[3.6, 0, 9.6]` right after the porter's doorway stop, on the way
+back into the hall, so the new leg walks and does not cut a wall. The look at the board is
+a real stop on the porter's real route: the control porter never visits the board in the
+240 s and the porter of the world where the card was found does, and its route is one stop
+longer. The consequence is kept by the save as well: the reloaded world still has 13 stops
+and still holds the board stop, because `load` runs the same discovery.
+
+Still: 31-porter-at-the-board.png is the board from the hall after the find. I did not see
+the porter in frame in that still, so the still is not evidence of the walk; the test
+output above is. The scene the stop addresses is the one in the still: the shift board
+with its two rows of pegs and the rack with the fifth card.

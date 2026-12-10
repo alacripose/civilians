@@ -510,6 +510,132 @@ fn each_machine_has_a_personal_space_with_its_own_belongings() {
 }
 
 #[test]
+fn a_later_discovery_reinterprets_the_same_room() {
+    // `:1399` the same location can acquire a new interpretation after later discoveries. The pegs
+    // and the rack do not move; what they mean together does. The control half of this test is the
+    // same world without the discovery, so the before and the after are measured, not claimed.
+    use civilians_core::world::{MAT_TRACE_CARD, MAT_TRACE_PEG, PUNCH_SLOTS, Reading};
+    let cards = |w: &World| -> usize {
+        w.brushes
+            .iter()
+            .filter(|b| {
+                b.mat == MAT_TRACE_CARD && (b.min[0] + b.max[0]) * 0.5 > 4.4
+            })
+            .count()
+    };
+    let pegs = |w: &World| -> usize {
+        w.brushes
+            .iter()
+            .filter(|b| b.mat == MAT_TRACE_PEG)
+            .count()
+    };
+    let mut w = world();
+    println!(
+        "before: reading {:?}, cards in the rack {} of {PUNCH_SLOTS}, pegs {}",
+        w.reading(),
+        cards(&w),
+        pegs(&w)
+    );
+    assert_eq!(w.reading(), Reading::Unresolved, "the room starts already explained");
+    assert_eq!(cards(&w), 4, "the rack does not start with one free slot");
+    // The civilian crouches at the tin and reaches in.
+    w.teleport(-7.0, 0.0, 5.55, -1.5708);
+    let dt = 1.0 / 60.0;
+    for _ in 0..30 {
+        w.step(dt, 0.0, 0.0, false, true);
+    }
+    assert!(w.crouched, "the body is not crouched at the tin");
+    let out = w.interact();
+    println!("the tin returned {out}, found_card {}", w.found_card);
+    assert_eq!(out, 2000, "the tin was not reached from where the body stood");
+    println!(
+        "after: reading {:?}, cards in the rack {} of {PUNCH_SLOTS}, pegs {}",
+        w.reading(),
+        cards(&w),
+        pegs(&w)
+    );
+    assert_eq!(w.reading(), Reading::CardTaken, "the room reads the same as before");
+    assert_eq!(cards(&w), PUNCH_SLOTS as usize, "the rack's free slot is still free");
+    assert_eq!(pegs(&w), 8, "the board changed, and it is not the board that changed");
+    // The reading survives a reload, and comes back with the card in the rack.
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    assert!(civilians_core::save::load(&mut fresh, &blob), "the save did not load");
+    println!("after a reload: reading {:?}, cards {}", fresh.reading(), cards(&fresh));
+    assert_eq!(fresh.reading(), Reading::CardTaken);
+    assert_eq!(cards(&fresh), PUNCH_SLOTS as usize);
+}
+
+#[test]
+fn machines_change_what_they_do_after_the_card_is_found() {
+    // `:1401` machine behavior and relationships can change as a consequence. The porter's rounds
+    // gain the board once the civilian carries the card out; the control world, where nobody found
+    // it, keeps the route it had.
+    let mut control = world();
+    let mut found = world();
+    for w in [&mut control, &mut found] {
+        for d in &mut w.doors {
+            d.open = 1.0;
+            d.target = 1.0;
+        }
+    }
+    found.teleport(-7.0, 0.0, 5.55, -1.5708);
+    let dt = 1.0 / 60.0;
+    for _ in 0..30 {
+        found.step(dt, 0.0, 0.0, false, true);
+    }
+    assert_eq!(found.interact(), 2000, "the card was not found in the trial world");
+    let board = [3.6f64, 0.0, 9.6];
+    let on_board = |w: &World| {
+        w.machines.list[0]
+            .met
+            .iter()
+            .any(|p| (p[0] - board[0]).abs() < 1.0 && (p[2] - board[2]).abs() < 1.0)
+    };
+    control.advance_unobserved(240.0);
+    found.advance_unobserved(240.0);
+    println!(
+        "control: porter at the board {}; after the find: {}; porter stops {} vs {}",
+        on_board(&control),
+        on_board(&found),
+        control.machines.list[0].stops.len(),
+        found.machines.list[0].stops.len()
+    );
+    assert!(
+        !on_board(&control),
+        "the porter watches the board without any reason to"
+    );
+    assert!(
+        on_board(&found),
+        "the porter did not go to the board after the card was found"
+    );
+    assert_eq!(
+        found.machines.list[0].stops.len(),
+        control.machines.list[0].stops.len() + 1,
+        "the porter's route did not gain the board stop"
+    );
+    // A reload keeps the new route: the consequence is part of the save and not only of the visit.
+    let blob = civilians_core::save::save(&found);
+    let mut again = world();
+    assert!(civilians_core::save::load(&mut again, &blob), "the save did not load");
+    println!(
+        "after a reload: porter stops {}, board stop {}",
+        again.machines.list[0].stops.len(),
+        again.machines.list[0]
+            .stops
+            .iter()
+            .any(|p| (p[0] - board[0]).abs() < 0.5 && (p[2] - board[2]).abs() < 0.5)
+    );
+    assert!(
+        again.machines.list[0]
+            .stops
+            .iter()
+            .any(|p| (p[0] - board[0]).abs() < 0.5 && (p[2] - board[2]).abs() < 0.5),
+        "the porter's new stop did not survive a reload"
+    );
+}
+
+#[test]
 fn the_tin_under_the_bunk_is_only_found_by_going_in() {
     // `:1391` optional discoveries: a thing that is not on the way, under the bunk and below its
     // frame, so it is found by entering the room and looking down.

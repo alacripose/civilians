@@ -170,6 +170,10 @@ const SHOTS: Record<string, Shot> = {
   // Down on the floor of the porter's alcove, at the tin under the bunk: `:1391` a discovery that
   // is not on the way.
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
+  // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
+  'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The porter's rounds bring it to the board once the card is out (`:1401`).
+  'board-watch': { pos: [0.2, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";
@@ -223,7 +227,16 @@ let lampLights: THREE.PointLight[] = [];
 /// light and not to one warm value shared by every district.
 let lampTone: Array<{ power: number; bulb: number }> = [];
 
+/// Everything the scene build put on screen, so a world that moved a brush can be redrawn.
+/// Measured 2026-12-10: the build ran before the save was loaded, so a card carried out of the tin
+/// stayed drawn where it was and the rack showed four of five cards after a reload.
+const worldMeshes: THREE.Object3D[] = [];
+
 function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
+  const add = (o: THREE.Object3D) => {
+    scene.add(o);
+    worldMeshes.push(o);
+  };
   const count = civ.civ_brush_count();
   const packLen = civ.civ_brush_pack_len();
   if (packLen !== count * FLOATS_PER_BRUSH) {
@@ -279,10 +292,10 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
         new THREE.MeshBasicMaterial({ color: tone.bulb }),
       );
       lamp.position.copy(center);
-      scene.add(lamp);
+      add(lamp);
       const light = new THREE.PointLight(tone.light, tone.power, tone.range, 2);
       light.position.copy(center);
-      scene.add(light);
+      add(light);
       // The switch lives in the core. The page keeps the two drawn things per lamp, in brush
       // order, so index i here is lamp i there: a lamp the civilian switches goes dark and the
       // save brings it back lit. `civilians_game_contract.md:1335`.
@@ -303,7 +316,7 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
 
     const mesh = new THREE.Mesh(geometry, materialForMesh);
     mesh.position.copy(center);
-    scene.add(mesh);
+    add(mesh);
 
     if (kind === KIND_DOOR) {
       const axis: 'x' | 'z' = size[0] >= size[2] ? 'x' : 'z';
@@ -488,12 +501,30 @@ async function main() {
   camera.rotation.order = 'YXZ';
 
   civ.civ_init();
-  const doors = buildScene(scene, civ);
+  let doors = buildScene(scene, civ);
   const machines = buildMachines(scene, civ);
   // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
   // after the scene build because the lamp list is filled by the brush pack, and a save names the
   // lamps the world has.
   const restored = loadSavedWorld(civ);
+  // A loading save can move a brush (the card out of the tin, `:1399`), so the drawn world is built
+  // again from the pack the load left. The machines own their own positions and are not rebuilt.
+  const rebuildWorld = () => {
+    for (const o of worldMeshes) {
+      scene.remove(o);
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
+    }
+    worldMeshes.length = 0;
+    doors = buildScene(scene, civ);
+  };
+  if (restored > 0) rebuildWorld();
+  // The one world change that moves a brush is a reach, not a key the world knows about: answer it
+  // and redraw, so what the civilian sees matches what the core did.
+  const reach = () => {
+    const answer = civ.civ_interact();
+    if (answer === 2000) rebuildWorld();
+    return answer;
+  };
 
   // Basic spatial audio: one world source, the intake lamp, placed in the room and routed to the
   // ears through a panner. The walls between the eye and the source take the level down, and the
@@ -600,7 +631,7 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyE' && !e.repeat) {
-      civ.civ_interact();
+      reach();
       // A change the civilian makes is kept at once, so a reload is not a lost switch.
       keepWorld(civ);
     }
@@ -716,7 +747,7 @@ async function main() {
     if (press && press !== 'KeyE') {
       window.dispatchEvent(new KeyboardEvent('keydown', { code: press }));
     }
-    const hold = Math.max(1, Math.min(600, Number(params.get('hold') ?? '120') || 120));
+    const hold = Math.max(1, Math.min(2400, Number(params.get('hold') ?? '120') || 120));
     const crouch = shot ? shot.crouch : keys.has('ShiftLeft');
     let flags = 0;
     for (let i = 0; i < hold; i++) {
@@ -728,7 +759,10 @@ async function main() {
     // world gets the same call the listener makes, after the body has stepped to the pose. A
     // player's E goes through the listener.
     if (press === 'KeyE') {
-      civ.civ_interact();
+      // What the key did is reported, so a still can say whether the world changed or the press
+      // landed on something else.
+      const answer = reach();
+      (window as unknown as { __civInteractResult: number }).__civInteractResult = answer;
       keepWorld(civ);
     }
     updateDoors(doors, civ);

@@ -85,6 +85,25 @@ pub const LOCKER_DOOR: [f32; 3] = [4.45, 0.65, 9.6];
 pub const HIDDEN_TIN: [f32; 3] = [-8.05, 0.10, 5.35];
 /// The bunk the tin lies under, so a test can state that the tin is under it and not beside it.
 pub const PORTER_BUNK: ([f32; 3], [f32; 3]) = ([-8.6, 0.0, 4.9], [-7.6, 0.5, 6.5]);
+/// The card in that tin: the fifth punch card, in the porter's room and not in the rack.
+pub const PORTER_CARD: ([f32; 3], [f32; 3]) = ([-8.15, 0.02, 5.25], [-7.95, 0.16, 5.45]);
+/// The rack's free slot, where the card goes when the civilian carries it out.
+pub const RACK_FREE: [f32; 3] = [4.53, 1.70, 8.10];
+/// How near the civilian must be to the tin, and low, to reach the card.
+pub const FIND_REACH: f32 = 1.4;
+
+/// What the same room says, before and after a later discovery. `:1399`.
+///
+/// The room does not change when the card is carried out: the board keeps eight pegs and the rack
+/// keeps its cards. What changes is what the two records mean together, so the reading is part of
+/// the world's state and a test can read it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// The board's empty row has no explanation: two rows signed, four cards punched.
+    Unresolved,
+    /// The fifth card was in the porter's room. The empty row is a card that was taken away.
+    CardTaken,
+}
 
 /// The floor of each personal space, in the order of the machines: the porter's alcove off the
 /// intake hall, the fitter's off the pump house, the sweeper's off the foundry. The regions are
@@ -169,6 +188,8 @@ pub struct World {
     pub machines: Machines,
     /// World time, in seconds: the clock the machines' routines run on. `:1373`.
     pub time: f64,
+    /// The fifth punch card has been carried out of the tin under the bunk. `:1399`, `:1391`.
+    pub found_card: bool,
     pub pack: Vec<f32>,
 }
 
@@ -187,6 +208,7 @@ impl Default for World {
             lamps: Vec::new(),
             machines: Machines::default(),
             time: 0.0,
+            found_card: false,
             pack: Vec::new(),
         }
     }
@@ -404,8 +426,78 @@ impl World {
         best
     }
 
+    /// What the room says now. `:1399` a later discovery can put a new reading on a place that was
+    /// read one way before: the card in the porter's tin turns an unexplained empty row into a card
+    /// that somebody carried out. The pegs and the cards are unchanged; the meaning is not.
+    pub fn reading(&self) -> Reading {
+        if self.found_card {
+            Reading::CardTaken
+        } else {
+            Reading::Unresolved
+        }
+    }
+
+    /// Carry the card out of the tin and put it in the rack's free slot, and let the machines see
+    /// it: the porter's route changes, `:1401`. This is idempotent, so a load can call it.
+    pub fn after_discovery(&mut self) {
+        if !self.found_card {
+            return;
+        }
+        let (lo, hi) = PORTER_CARD;
+        for brush in &mut self.brushes {
+            if brush.mat == MAT_TRACE_CARD
+                && brush.min[0] >= lo[0] - 0.01
+                && brush.max[0] <= hi[0] + 0.01
+                && brush.min[2] >= lo[2] - 0.01
+                && brush.max[2] <= hi[2] + 0.01
+            {
+                let size = [
+                    brush.max[0] - brush.min[0],
+                    brush.max[1] - brush.min[1],
+                    brush.max[2] - brush.min[2],
+                ];
+                let center = [
+                    (brush.min[0] + brush.max[0]) * 0.5,
+                    (brush.min[1] + brush.max[1]) * 0.5,
+                    (brush.min[2] + brush.max[2]) * 0.5,
+                ];
+                let target = [
+                    RACK_FREE[0] - center[0],
+                    RACK_FREE[1] - center[1],
+                    RACK_FREE[2] - center[2],
+                ];
+                brush.min = [brush.min[0] + target[0], brush.min[1] + target[1], brush.min[2] + target[2]];
+                brush.max = [brush.min[0] + size[0], brush.min[1] + size[1], brush.min[2] + size[2]];
+                break;
+            }
+        }
+        self.machines.notice_discovery();
+        // The brush moved, so the drawn pack is rebuilt: measured 2026-12-10, a save that moved
+        // the card left the page drawing it where it was.
+        self.brush_pack();
+    }
+
     pub fn interact(&mut self) -> i32 {
-        // A lamp in reach is switched first. It is what the civilian is standing at, and the
+        // A card in a tin is reached by standing at it low, not by looking at it from the door.
+        // This is checked before a lamp, because the tin sits under a lamp: measured 2026-12-10,
+        // the lamp in the alcove took the key press and the card was never reached.
+        if !self.found_card && self.crouched {
+            let eye = self.eye();
+            let (lo, hi) = PORTER_CARD;
+            let cx = ((lo[0] + hi[0]) * 0.5) as f64;
+            let cz = ((lo[2] + hi[2]) * 0.5) as f64;
+            let reach = ((cx - eye[0]).powi(2) + (cz - eye[2]).powi(2)).sqrt();
+            // The eye is above the tin; the hand is not. The body's feet decide the reach.
+            let feet_gap = ((cx - self.body.motion.feet[0]).powi(2)
+                + (cz - self.body.motion.feet[2]).powi(2))
+            .sqrt();
+            if feet_gap < FIND_REACH as f64 && reach < 2.0 {
+                self.found_card = true;
+                self.after_discovery();
+                return 2000;
+            }
+        }
+        // A lamp in reach is switched next. It is what the civilian is standing at, and the
         // change is what `:1335` asks to be observable.
         let lamp = self.near_lamp;
         if lamp >= 0 {

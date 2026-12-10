@@ -1,0 +1,41 @@
+Phase 4, line `:1399`: "the same location can acquire a new interpretation after later
+discoveries".
+
+Test: `a_later_discovery_reinterprets_the_same_room` (core/tests/probe.rs), run with
+`cargo test --release --test probe a_later_discovery -- --nocapture`. It measures the same
+world twice: once as it stands, once after a real crouched reach at the tin. The before
+half is not a claim about the old build: it is the same test's first section, and the
+numbers below come out of that run.
+
+    before: reading Unresolved, cards in the rack 4 of 5, pegs 8
+    the tin returned 2000, found_card true
+    after: reading CardTaken, cards in the rack 5 of 5, pegs 8
+    test result: ok. 1 passed; 0 failed
+
+What the reading is: `World::reading()` returns `Reading::Unresolved` while the shift
+board keeps eight pegs, two rows signed, and only four punched cards in the rack; the
+empty row has no explanation. When the civilian crouches at the porter's tin, reaches in
+and carries the fifth card out (`World::interact` returns 2000), the card leaves the tin
+and lands in the rack's free slot (`RACK_FREE`), and the same room reads
+`Reading::CardTaken`: the empty row is a card that somebody took away. The board does not
+change (pegs stay 8) and the room does not change. What changed is what the two records
+mean together, which is the line.
+
+The reading survives a reload: `civilians_core::save::save` writes `CIV4`, which adds one
+byte after the machine block for the discovery, and `load` restores the flag, puts the
+card back in the rack (`World::after_discovery`) and returns the same `Reading::CardTaken`.
+The test asserts the reading and the card count after loading into a fresh world.
+
+Stills (docs/evidence/):
+- 25-records-disagree.png: the same rack before, four cards and eight pegs.
+- 30-rack-filled.png: the same rack after, five cards, the fifth at the rack's end.
+- 31-porter-at-the-board.png: the same room from the hall after the find.
+
+Measured page faults on the way, both fixed and both in this commit:
+1. The tin sits under a lamp, and `interact` answered the lamp first: the reach returned
+   1027 (lamp 27), not 2000, and the card was never taken. The card is now checked before
+   the lamp, because it is a reach at a place and not a switch at a place.
+2. The page built its brush geometry once, before the save was loaded, so a card that had
+   moved stayed drawn where it was and the rack still showed four cards after a reload.
+   `buildScene` now records what it added and the page rebuilds the drawn world when a
+   load or a reach moves a brush.

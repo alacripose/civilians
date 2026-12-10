@@ -54,6 +54,11 @@ const SHOTS = [
   { name: 'locker-reload', file: '27-locker-after-reload.png', query: '?shot=locker', ready: SHOT_READY },
   // Phase 4 step 5: crouched at the tin under the porter's bunk.
   { name: 'discovery', file: '28-hidden-tin.png', query: '?shot=discovery', ready: SHOT_READY },
+  // Phase 4 step 6: the card is taken at the tin, the rack fills, and the porter goes to look.
+  // The three shots are one run in this order: the take is a real E, and the save carries it.
+  { name: 'card-taken', file: '29-card-taken.png', query: '?shot=discovery&press=KeyE', ready: SHOT_READY },
+  { name: 'rack-filled', file: '30-rack-filled.png', query: '?shot=rack', ready: SHOT_READY },
+  { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;
@@ -98,12 +103,13 @@ try {
         state: document.querySelector('#hud-state')?.textContent.trim() ?? '',
         lamps: lamps.slice(0, 1).join('') + '/' + lamps.length,
         save: probe.__civSave ? probe.__civSave() : 0,
+        interact: probe.__civInteractResult ?? null,
       };
     });
     seen[shot.name] = hud;
     await page.screenshot({ path: join(outDir, shot.file) });
     console.log(
-      `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save}`,
+      `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save} interact=${hud.interact}`,
     );
   }
 

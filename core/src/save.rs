@@ -29,7 +29,7 @@ use crate::world::World;
 /// The magic carries the version, so a reader can refuse a blob it does not know.
 /// `CIV2` adds the lamp states: a lighting change is part of the save, because
 /// `civilians_game_contract.md:1335` asks that it be persisted.
-pub const MAGIC: &[u8; 4] = b"CIV3";
+pub const MAGIC: &[u8; 4] = b"CIV4";
 
 fn put_u32(out: &mut Vec<u8>, v: u32) {
     out.extend_from_slice(&v.to_le_bytes());
@@ -110,6 +110,9 @@ pub fn save(w: &World) -> Vec<u8> {
         put_u32(&mut out, machine.personal.map(|p| p.kept).unwrap_or(0));
         put_u32(&mut out, machine.ritual.map(|r| r.kept).unwrap_or(0));
     }
+    // `CIV4` adds the discovery: the card is out of the tin, so the room reads differently and the
+    // porter keeps the board stop on the next load. `:1399`, `:1401`.
+    out.push(u8::from(w.found_card));
     out
 }
 
@@ -219,6 +222,10 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
             ritual_kept,
         ));
     }
+    let Some(found_card) = bytes.get(at) else {
+        return false;
+    };
+    at += 1;
     if at != bytes.len() {
         return false;
     }
@@ -252,6 +259,10 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
             entry.kept = state.8;
         }
     }
+    w.found_card = *found_card != 0;
+    // The card is put back in the rack and the porter keeps its board stop, so a load restores the
+    // reading the room had and not only the flag.
+    w.after_discovery();
     true
 }
 

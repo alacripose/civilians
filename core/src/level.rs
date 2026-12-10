@@ -656,6 +656,9 @@ pub fn test_facility() -> World {
     // Under the bunk, below the frame: a tin somebody put there and did not come back for.
     // `:1391` optional discovery, found by going in and looking down.
     slab(&mut l, [-8.2, 0.02, 5.2], [-7.9, 0.18, 5.5], MAT_PERSONAL_TIN);
+    // The fifth punch card, in the tin: `:1399` a later discovery that changes what the shift
+    // board means, and `:1391` a thing that is not on the way.
+    slab(&mut l, [-8.15, 0.10, 5.25], [-7.95, 0.16, 5.45], MAT_TRACE_CARD);
     lamp_with(&mut l, [-7.5, 2.6, 5.7], MAT_LAMP_PERSONAL);
 
     // The fitter's alcove, north of the pump house.
@@ -747,6 +750,7 @@ pub fn test_facility() -> World {
         doors,
         machines: crate::machines::Machines::facility(),
         time: 0.0,
+        found_card: false,
         body: crate::motion::Player::new([0.0, 0.0, 9.5]),
         yaw: 0.0,
         pitch: 0.0,

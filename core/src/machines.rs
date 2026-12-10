@@ -622,6 +622,24 @@ impl Machines {
         }
     }
 
+    /// The civilian carried the fifth card out of the porter's room. The porter goes to look at
+    /// the board on its rounds: `:1401` machine behaviour changes as a consequence of what the
+    /// civilian did, and the change is a real stop on a real route, not a flag.
+    pub fn notice_discovery(&mut self) {
+        let board = [3.6, 0.0, 9.6];
+        if let Some(porter) = self.list.iter_mut().find(|m| m.role == Role::Porter) {
+            let known = porter
+                .stops
+                .iter()
+                .any(|s| (s[0] - board[0]).abs() < 0.5 && (s[2] - board[2]).abs() < 0.5);
+            if !known {
+                // Right after the doorway stop, on the way back into the hall: a leg that walks and
+                // does not cut through a wall.
+                porter.stops.insert(1, board);
+            }
+        }
+    }
+
     /// Read the memories into relationships. Two machines that have worked the same place know
     /// each other; the same role counts for more than two different roles, and two different roles
     /// on one place disagree once and carry on. `:1375`, `:1376`.
