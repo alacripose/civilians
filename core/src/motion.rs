@@ -565,7 +565,7 @@ pub fn step(m: &mut Motion, wish: &Wish, yaw_rad: f64, world: &impl Collision) {
 /// The reference normalises the input so a diagonal is not faster; below unit length
 /// it is scaled **up** to the unit circle (its `if speed < 1.0 { 1.0 }`), which is
 /// what makes a slight diagonal a full-speed diagonal.
-fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
+pub fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     let length_sq = wish.forward * wish.forward + wish.strafe * wish.strafe;
     let scale = if length_sq <= 0.0 {
         1.0
@@ -580,9 +580,15 @@ fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     let forward = wish.forward * scale;
     let strafe = wish.strafe * scale;
     let (sin_yaw, cos_yaw) = yaw_rad.sin_cos();
+    // **Right is the camera's right, not its negative.** The camera looks along
+    // `(sin yaw, 0, cos yaw)` (`src/main.ts::placeCamera`), so with the world up its
+    // screen-right is `up × forward` = `(-cos yaw, 0, sin yaw)`. The earlier pairing
+    // moved `+strafe` along `(+cos yaw, 0, -sin yaw)`, which is the opposite vector: D
+    // walked left and A walked right. Measured and reported by Ala on the live page,
+    // 2026-12-10. The fix is here, at the source, and not in the key codes.
     (
-        forward * sin_yaw + strafe * cos_yaw,
-        forward * cos_yaw - strafe * sin_yaw,
+        forward * sin_yaw - strafe * cos_yaw,
+        forward * cos_yaw + strafe * sin_yaw,
     )
 }
 

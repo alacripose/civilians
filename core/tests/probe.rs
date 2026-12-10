@@ -8,6 +8,7 @@
 //! world's, not the movement's.
 
 use civilians_core::level::test_facility;
+use civilians_core::motion::Wish;
 use civilians_core::world::*;
 
 fn world() -> World {
@@ -3026,6 +3027,55 @@ fn machines_talk_and_change_what_they_do_next() {
         w.machines.log.iter().any(|e| e.listener.is_none()),
         "no machine spoke to the civilian beside it"
     );
+}
+
+/// **D walks to the camera's right and A to its left.** The camera looks along
+/// `(sin yaw, 0, cos yaw)` (`src/main.ts::placeCamera`), so with the world up its screen-right is
+/// `up × forward` = `(-cos yaw, 0, sin yaw)`. Ala played the live page on 2026-12-10 and reported A
+/// and D flipped: the pairing in `wish_direction` was `(+cos yaw, -sin yaw)`, the exact negative.
+/// This test is written in the camera's terms, so it fails on that pairing at both yaws.
+#[test]
+fn d_moves_to_the_camera_right_and_a_to_its_left() {
+    for yaw in [0.0f64, 1.2f64] {
+        let (sin_yaw, cos_yaw) = yaw.sin_cos();
+        let camera_forward = (sin_yaw, cos_yaw);
+        let camera_right = (-cos_yaw, sin_yaw);
+        assert!(
+            (camera_forward.0 * camera_right.0 + camera_forward.1 * camera_right.1).abs() < 1e-12,
+            "the test's own basis is not square"
+        );
+
+        let (dx, dz) = motion::wish_direction(&Wish { strafe: 1.0, ..Wish::STILL }, yaw);
+        let d_dot = dx * camera_right.0 + dz * camera_right.1;
+        assert!(
+            d_dot > 0.99,
+            "at yaw {yaw}, D moved ({dx:.3}, {dz:.3}); its dot with the camera's right is {d_dot:.3}, not +1"
+        );
+        assert!(
+            d_dot < 1.0 + 1e-9,
+            "at yaw {yaw}, D's wish is longer than one unit: {d_dot}"
+        );
+
+        let (ax, az) = motion::wish_direction(&Wish { strafe: -1.0, ..Wish::STILL }, yaw);
+        let a_dot = ax * camera_right.0 + az * camera_right.1;
+        assert!(
+            a_dot < -0.99,
+            "at yaw {yaw}, A moved ({ax:.3}, {az:.3}); its dot with the camera's right is {a_dot:.3}, not -1"
+        );
+
+        // Forward is the camera's forward, on the axis and on the diagonal.
+        for wish in [
+            Wish { forward: 1.0, ..Wish::STILL },
+            Wish { forward: 1.0, strafe: 1.0, ..Wish::STILL },
+        ] {
+            let (fx, fz) = motion::wish_direction(&wish, yaw);
+            let f_dot = fx * camera_forward.0 + fz * camera_forward.1;
+            assert!(
+                f_dot > 0.7,
+                "at yaw {yaw}, forward kept only {f_dot:.3} of the camera's forward"
+            );
+        }
+    }
 }
 
 #[test]

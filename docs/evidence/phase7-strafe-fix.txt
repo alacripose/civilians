@@ -1,0 +1,54 @@
+Phase 7, item 1: A and D are flipped. This is a sign error, and it is fixed at its source.
+
+What Ala reported, from the live page at https://alacripose.github.io/civilians/: A goes right and D goes
+left. That is not a feel complaint; it is a vector.
+
+The camera. `src/main.ts::placeCamera` aims the camera at
+`(sin yaw, *, cos yaw)` from the eye, so the direction the player looks is `(sin yaw, 0, cos yaw)`. With
+the world up `(0, 1, 0)`, the screen's right is `up × forward`:
+
+    up × forward = (0,1,0) × (sin yaw, 0, cos yaw) = (-cos yaw, 0, sin yaw)
+
+At yaw 0 that is `(-1, 0, 0)`: a body facing +z has its right hand towards -x. At yaw 90° it is
+`(0, 0, +1)`. The page's key map sends D as `strafe = +1`, and `motion::Wish` documents `+1` as "to the
+camera's right".
+
+The fault. `core/src/motion.rs::wish_direction` returned
+
+    (forward * sin yaw + strafe * cos yaw,
+     forward * cos yaw - strafe * sin yaw)
+
+For a pure strafe that is `(+cos yaw, -sin yaw)` — the exact negative of the camera's right. So D walked
+left and A walked right, on every yaw, which is what Ala saw.
+
+The fix, in `wish_direction` and not in the key codes:
+
+    (forward * sin yaw - strafe * cos yaw,
+     forward * cos yaw + strafe * sin yaw)
+
+Forward is unchanged: a pure forward wish is still `(sin yaw, cos yaw)`.
+
+The proof, from a real run (`cargo test`, release, in `F:/Documents/civilians/core`). The test is
+`d_moves_to_the_camera_right_and_a_to_its_left` in `core/tests/probe.rs`. It builds the camera's own basis
+from the yaw, asserts that D's wish has a dot of +1 with the camera's right and A's -1, at yaw 0 and
+yaw 1.2, and that forward keeps the camera's forward.
+
+On the old pairing the test fails, and the failure is the fault in one line:
+
+    thread 'd_moves_to_the_camera_right_and_a_to_its_left' panicked at tests\probe.rs:3050:9:
+    at yaw 0, D moved (1.000, 0.000); its dot with the camera's right is -1.000, not +1
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 74 filtered out
+
+On the fix the same test passes:
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out
+
+The whole suite after the fix, from one run:
+
+    lib:   test result: ok. 6 passed; 0 failed
+    probe: test result: ok. 75 passed; 0 failed
+
+`npx tsc --noEmit` is clean. The wasm is rebuilt from this source (`npm run wasm`, 174671 bytes).
+
+Not yet done here: the full playthrough with the fixed strafe on the deployed page. It is run after this
+commit deploys, and its log is the evidence for it.
