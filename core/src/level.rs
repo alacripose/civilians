@@ -797,8 +797,7 @@ pub fn test_facility() -> World {
             e
         },
         body: crate::motion::Player::new([0.0, 0.0, 9.5]),
-        yaw: 0.0,
-        pitch: 0.0,
+        camera: crate::camera::Camera::standard([0.0, 1.62, 9.5], crate::world::FAR_M),
         crouched: false,
         climbing: false,
         near_door: -1,

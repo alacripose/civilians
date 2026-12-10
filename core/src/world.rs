@@ -119,14 +119,14 @@ pub const DOOR_SPEED: f32 = 1.7;
 /// How far the eye may be from a door's centre and still reach it, in metres.
 pub const REACH: f32 = 1.9;
 
-/// Radians of camera turn per unit of pointer motion. **The family value**, read from
-/// `shploingus-clean/crates/shploingus/src/main.rs:321` (`LOOK_RAD_PER_MOTION_UNIT`), not
-/// chosen here.
-pub const LOOK_RAD_PER_MOTION_UNIT: f32 = 0.0022;
+/// Radians of camera turn per unit of pointer motion, and where the pitch stops: both live in
+/// `core/src/camera.rs` now, which is the family's camera. Re-exported here because the HUD and the
+/// tests name them from this module.
+pub use crate::camera::{LOOK_RAD_PER_MOTION_UNIT, MAX_PITCH_RAD};
 
-/// Where the pitch stops, just short of the pole — **the family limit**
-/// (`shploingus-clean/crates/voxel-client/src/camera.rs:70`, `MAX_PITCH_RAD`).
-pub const MAX_PITCH_RAD: f32 = 1.569_051_2;
+/// The facility's far plane, in metres: the page's own lens (`src/main.ts` builds a 220 m far
+/// plane), stated once so the ported camera and the page agree.
+pub const FAR_M: f64 = 220.0;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Brush {
@@ -169,8 +169,7 @@ pub struct World {
     pub body: motion::Player,
     /// Where the civilian looks, in radians. The body's own motion never reads
     /// this; it is passed to the movement as the frame the wish is expressed in.
-    pub yaw: f32,
-    pub pitch: f32,
+    pub camera: crate::camera::Camera,
     /// The pose key: held while the crouch key is down, and held past release
     /// while a standing body would not fit where it is.
     pub crouched: bool,
@@ -207,8 +206,7 @@ impl Default for World {
             brushes: Vec::new(),
             doors: Vec::new(),
             body: motion::Player::new([0.0; 3]),
-            yaw: 0.0,
-            pitch: 0.0,
+            camera: crate::camera::Camera::standard([0.0, 0.0, 0.0], FAR_M),
             crouched: false,
             climbing: false,
             near_door: -1,
@@ -377,7 +375,7 @@ impl World {
         // The body is copied out so the movement can read the world while it
         // moves; `motion::Player` is `Copy` and is put back below.
         let mut body = self.body;
-        body.advance(&wish, self.yaw as f64, dt as f64, self);
+        body.advance(&wish, self.camera.yaw_rad, dt as f64, self);
         self.body = body;
 
         // The machines move in the same step, against the same geometry, so a closed door holds
@@ -442,7 +440,7 @@ impl World {
     fn find_near_door(&self) -> i32 {
         let eye = self.eye();
         // The camera's forward, from the one basis and not a fourth copy of it.
-        let [fx, fz] = motion::camera_basis(self.yaw as f64).forward;
+        let [fx, fz] = crate::camera::basis_for_yaw(self.camera.yaw_rad).forward;
         let mut best = -1;
         let mut best_d = REACH as f64;
         for (i, d) in self.doors.iter().enumerate() {
@@ -686,9 +684,22 @@ impl World {
     /// the family constant. Wrapping the yaw was this port in assumption, and it is
     /// what made a slow turn jump at the seam.
     pub fn look(&mut self, dx: f32, dy: f32) {
-        self.yaw -= dx * LOOK_RAD_PER_MOTION_UNIT;
-        self.pitch =
-            (self.pitch - dy * LOOK_RAD_PER_MOTION_UNIT).clamp(-MAX_PITCH_RAD, MAX_PITCH_RAD);
+        self.camera.look(dx as f64, dy as f64);
+    }
+
+    /// The yaw the page and the save read, in radians.
+    pub fn yaw(&self) -> f32 {
+        self.camera.yaw_rad as f32
+    }
+
+    /// The pitch the page and the save read, in radians.
+    pub fn pitch(&self) -> f32 {
+        self.camera.pitch_rad as f32
+    }
+
+    /// A yaw set from outside: a still's pose, a probe's aim, a save that reloads a turn.
+    pub fn set_yaw(&mut self, yaw: f32) {
+        self.camera.yaw_rad = yaw as f64;
     }
 
     /// Let world time pass with nobody in the room. The machines work their routines on this
@@ -709,8 +720,9 @@ impl World {
         // A teleported body is not standing on anything it has tested: the first
         // step's collision decides that, so the flag starts false.
         self.body.motion.grounded = false;
-        self.yaw = yaw;
-        self.pitch = 0.0;
+        self.camera.yaw_rad = yaw as f64;
+        self.camera.pitch_rad = 0.0;
+        self.camera.position_m = [x as f64, y as f64, z as f64];
         self.climbing = false;
     }
 

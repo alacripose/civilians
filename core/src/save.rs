@@ -76,8 +76,8 @@ pub fn save(w: &World) -> Vec<u8> {
     for v in w.body.motion.velocity {
         put_f32(&mut out, v as f32);
     }
-    put_f32(&mut out, w.yaw);
-    put_f32(&mut out, w.pitch);
+    put_f32(&mut out, w.yaw());
+    put_f32(&mut out, w.pitch());
     out.push(u8::from(w.crouched));
     out.push(u8::from(w.body.motion.grounded));
     out.extend_from_slice(&(w.doors.len() as u32).to_le_bytes());
@@ -293,8 +293,8 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
     w.body.motion.velocity = velocity;
     w.body.motion.grounded = flags[1] != 0;
     w.crouched = flags[0] != 0;
-    w.yaw = yaw;
-    w.pitch = pitch;
+    w.set_yaw(yaw);
+    w.camera.pitch_rad = pitch as f64;
     for (door, (open, target)) in w.doors.iter_mut().zip(doors) {
         door.open = open;
         door.target = target;
@@ -346,21 +346,21 @@ mod tests {
         w.body.motion.velocity = [0.5, -0.25, 0.125];
         w.body.motion.grounded = true;
         w.crouched = true;
-        w.yaw = 1.5;
-        w.pitch = -0.25;
+        w.set_yaw(1.5);
+        w.camera.pitch_rad = -0.25;
         w.doors[0].open = 0.75;
         w.doors[0].target = 1.0;
 
         let blob = save(&w);
-        let (feet_before, yaw_before, open_before) = (w.body.motion.feet, w.yaw, w.doors[0].open);
+        let (feet_before, yaw_before, open_before) = (w.body.motion.feet, w.yaw(), w.doors[0].open);
 
         // A different state, then the blob is read back over it.
         w.teleport(0.0, 0.0, 9.5, 0.0);
         w.body.motion.velocity = [0.0; 3];
         w.body.motion.grounded = false;
         w.crouched = false;
-        w.yaw = 0.0;
-        w.pitch = 0.0;
+        w.set_yaw(0.0);
+        w.camera.pitch_rad = 0.0;
         w.doors[0].open = 0.0;
         w.doors[0].target = 0.0;
 
@@ -374,7 +374,7 @@ mod tests {
             "feet {feet_before:?} vs {:?}",
             w.body.motion.feet
         );
-        assert!((w.yaw - yaw_before).abs() < 1e-6, "yaw");
+        assert!((w.yaw() - yaw_before).abs() < 1e-6, "yaw");
         assert!((w.doors[0].open - open_before).abs() < 1e-6, "door open");
         assert!(w.body.motion.grounded, "grounded");
         assert!(w.crouched, "crouched");

@@ -1,0 +1,78 @@
+kache: cache hits are restored by COPY because the cache and build tree are on different volumes (C:\ vs F:\), and copy-on-write block-cloning cannot span volumes — so they do not share storage blocks, roughly doubling disk for cached content. Put the cache and build dir on the SAME volume (ideally a ReFS Dev Drive) for zero-copy dedup. If this layout is intentional, silence this advice with `[cache] storage_layout_advice = false` (clone faults are still reported).
+         cache blob:   C:/kache\store\blobs\71\71affdc361c8a46d82a112d86b966ff0637542f184848024c466d136d7af6510
+         build output: F:\Documents\civilians\core\target\release\deps\libcivilians_core.rlib
+warning: unused import: `civilians_core::motion::Wish`
+  --> tests\probe.rs:11:5
+   |
+11 | use civilians_core::motion::Wish;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests\probe.rs:196:9
+    |
+196 |     let mut w = world();
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests\probe.rs:675:9
+    |
+675 |     let mut go = |w: &mut World, target: [f64; 3]| {
+    |         ----^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests\probe.rs:826:9
+    |
+826 |     let mut leg = |w: &mut World, target: [f64; 3]| -> f64 {
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests\probe.rs:1163:9
+     |
+1163 |     let mut walk = |w: &mut World, order: &[usize]| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests\probe.rs:1614:9
+     |
+1614 |     let mut walk = |w: &mut World, order: &[usize]| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: `civilians-core` (test "probe") generated 6 warnings (run `cargo fix --test "probe" -p civilians-core` to apply 6 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.26s
+     Running tests\probe.rs (target\release\deps\probe-46d74e459e872343.exe)
+
+running 1 test
+yaw +0.00 W: moved (+0.000, +1.942) m, dot with the camera axis +1.0000
+yaw +0.00 S: moved (+0.000, -1.942) m, dot with the camera axis -1.0000
+yaw +0.00 D: moved (-1.942, +0.000) m, dot with the camera axis +1.0000
+yaw +0.00 A: moved (+1.942, +0.000) m, dot with the camera axis -1.0000
+yaw +1.20 W: moved (+1.810, +0.704) m, dot with the camera axis +1.0000
+yaw +1.20 S: moved (-1.810, -0.704) m, dot with the camera axis -1.0000
+yaw +1.20 D: moved (-0.704, +1.810) m, dot with the camera axis +1.0000
+yaw +1.20 A: moved (+0.704, -1.810) m, dot with the camera axis -1.0000
+yaw -2.20 W: moved (-1.570, -1.143) m, dot with the camera axis +1.0000
+yaw -2.20 S: moved (+1.570, +1.143) m, dot with the camera axis -1.0000
+yaw -2.20 D: moved (+1.143, -1.570) m, dot with the camera axis +1.0000
+yaw -2.20 A: moved (-1.143, +1.570) m, dot with the camera axis -1.0000
+yaw +3.00 W: moved (+0.274, -1.923) m, dot with the camera axis +1.0000
+yaw +3.00 S: moved (-0.274, +1.923) m, dot with the camera axis -1.0000
+yaw +3.00 D: moved (+1.923, +0.274) m, dot with the camera axis +1.0000
+yaw +3.00 A: moved (-1.923, -0.274) m, dot with the camera axis -1.0000
+test the_four_keys_follow_the_camera_basis ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.02s
+

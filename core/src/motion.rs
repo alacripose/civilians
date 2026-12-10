@@ -560,38 +560,16 @@ pub fn step(m: &mut Motion, wish: &Wish, yaw_rad: f64, world: &impl Collision) {
     gravity(m);
 }
 
-/// The camera's own basis for a yaw, in world metres: forward `(x, z)` and right `(x, z)`.
-///
-/// **There is one basis.** `src/main.ts::placeCamera` aims the page's camera with these two
-/// vectors, through `civ_camera_basis`, and [`wish_direction`] builds the walk from the same two.
-/// A second copy of sine and cosine is what let W and S point backwards after A and D were fixed:
-/// each fix moved one axis of a basis the other copy did not share.
-pub struct CameraBasis {
-    pub forward: [f64; 2],
-    pub right: [f64; 2],
-}
-
-/// The camera basis at a yaw: forward `(sin yaw, cos yaw)`, right `(-cos yaw, sin yaw)`.
-///
-/// This is the page's camera exactly — its look-at target is `eye + forward`, and with the world
-/// up its screen-right is `forward × up`, which is `(-cos yaw, 0, sin yaw)`. The two are square,
-/// so a forgetful of one sign cannot pass unnoticed.
-pub fn camera_basis(yaw_rad: f64) -> CameraBasis {
-    let (sin_yaw, cos_yaw) = yaw_rad.sin_cos();
-    CameraBasis {
-        forward: [sin_yaw, cos_yaw],
-        right: [-cos_yaw, sin_yaw],
-    }
-}
-
-/// The unit wish direction in world space, from the input and the camera basis at that yaw.
+/// The unit wish direction in world space, from the input and the camera's own basis at that yaw.
 ///
 /// The reference normalises the input so a diagonal is not faster; below unit length
 /// it is scaled **up** to the unit circle (its `if speed < 1.0 { 1.0 }`), which is
 /// what makes a slight diagonal a full-speed diagonal.
 ///
-/// The direction is built from [`camera_basis`] and nothing else: W is the camera's forward, D
-/// its right, and there is no second pair of signs to disagree with.
+/// The direction is built from [`crate::camera::basis_for_yaw`] and nothing else: W is the
+/// camera's forward, D its screen right. There is no second copy of the basis in this file: the
+/// family's `camera.rs` owns it, and this function asks it. `motion::camera_basis` used to live
+/// here and it is what put A/D and then W/S on the wrong side of a second opinion.
 pub fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     let length_sq = wish.forward * wish.forward + wish.strafe * wish.strafe;
     let scale = if length_sq <= 0.0 {
@@ -606,7 +584,7 @@ pub fn wish_direction(wish: &Wish, yaw_rad: f64) -> (f64, f64) {
     };
     let forward = wish.forward * scale;
     let strafe = wish.strafe * scale;
-    let basis = camera_basis(yaw_rad);
+    let basis = crate::camera::basis_for_yaw(yaw_rad);
     (
         forward * basis.forward[0] + strafe * basis.right[0],
         forward * basis.forward[1] + strafe * basis.right[1],

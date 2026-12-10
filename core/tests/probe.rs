@@ -681,7 +681,7 @@ fn a_civilian_who_plays_well_gets_out_of_the_chase() {
             if (dx * dx + dz * dz).sqrt() < 0.6 {
                 break;
             }
-            w.yaw = dx.atan2(dz) as f32;
+            w.set_yaw(dx.atan2(dz) as f32);
             w.step(dt as f32, 1.0, 0.0, false, false);
             walked += dt;
         }
@@ -833,7 +833,7 @@ fn a_complete_playthrough_reaches_the_ending() {
             if d < 0.45 {
                 break;
             }
-            w.yaw = dx.atan2(dz) as f32;
+            w.set_yaw(dx.atan2(dz) as f32);
             w.step(dt as f32, 1.0, 0.0, false, false);
             spent += dt;
         }
@@ -1030,7 +1030,7 @@ fn the_whole_world_can_be_walked_without_getting_stuck() {
                 arrived = true;
                 break;
             }
-            w.yaw = dx.atan2(dz) as f32;
+            w.set_yaw(dx.atan2(dz) as f32);
             w.step(dt as f32, 1.0, 0.0, false, false);
             t += dt;
         }
@@ -3039,12 +3039,12 @@ fn machines_talk_and_change_what_they_do_next() {
 /// was fixed, and the next pass had W and S flipped. Two copies of the basis were the cause, and
 /// the earlier test only checked strafe, so it could not see the forward pair go. This test walks
 /// the whole way a key takes: the page's numbers into `World::step`, one body on the floor of the
-/// intake hall, and the displacement compared with `motion::camera_basis` — the same function the
-/// page's camera is aimed with.
+/// intake hall, and the displacement compared with `camera::basis_for_yaw` — **the family's own
+/// camera**, the same function the page's aim reads (`core/src/camera.rs`).
 #[test]
 fn the_four_keys_follow_the_camera_basis() {
     for yaw in [0.0f64, 1.2, -2.2, 3.0] {
-        let basis = motion::camera_basis(yaw);
+        let basis = civilians_core::camera::basis_for_yaw(yaw);
         let square = basis.forward[0] * basis.right[0] + basis.forward[1] * basis.right[1];
         assert!(square.abs() < 1e-12, "the camera basis is not square at yaw {yaw}");
         let keys: [(&str, f32, f32, [f64; 2], f64); 4] = [
