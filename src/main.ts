@@ -11,7 +11,6 @@ import { attachOutline, loadSurfaces, surface as vmatSurface } from './vmat';
 // production pass's (`src/visual.ts`); this file keeps the world, the camera and the input.
 import {
   LAMP_TONE,
-  MAT_CONCRETE,
   MAT_DOOR,
   MAT_DOOR_FOUNDRY,
   MAT_DOOR_PUMP,
@@ -322,7 +321,9 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
 
     // A thin concrete slab is the floor: `floor.vmat` is the surface a civilian stands on, and
     // every other concrete brush is a wall.
-    const slab = mat === MAT_CONCRETE && kind === 0 && size[1] <= 0.06;
+    // Any wide, thin slab is a floor, whatever the core calls its material: the foundry's floor
+    // is a foundry brush, and it is still the surface a civilian stands on.
+    const slab = kind === 0 && size[1] <= 0.35 && size[0] >= 2.5 && size[2] >= 2.5;
     let materialForMesh = slab ? vmatSurface('floor') : surface(mat);
     if (kind === KIND_LADDER) materialForMesh = ladderSurface();
 

@@ -173,7 +173,11 @@ function shade(material: THREE.MeshStandardMaterial, def: SurfaceDef): THREE.Mes
     shader.uniforms.uAO = { value: def.ao };
     shader.uniforms.uMask = { value: def.mask };
     shader.uniforms.uTint = { value: new THREE.Vector3(...def.tint) };
-    shader.uniforms.uRim = { value: new THREE.Vector3(1, 1, 1) };
+    // The rim takes the surface's own colour, brighter: a white rim draws white pearls on every
+    // rivet (measured 2026-12-10, the foundry floor) and reads as specular noise, not light.
+    shader.uniforms.uRim = {
+      value: new THREE.Vector3(...def.tint).multiplyScalar(1.8).clampScalar(0, 1),
+    };
     shader.uniforms.uRimStrength = { value: def.rimStrength };
     shader.uniforms.uRimPower = { value: RIM_POWER };
     shader.uniforms.uBanded = { value: def.npr ? 1 : 0 };
@@ -281,11 +285,12 @@ export function attachOutline(mesh: THREE.Mesh, diagonal: number): void {
   if (!def || !def.outline) return;
   let shell = OUTLINE_MATERIALS.get(name);
   if (!shell) {
+    // The family's shell is additive, which is right for one character on a studio ground. A
+    // level stacks hundreds of boxes: their shells overlap and add up to a white wireframe
+    // (measured 2026-12-10, the foundry stairs). At level scale the same shell is drawn as ink.
     shell = new THREE.MeshBasicMaterial({
       color: new THREE.Color(...def.outlineTint),
       side: THREE.BackSide,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     OUTLINE_MATERIALS.set(name, shell);
