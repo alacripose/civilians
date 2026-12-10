@@ -1273,9 +1273,45 @@ fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
         "the sound was at ({:.2}, {:.2}); the entity visited it: {visited}; it ended at ({:.2}, {:.2})",
         loud_step.at[0], loud_step.at[2], e.feet[0], e.feet[2]
     );
+    println!(
+        "last_known {:?}; errands {:?}; searched {:?}",
+        e.last_known, e.errands, e.searched
+    );
     assert!(e.last_known.is_none(), "the belief moved to a civilian it cannot see");
     assert!(visited, "the entity did not go to the noise");
     assert!(e.feet[0] > -4.5, "the entity went to the civilian behind the wall");
+}
+
+#[test]
+fn the_sound_the_page_plays_is_the_sound_the_entity_hears() {
+    // `:402` the entity's sound corresponds to its movement, `:488` noise is a detection factor,
+    // `:1245` footsteps and entity movement are placed sources. One model feeds both ears.
+    use civilians_core::threat::Entity;
+    let dt = 1.0 / 60.0;
+    // The civilian walks: the world's loudest noise is its step, and the entity hears that noise.
+    let mut w = world();
+    w.teleport(0.0, 0.0, 8.0, 0.0);
+    for _ in 0..10 {
+        w.step(dt as f32, 1.0, 0.0, false, false);
+    }
+    let noise = w.noise().expect("a walking body made no sound");
+    let mut ears = Entity::new([0.0, 0.0, 9.4]);
+    let heard = ears.hear_at(noise);
+    println!("the page plays {noise:?}; the entity hears {heard:?}");
+    assert_eq!(
+        heard.map(|h| h.at),
+        Some(noise.at),
+        "the entity did not hear the sound the page plays"
+    );
+    // The entity's own movement is a sound the page plays and the entity does not hear.
+    let mut own = world();
+    own.entity.moving = true;
+    let own_noise = own.noise().expect("the entity's movement made no sound");
+    let mut self_ears = Entity::new(own.entity.feet);
+    let heard_self = self_ears.hear(&own);
+    println!("the entity's own step {own_noise:?}; heard by itself {heard_self:?}");
+    assert_eq!(own_noise.at, own.entity.feet, "the entity's sound is not at its feet");
+    assert!(heard_self.is_none(), "the entity heard its own step");
 }
 
 #[test]

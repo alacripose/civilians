@@ -5,6 +5,7 @@
 // never invents geometry: if a box is drawn, the same box collides.
 
 import * as THREE from 'three';
+import { makeAudio } from './audio';
 
 type Wasm = {
   memory: WebAssembly.Memory;
@@ -586,7 +587,9 @@ async function main() {
   // Every placed source goes through one panner and one wall loss, and the wall loss is the
   // core's own sight line (`civ_sound_loss`), so the level falls where the geometry does.
   // No words and no music: the contract asks for rare music and this has none.
-  const audio = (() => {
+  // The procedural graph, kept as the fallback for a page whose authored files do not load. It is
+  // never started beside the files: `audio` below plays one or the other.
+  const fallback = (() => {
     let ctx: AudioContext | null = null;
     let master: GainNode | null = null;
     let rumble: GainNode | null = null;
@@ -790,6 +793,10 @@ async function main() {
     };
     return { start, place, measure };
   })();
+
+  // The authored files, placed in the room: see `src/audio.ts`. The fallback is handed over so a
+  // page without the files still makes sound, and the page reports which one it is using.
+  const audio = makeAudio(civ, camera, fallback);
 
   (window as unknown as { __civAudio?: () => unknown }).__civAudio = () =>
     audio.measure(machines, entityMesh);

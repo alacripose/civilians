@@ -1,0 +1,11 @@
+The authored sound files. The office door reads text, so a binary file is recorded by its digest
+here and the digest is what the door signs. Digest: sha256.
+
+public/sound/door_shut.wav  33120 bytes  2ac1fefd1e5e35cf316b87001c46424c788a3114d9f3a19b58f12fb9935ecf10
+public/sound/entity_move.wav  70604 bytes  74b182e562823bea7093e921387f4bbf7a477ea69e34de4519d33961712c5b43
+public/sound/machine_fitter.wav  88244 bytes  3f7d0d61768445c1798bd8df92b1dbdcfaa439af35e8e3205300d1117f9f1b05
+public/sound/machine_porter.wav  88244 bytes  02342960a6733b52790f9c3f77daf0c7a088e0535a44b735ad94db295102b07d
+public/sound/machine_sweeper.wav  88244 bytes  ec5950bbe60b7f4e94c3b12cfff3aafb98b057631c17c57b84251d82e9cfeb66
+public/sound/step_crouch.wav  8864 bytes  a0e1e7e2d689c309262bbf490d91e15f57abd6a5b0571f7abf627c185e6c5e4b
+public/sound/step_walk.wav  9746 bytes  16c751f7c3c8fa9f570f77953573674a3121679f5ab53576ad311ef2bf63e453
+public/sound/vent.wav  176444 bytes  26bc860beb18930cfbd895ac41af6c0133abaa79f48d170d3df9b3d8b3c0c8c6

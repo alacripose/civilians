@@ -30,9 +30,11 @@ if (process.env.CIV_AUDIO) {
   });
   // The click has to be a real one, because a browser only starts audio from a gesture. The lock
   // overlay covers the canvas, so it is hidden first and the click then lands on the canvas.
+  await page.waitForSelector('canvas', { timeout: 30000 });
+  await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelector('#lock')?.classList.add('hidden'));
   await page.mouse.click(640, 360);
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(2500);
   const audio = await page.evaluate(() =>
     typeof window.__civAudio === 'function' ? window.__civAudio() : null,
   );
@@ -45,20 +47,37 @@ if (process.env.CIV_AUDIO) {
 if (process.env.CIV_PERF) {
   const seconds = Number(process.env.CIV_PERF) || 14;
   // The same browser the stills use: the installed Edge, so the frame time is the frame time of a
-  // real browser build and not of a bundled shell.
+  // real browser build and not of a bundled shell. CIV_ANGLE picks the renderer: d3d11 is the
+  // machine's GPU, swiftshader is the software renderer used when there is no GPU at all.
+  const angle = process.env.CIV_ANGLE || 'd3d11';
+  const [vw, vh] = (process.env.CIV_VIEW || '1280x720')
+    .split('x')
+    .map((v) => Number(v) || 0);
   const browser = await chromium.launch({
     channel: 'msedge',
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+    args: [
+      `--use-angle=${angle}`,
+      '--enable-gpu',
+      '--ignore-gpu-blocklist',
+      '--enable-unsafe-swiftshader',
+      '--hide-scrollbars',
+    ],
   });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 });
   const url = (process.env.CIV_URL || 'http://127.0.0.1:4173') + '/?perf=240';
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
   await page.goto(url, { waitUntil: 'load' });
   let perf = null;
-  for (let i = 0; i < seconds * 4 && !perf; i++) {
+  for (let i = 0; i < seconds * 8 && !perf; i++) {
     await page.waitForTimeout(250);
     perf = await page.evaluate(() => window.__civPerf ?? null);
   }
-  console.log(JSON.stringify({ url, perf }, null, 2));
+  const hud = await page.evaluate(() => document.querySelector('#hud')?.textContent ?? '');
+  console.log(JSON.stringify({ url, perf, hud, errors }, null, 2));
   await browser.close();
   process.exit(perf ? 0 : 1);
 }

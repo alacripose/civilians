@@ -1,0 +1,52 @@
+Phase 7, item 2 done properly: authored audio, not a procedural graph.
+
+The sounds are files now. `tools/make-sound.mjs` writes them once, deterministically, and they are
+committed under `public/sound/`. Each is built from a physical idea rather than a tone:
+
+    step_walk.wav       0.22 s   a weight landing on concrete: 120 Hz body, grit, a room tail
+    step_crouch.wav     0.20 s   the same at 88 Hz and half the level, less grit
+    door_shut.wav       0.75 s   the leaf lands at 58 Hz, the frame rings at 151 Hz, a latch at 420 Hz
+    machine_porter.wav  2.00 s   motor at 71/142 Hz, a 0.5 Hz rhythm, a light brush
+    machine_fitter.wav  2.00 s   motor at 63/126 Hz, an uneven 0.33 Hz rhythm, more scrape
+    machine_sweeper.wav 2.00 s   motor at 88/176 Hz, a 0.75 Hz rhythm, the most scrape
+    vent.wav            4.00 s   air in a duct over the building's 43 and 87 Hz rumble
+    entity_move.wav     1.60 s   a mass at 38 Hz under a 1.1 Hz surge, with a drag every 0.55 s
+
+They are placed, not just played (`src/audio.ts`). Every placed source is a panner whose level is
+divided by the core's own sight line, `civ_sound_loss`, so a sound behind a wall arrives quieter and
+a sound in the room arrives whole. The beds loop; the footsteps and the door are one-shots at the
+noise the core names.
+
+The entity hears the sounds the player hears: there is one noise model and both ears read it. The
+core reports the loudest noise and where it is, the page plays that one at that place, and the entity
+hears it through `Entity::hear_at`. The entity's own movement is a noise too — the player hears it
+and the entity does not, because it is its own.
+
+Measured on the page (`CIV_AUDIO=1`, a real click on the canvas):
+
+    started true; authored true; sources 8 (ventilation, three machines, the entity, and the file set)
+    vent 0.22
+    machine gains 0.2926, 0.0138, 0.3559
+    entity gain 0.1596 at wall loss 0.285
+    machine wall loss 0.175, 19.515, 0.228
+
+The fitter is 19.5 walls of loss from the intake hall and the sweeper 0.228: same graph, two rooms.
+The entity's 0.1596 is 0.7 / (1 + 2.2 x 0.285), which is the formula the module applies.
+
+Test `the_sound_the_page_plays_is_the_sound_the_entity_hears`, which is the rule stated as a test:
+
+    the page plays Noise { at: (0.00, 0.00, 7.57), loudness: 0.4, news: true };
+    the entity hears Some(Noise { at: (0.00, 0.00, 7.57), loudness: 0.4, news: true })
+    the entity's own step Noise { at: (0.00, 0.00, 8.60), loudness: 0.3, news: true };
+    heard by itself None
+
+No words. No music: `:419` music is rare, and this build has none.
+
+The procedural graph is kept as a fallback for a page whose files do not load, and the page reports
+which one it is using (`authored: true` above), so a fallback is never mistaken for the files.
+
+**What this does not claim.** A headless browser has no output device, so the sound was not heard,
+and this file does not say it sounds right. It reports the files, the durations, the placement and
+the measured graph. No still: sound has no picture.
+
+Suite after this: 6 lib tests and 62 probe tests, all pass. `tsc --noEmit` is clean.

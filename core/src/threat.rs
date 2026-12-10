@@ -75,6 +75,9 @@ pub struct Entity {
     pub known: [bool; crate::hiding::SPOTS.len()],
     /// The last sound it heard, for a test to read. `:488`.
     pub heard: Option<Noise>,
+    /// Whether it moved this tick: a heavy body on a floor is a sound the player hears and the
+    /// entity does not. `:402`.
+    pub moving: bool,
 }
 
 impl Default for Entity {
@@ -94,6 +97,7 @@ impl Default for Entity {
             errands: Vec::new(),
             known: [false; crate::hiding::SPOTS.len()],
             heard: None,
+            moving: false,
         }
     }
 }
@@ -242,6 +246,7 @@ impl Entity {
         };
         if next != self.feet {
             self.walked.push(next);
+            self.moving = true;
         }
         self.feet = next;
         if let Some(floor) = world.floor_under(next[0], next[2], next[1] + 0.6) {
@@ -256,6 +261,12 @@ impl Entity {
     /// not learn where the civilian is, only where the sound was.
     pub fn hear(&mut self, world: &World) -> Option<Noise> {
         let noise = world.noise()?;
+        // A body does not hear itself. The world reports the entity's own movement at the entity's
+        // own feet in the same tick, and that place is the one noise it must not answer: a body
+        // that chased its own step would follow itself round the facility. `:402`, `:488`.
+        if noise.at == world.entity.feet {
+            return None;
+        }
         self.hear_at(noise)
     }
 
@@ -305,6 +316,7 @@ impl Entity {
     /// is not seen is not known, so the target stays at the last place it was seen, heard or told
     /// about even while the civilian moves away.
     pub fn tick(&mut self, world: &World, civilian: [f64; 3], dt: f64) {
+        self.moving = false;
         let seen = self.look(world, civilian);
         self.notice_helpers(world);
         if !seen {

@@ -527,6 +527,12 @@ impl World {
                 offer(m.feet, 0.18, false);
             }
         }
+        // The entity's own movement: a heavy body on a floor is a sound the player hears and the
+        // entity itself does not (`Entity::hear_at` ignores a sound at its own feet). `:402` the
+        // entity's sound reflects its physical capabilities.
+        if self.entity.moving {
+            offer(self.entity.feet, 0.3, true);
+        }
         // A door that shut within the last second and a half.
         if let Some((at, when)) = self.bang {
             if self.time - when < 1.5 {
