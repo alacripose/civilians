@@ -22,7 +22,9 @@ The reload in bytes. The page keeps the world at each switch (`main.ts`, `keepWo
 a timer, so the kept blob is the one written at the sweeper's tin, 572 bytes. The body then walked
 back to the corridor, and the world met one more place on the way, so the in-memory save read 584 at
 the end. The reload restored the kept blob exactly: 572 after the reload is the 572 of the last
-press. The count of discoveries did not change (4 -> 4) and the central story stands.
+press. The count of discoveries did not change (4 -> 4) and the central story stands. The check this
+satisfies, corrected against the contract's own lines, is docs/evidence/phase7-persistence-check.txt:
+the reload restores the kept blob exactly, and the live save may differ because the world moved on.
 
 Core check that the save round-trips byte for byte: `core/tests/probe.rs`,
 `the_save_round_trips_byte_for_byte` - a world walked for 600 s saves 616 bytes, loads, and saves

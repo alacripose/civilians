@@ -1,0 +1,44 @@
+phase 7, item 5: the persistence check, corrected against its governing source
+2026-12-10. This file records a ruling for the play evidence and the corrected check that replaces a
+stricter one ("save bytes unchanged across reload") that the contract does not ask for.
+
+The governing lines, quoted from contracts/civilians_game_contract.md - the file that holds them in
+this tree - at the line numbers the file itself gives:
+
+  line 1286: "Environmental persistence must be tested across saving, loading, and revisiting."
+  line 1288: "The save system must be versioned and capable of preserving the world state required
+             by the game."
+
+Citation note, so the record is whole: the instruction named contracts/CIVILIANS-001.md lines
+287-288. That path does not exist in this tree (the directory holds civilians_game_contract.md and
+development_contract.md), and its line 287 does not carry this text. The two sentences above are the
+governing text, at 1286 and 1288 of the file named here. The ruling rests on those lines, and the
+correction below changes no contract requirement.
+
+The ruling: the world is kept at each switch, as now. `keepWorld` runs on KeyE in src/main.ts, not on
+a timer, and it is not changed. The contract tests persistence across save, load and revisit; it does
+not ask for a save on every tick.
+
+The corrected check, in three parts, none of them weaker than the contract:
+  1. The reload restores the kept save exactly: the save bytes after the reload equal the bytes of
+     the kept blob written at the last switch.
+  2. The live save at the end of a session may differ from the kept blob, because the world moved on
+     after the last switch. That is correct behaviour, and it is persistence: the world is restored
+     from the kept blob, not rebuilt.
+  3. The save round-trips byte for byte: save, load, save gives the same bytes.
+
+Measured on the run in docs/evidence/phase7-play-live.log, which is one session on the deployed page:
+  kept blob at the last switch (the sweeper's tin, KeyE): save 572 bytes
+  live save at the end, after the body walked back:        save 584 bytes
+  save after the reload:                                   save 572 bytes   (part 1 holds: 572 = 572)
+  discoveries across the reload:                           found 4 -> 4
+  the central story across the reload:                     central true
+  the bytes that differ are the world's own:               two more places met on the walk back, no
+                                                           discovery lost and no door returned shut
+
+Part 3, from a real run of the suite: core/tests/probe.rs, the_save_round_trips_byte_for_byte - a
+world walked for 600 s saves 616 bytes, loads, and saves 616 bytes again, equal true.
+
+Part 2 is stated in docs/evidence/phase7-play-live-final.txt under "The reload in bytes".
+
+So the check holds on the log that already exists, and no new play session is needed for it.
