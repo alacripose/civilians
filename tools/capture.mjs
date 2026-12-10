@@ -62,6 +62,13 @@ const SHOTS = [
   { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
   { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
+  // The vent route: the body is placed at the duct mouth for the still and walks east from there.
+  {
+    name: 'vent',
+    file: '36-entity-in-the-vent.png',
+    query: '?shot=vent&place=7.2,-9.2&go=12.5,-9.2&hold=150',
+    ready: SHOT_READY,
+  },
   { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
 ];
 

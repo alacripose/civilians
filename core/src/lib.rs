@@ -126,6 +126,21 @@ pub extern "C" fn civ_entity_knows() -> u32 {
     u32::from(state().entity.last_known.is_some())
 }
 
+/// Where the entity is walking to. A still harness sets it so a still can show a route the
+/// facility's own errand does not take; the walk itself is still the core's.
+#[no_mangle]
+pub extern "C" fn civ_entity_go(x: f32, z: f32) {
+    state().entity.target = [x as f64, 0.0, z as f64];
+}
+
+/// Put the entity's feet somewhere, for a still that has no time to walk it there. The evidence
+/// says when a still used this; the tests never do.
+#[no_mangle]
+pub extern "C" fn civ_entity_place(x: f32, z: f32) {
+    state().entity.feet = [x as f64, 0.0, z as f64];
+    state().entity.target = [x as f64, 0.0, z as f64];
+}
+
 #[no_mangle]
 pub extern "C" fn civ_lamp_count() -> u32 {
     state().lamps.len() as u32

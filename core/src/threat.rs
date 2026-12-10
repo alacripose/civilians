@@ -49,6 +49,11 @@ pub struct Entity {
     /// Whether it can fold at all. A body that cannot is refused by the same opening, which is
     /// what `:1420` means by an articulated body: the way through depends on the body.
     pub duck: bool,
+    /// How often the civilian has been seen in each hiding place: what it has learned of the
+    /// civilian's habits. `:1421` behavior responds to civilian habits.
+    pub habit: [u32; crate::hiding::SPOTS.len()],
+    /// The places it has searched, in the order it searched them. `:1425` observable.
+    pub searched: Vec<usize>,
 }
 
 impl Default for Entity {
@@ -63,6 +68,8 @@ impl Default for Entity {
             height: ENTITY_HEIGHT,
             folded: false,
             duck: true,
+            habit: [0; crate::hiding::SPOTS.len()],
+            searched: Vec::new(),
         }
     }
 }
@@ -101,8 +108,65 @@ impl Entity {
         if seen {
             self.last_known = Some(civilian);
             self.target = civilian;
+            // A place it has seen the civilian in is a place it will look at first next time.
+            // `:1421` civilian habits. The place is read from the civilian's own feet, so a body
+            // it saw in a place counts even when the world's body is somewhere else.
+            if let Some(i) = crate::hiding::SPOTS
+                .iter()
+                .position(|s| s.holds(civilian, 1.0))
+            {
+                self.habit[i] = self.habit[i].saturating_add(1);
+            }
         }
         seen
+    }
+
+    /// The order it searches places in: the places it has seen the civilian in most, then the
+    /// nearest. `:1421` habits, `:1425` the order is a value a test can read.
+    pub fn search_order(&self) -> Vec<usize> {
+        let mut order: Vec<usize> = (0..crate::hiding::SPOTS.len()).collect();
+        order.sort_by(|a, b| {
+            let habit = self.habit[*b].cmp(&self.habit[*a]);
+            if habit != std::cmp::Ordering::Equal {
+                return habit;
+            }
+            let da = {
+                let s = &crate::hiding::SPOTS[*a];
+                (s.at[0] - self.feet[0]).powi(2) + (s.at[2] - self.feet[2]).powi(2)
+            };
+            let db = {
+                let s = &crate::hiding::SPOTS[*b];
+                (s.at[0] - self.feet[0]).powi(2) + (s.at[2] - self.feet[2]).powi(2)
+            };
+            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+        });
+        order
+    }
+
+    /// Search the next place it has not searched yet: walk to it, and when it is there, record
+    /// that it was searched. `:1425` the search is a list of places and a walk, so two runs of the
+    /// same world search the same places in the same order.
+    pub fn search_step(&mut self, world: &World, dt: f64) -> Option<usize> {
+        let next = self
+            .search_order()
+            .into_iter()
+            .find(|i| !self.searched.contains(i))?;
+        let spot = &crate::hiding::SPOTS[next];
+        self.target = spot.at;
+        let dx = spot.at[0] - self.feet[0];
+        let dz = spot.at[2] - self.feet[2];
+        if (dx * dx + dz * dz).sqrt() < ARRIVE {
+            self.searched.push(next);
+            return Some(next);
+        }
+        self.walk(world, dt);
+        None
+    }
+
+    /// It is in a maintenance space: folded, in a duct or a stub, where a standing body is
+    /// refused. `:1423`, and the ventilation route of `:494`.
+    pub fn in_vent(&self) -> bool {
+        self.folded
     }
 
     /// Walk one step toward the target. The step is never longer than `ENTITY_SPEED * dt`, and a

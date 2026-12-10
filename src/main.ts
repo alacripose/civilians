@@ -22,6 +22,8 @@ type Wasm = {
   civ_entity_z(): number;
   civ_entity_facing(): number;
   civ_entity_height(): number;
+  civ_entity_go(x: number, z: number): void;
+  civ_entity_place(x: number, z: number): void;
   civ_lamp_count(): number;
   civ_lamp_on(i: number): number;
   civ_machine_count(): number;
@@ -177,6 +179,8 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The entity in the crawl duct: the vent route a standing body cannot take. `:494`, `:1423`.
+  'vent': { pos: [12.2, 0.0, -9.2], yaw: -1.5708, pitch: 0.0, crouch: true },
   // The helper in the hiding place with the civilian: `:1423`, `:1424`.
   'swept': { pos: [-7.3, 0.0, 10.6], yaw: 1.5708, pitch: 0.0, crouch: true },
   // Inside a hiding place, looking out: §7.4 `:483`, `:496`, `:498`.
@@ -778,6 +782,18 @@ async function main() {
     if (shot) {
       civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
       if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
+    }
+    // A still can put the entity on a route the facility's own errand does not take. The walk is
+    // still the core's: the page only says where it is going.
+    const place = params.get('place');
+    if (place) {
+      const [x, z] = place.split(',').map(Number);
+      civ.civ_entity_place(x, z);
+    }
+    const go = params.get('go');
+    if (go) {
+      const [x, z] = go.split(',').map(Number);
+      civ.civ_entity_go(x, z);
     }
     if (press && press !== 'KeyE') {
       window.dispatchEvent(new KeyboardEvent('keydown', { code: press }));

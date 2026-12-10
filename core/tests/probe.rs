@@ -651,6 +651,157 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn the_entity_takes_the_vent_route_a_standing_body_cannot() {
+    // Phase 5 ventilation and maintenance-space navigation, and `:494` connected passages: the
+    // crawl duct between the machine hall and the stairwell is 1.15 m clear, so a folded body
+    // walks it and a standing body does not. The same walk, the same collision world.
+    use civilians_core::motion;
+    use civilians_core::threat::Entity;
+    let w = world();
+    let dt = 1.0 / 60.0;
+    let mut tall = Entity::new([5.5, 0.0, -9.2]);
+    tall.duck = false;
+    tall.target = [14.5, 0.0, -9.2];
+    for _ in 0..1800 {
+        tall.walk(&w, dt);
+    }
+    let mut folded = Entity::new([5.5, 0.0, -9.2]);
+    folded.target = [14.5, 0.0, -9.2];
+    let mut was_in_vent = false;
+    for _ in 0..1800 {
+        folded.walk(&w, dt);
+        was_in_vent |= folded.in_vent();
+        assert!(motion::clear(&w, folded.feet, folded.height));
+    }
+    println!(
+        "tall ended at x {:.2}; folded ended at x {:.2} (in the duct at some point: {was_in_vent})",
+        tall.feet[0], folded.feet[0]
+    );
+    assert!(tall.feet[0] < 7.0, "a standing body walked the 1.15 m duct");
+    assert!(folded.feet[0] > 13.5, "the folded body did not reach the stairwell through the duct");
+    assert!(was_in_vent, "the body never folded in the duct");
+}
+
+#[test]
+fn the_entity_responds_to_a_door_the_civilian_shut() {
+    // `:1421` its behavior responds to infrastructure changes. The same errand, the same body,
+    // and the only difference is a door: shut, the hall's north door stops it; open, it walks
+    // through the doorway.
+    use civilians_core::threat::Entity;
+    let dt = 1.0 / 60.0;
+    let mut shut = world();
+    let mut open = world();
+    for d in &mut open.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let mut a = Entity::new([0.0, 0.0, 8.6]);
+    a.target = [0.0, 0.0, 0.0];
+    let mut b = Entity::new([0.0, 0.0, 8.6]);
+    b.target = [0.0, 0.0, 0.0];
+    for _ in 0..1200 {
+        a.walk(&shut, dt);
+        b.walk(&open, dt);
+    }
+    println!(
+        "door shut: ended at z {:.2}; door open: ended at z {:.2}",
+        a.feet[2], b.feet[2]
+    );
+    assert!(a.feet[2] > 4.2, "a shut door did not stop the entity: z {:.2}", a.feet[2]);
+    assert!(b.feet[2] < 4.0, "an open door did not let the entity through: z {:.2}", b.feet[2]);
+    let _ = &mut shut;
+}
+
+#[test]
+fn the_entity_searches_the_places_the_civilian_uses_and_does_it_the_same_way_twice() {
+    // `:1421` behavior responds to civilian habits, and `:1425` search behavior is observable and
+    // reproducible: the order is a value, and two runs of the same world search the same places in
+    // the same order with the same path.
+    use civilians_core::hiding::SPOTS;
+    use civilians_core::threat::Entity;
+    let w = world();
+    let mut e = Entity::new([-2.0, 0.0, 6.0]);
+    // Seen three times in the bare corner of the intake hall.
+    for _ in 0..3 {
+        e.facing = (SPOTS[0].at[2] - e.feet[2]).atan2(SPOTS[0].at[0] - e.feet[0]);
+        assert!(e.look(&w, SPOTS[0].at), "the entity did not see the civilian in the corner");
+    }
+    // And once in the ruined wing, by a second body standing there.
+    let mut other = Entity::new([-2.6, 0.0, 19.6]);
+    other.facing = (SPOTS[3].at[2] - other.feet[2]).atan2(SPOTS[3].at[0] - other.feet[0]);
+    assert!(other.look(&w, SPOTS[3].at), "the entity did not see the civilian in the ruin");
+    let order = e.search_order();
+    println!("habits {:?}; search order {:?}", e.habit, order);
+    assert_eq!(e.habit[0], 3);
+    assert_eq!(order[0], 0, "the place it saw the civilian in most is not searched first");
+    // The search is a walk to each place in that order, and it is recorded.
+    let mut a = Entity::new([-2.0, 0.0, 6.0]);
+    a.habit = e.habit;
+    let mut b = Entity::new([-2.0, 0.0, 6.0]);
+    b.habit = e.habit;
+    let dt = 1.0 / 60.0;
+    for _ in 0..2400 {
+        a.search_step(&w, dt);
+        b.search_step(&w, dt);
+    }
+    println!(
+        "searched {:?} and {:?}; {} and {} steps walked",
+        a.searched,
+        b.searched,
+        a.walked.len(),
+        b.walked.len()
+    );
+    assert!(!a.searched.is_empty(), "the search never reached a place");
+    assert_eq!(a.searched, b.searched, "two runs searched different places");
+    assert_eq!(a.walked, b.walked, "two runs of the same search walked different paths");
+}
+
+#[test]
+fn pursuit_uses_the_belief_and_the_collision_world() {
+    // Pursuit and evasion. The entity walks at the place it believes the civilian is, on the same
+    // collision world as everything else, and when the civilian breaks the sight line it goes to
+    // the last place it saw them and not to where they went.
+    use civilians_core::motion;
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    w.teleport(3.0, 0.0, 8.6, 0.0);
+    let mut e = Entity::new([0.0, 0.0, 8.6]);
+    e.facing = 0.0;
+    let start = ((e.feet[0] - 3.0).powi(2) + (e.feet[2] - 8.6).powi(2)).sqrt();
+    for _ in 0..600 {
+        e.tick(&w, [3.0, 0.0, 8.6], dt);
+        assert!(motion::clear(&w, e.feet, e.height), "the pursuit left the geometry");
+    }
+    let closed = ((e.feet[0] - 3.0).powi(2) + (e.feet[2] - 8.6).powi(2)).sqrt();
+    println!("pursuit: {start:.2} m away at the start, {closed:.2} m after 10 s");
+    assert!(closed < 0.5, "the entity did not close on the civilian it could see");
+    // Evasion: the civilian goes into the service stub and the entity loses the sight line.
+    w.teleport(-6.9, 0.0, 10.6, 0.0);
+    for _ in 0..30 {
+        w.step(dt as f32, 0.0, 0.0, false, true);
+    }
+    assert_eq!(w.hide_spot(), Some(1));
+    for _ in 0..900 {
+        e.tick(&w, [-6.9, 0.0, 10.6], dt);
+    }
+    println!(
+        "evasion: belief {:?}; feet ({:.2}, {:.2})",
+        e.last_known, e.feet[0], e.feet[2]
+    );
+    assert_eq!(
+        e.last_known,
+        Some([3.0, 0.0, 8.6]),
+        "the belief followed a civilian the entity cannot see"
+    );
+    assert!(
+        e.feet[0] > -4.5,
+        "the entity went into the hiding place it cannot read: x {:.2}",
+        e.feet[0]
+    );
+}
+
+#[test]
 fn a_helper_sweeps_a_narrow_place_and_sometimes_gives_it_away() {
     // `:1423` helpers can search narrow spaces and vents, and `:1424` helpers can expose hiding
     // places and sometimes interfere with the civilian. The helper here is the sweeper that

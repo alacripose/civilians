@@ -1,0 +1,53 @@
+Phase 5, the rest of it: ventilation and maintenance-space navigation, `:1421` "its behavior
+responds to infrastructure changes and civilian habits", `:1425` "search behavior is observable
+and reproducible", and pursuit and evasion.
+
+1. Ventilation and maintenance spaces (`:494`, `:1423`). The crawl duct between the machine hall
+   and the stairwell is 1.15 m clear. Test `the_entity_takes_the_vent_route_a_standing_body_cannot`:
+
+       tall ended at x 6.40; folded ended at x 14.16 (in the duct at some point: true)
+
+   The same walk, the same collision world, the same errand: the standing body stops at the
+   machine hall's east wall and the folded body arrives in the stairwell. Every position of the
+   folded body is asserted to be outside geometry.
+
+2. `:1421` infrastructure. Test `the_entity_responds_to_a_door_the_civilian_shut`:
+
+       door shut: ended at z 4.50; door open: ended at z 0.34
+
+   One door is the only difference between the two worlds. Shut, it stops the entity at the
+   doorway; open, the entity walks through it into the corridor.
+
+3. `:1421` civilian habits and `:1425` observable, reproducible search. Test
+   `the_entity_searches_the_places_the_civilian_uses_and_does_it_the_same_way_twice`:
+
+       habits [3, 0, 0, 0]; search order [0, 1, 3, 2]
+       searched [0] and [0]; 191 and 191 steps walked
+
+   The entity saw the civilian three times in the bare corner of the intake hall and once in the
+   ruined wing, and the place it saw them in most is the place it searches first. The search is a
+   list of places and a walk to each: `Entity::searched` is the list, `Entity::walked` is the
+   path, and two runs of the same world produce the same list and the same 191 positions.
+
+4. Pursuit and evasion. Test `pursuit_uses_the_belief_and_the_collision_world`:
+
+       pursuit: 3.00 m away at the start, 0.34 m after 10 s
+       evasion: belief Some([3.0, 0.0, 8.6]); feet (2.66, 8.60)
+
+   Pursuit walks at the place it believes the civilian is, on the same collision world, and every
+   position is asserted clear. Evasion: the civilian goes into the service stub, the entity loses
+   the sight line, and its belief stays at the place it last saw them; it stands 0.34 m from that
+   place and does not go into the hiding place it cannot read.
+
+Still: docs/evidence/36-entity-in-the-vent.png. The camera is the civilian, crouched in the crawl
+duct, looking west at the folded entity coming through it (`entity=10.07,-9.20,0.82` from the
+capture). The duct's low ceiling is in frame, which is what makes it a maintenance space and not a
+corridor.
+
+How the still was made, stated plainly: the still harness can place the entity's feet and set its
+errand (`?place=`, `?go=`), because the facility's own errand is the hatch and the duct is a
+different route. The walk from that placed point is the core's, and the tests never use the
+placement.
+
+Not claimed: the entity does not yet hear noise (`:488` is measured in §7.4 and nothing listens),
+and it does not yet carry a helper's finding into its own route. Both are named as open, not met.
