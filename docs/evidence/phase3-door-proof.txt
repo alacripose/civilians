@@ -12,3 +12,4 @@ Step 3 - relationships and disagreement. Tests machines_form_relationships_at_th
 Step 4 - duty against responsibility, a ritual whose reason is lost, a mundane machine. Tests a_machine_keeps_a_responsibility_that_costs_its_duty, a_machine_keeps_a_ritual_whose_reason_is_forgotten, a_mundane_machine_has_no_invented_story. Evidence docs/evidence/machines-duty.txt (held).
 Step 5 - persistence. Test machines_keep_their_routine_across_a_reload. Evidence docs/evidence/machines-reload.txt (held).
 Still 21: docs/evidence/21-machines-ritual.png, the sweeper on the square by the intake door.
+Conversations (:1367, no acceptance line): test machines_talk_and_change_what_they_do_next; evidence docs/evidence/machines-conversations.txt (held); still docs/evidence/22-machines-talk.png.

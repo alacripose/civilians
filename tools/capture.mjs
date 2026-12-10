@@ -41,6 +41,8 @@ const SHOTS = [
   // Phase 3: a machine at work, after twenty seconds of its own routine (`:1359`).
   { name: 'machines', file: '20-machines.png', query: '?shot=machine-hall&hold=1200', ready: SHOT_READY },
   { name: 'machine-ritual', file: '21-machines-ritual.png', query: '?shot=machine-ritual', ready: SHOT_READY },
+  // Thirty steps is half a second: inside the exchange the porter and the sweeper are in.
+  { name: 'machine-talk', file: '22-machines-talk.png', query: '?shot=machine-talk&hold=30', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

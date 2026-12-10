@@ -763,6 +763,77 @@ fn machines_keep_their_routine_across_a_reload() {
 }
 
 #[test]
+fn machines_talk_and_change_what_they_do_next() {
+    // `:1367` Conversations is an objective with no acceptance line, so this test is written to the
+    // objective and to §10.5: `:717` machines communicate conversationally, `:719` styles are
+    // distinguishable, `:731` they sometimes initiate, `:735` silence carries meaning. No prose is
+    // written for it: an exchange is a topic code and a move code.
+    use civilians_core::machines::{Move, Style};
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    // The civilian stands in the intake hall, between the porter and the sweeper.
+    w.teleport(0.0, 0.0, 7.6, 0.0);
+    w.advance_unobserved(180.0);
+    for machine in &w.machines.list {
+        println!(
+            "{} {}: style {:?}, turns {}, agreements {}, talking {:.1} s",
+            machine.role.name(),
+            machine.name,
+            machine.style,
+            machine.talks,
+            machine.agreements,
+            machine.talking
+        );
+    }
+    for exchange in w.machines.log.iter().take(6) {
+        println!(
+            "{:>6.1} s: {} -> {:?} about {:?}, reply {:?}, adopted {:?}",
+            exchange.at, exchange.speaker, exchange.listener, exchange.topic, exchange.reply, exchange.adopted
+        );
+    }
+    println!("exchanges recorded: {}", w.machines.log.len());
+    assert!(!w.machines.log.is_empty(), "no machine ever spoke");
+    assert!(
+        w.machines.log.iter().any(|e| e.listener.is_some()),
+        "no machine spoke to another machine"
+    );
+    let styles: Vec<Style> = w.machines.list.iter().map(|m| m.style).collect();
+    let distinct = styles
+        .iter()
+        .enumerate()
+        .filter(|(i, s)| !styles[..*i].contains(s))
+        .count();
+    println!("distinguishable styles: {distinct} of {}", styles.len());
+    assert_eq!(distinct, 3, "the conversational styles are not distinguishable");
+    let agreed: Vec<_> = w
+        .machines
+        .log
+        .iter()
+        .filter(|e| e.reply == Move::Agree && e.adopted.is_some())
+        .collect();
+    assert!(
+        !agreed.is_empty(),
+        "no exchange changed the listener's next stop: {:?}",
+        w.machines.log
+    );
+    assert!(
+        agreed.iter().all(|e| e.adopted.is_some()),
+        "an agreement recorded no adopted stop"
+    );
+    assert!(
+        w.machines.list.iter().any(|m| m.agreements > 0),
+        "no machine counts an agreement"
+    );
+    assert!(
+        w.machines.log.iter().any(|e| e.listener.is_none()),
+        "no machine spoke to the civilian beside it"
+    );
+}
+
+#[test]
 fn a_machine_opens_a_route_the_civilian_opens_and_not_one_that_is_shut() {
     let mut w = world();
     let shut = {

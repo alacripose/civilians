@@ -133,8 +133,11 @@ const SHOTS: Record<string, Shot> = {
   // A machine at work in the machine hall. The shot is held long enough for the porter to walk
   // its route in, because a machine that stood still would prove nothing. `:1359`.
   'machine-hall': { pos: [-3.0, 0.0, -4.4], yaw: 3.1416, pitch: -0.02, crouch: false },
-  // The sweeper on the square she keeps, with no reason left to keep it: `:1367`.
+  // The sweeper on the square she keeps, with no reason left to keep it: `:1378`.
   'machine-ritual': { pos: [2.8, 0.0, 9.6], yaw: 3.1416, pitch: -0.06, crouch: false },
+  // Two machines turned to each other at the intake door: the exchange starts a fifth of a second
+  // in, so the still is taken early enough to catch it. `:1367` Conversations.
+  'machine-talk': { pos: [5.0, 0.0, 11.2], yaw: 3.34, pitch: -0.08, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";

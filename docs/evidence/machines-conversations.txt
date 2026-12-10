@@ -1,0 +1,13 @@
+Phase 3 objective :1367 Conversations. No acceptance line exists for it, so the test is written to the objective and to section 10.5 (:717, :719, :731, :735).
+Probe: cargo test --release --test probe machines_talk_and_change_what_they_do_next
+Civilian standing in the intake hall between the porter and the sweeper, 180 s, no input.
+porter Vesna: style Brief, turns 6, agreements 2
+fitter Oskar: style Reluctant, turns 0 (it knows nobody to talk to)
+sweeper Tamsin: style Incomplete, turns 3 (it breaks off)
+exchanges recorded 6; distinguishable styles 3 of 3
+140.0 s: 2 -> Some(0) about Floor, reply Agree, adopted [0.0, 0.0, -5.0]
+160.0 s: 2 -> Some(0) about Floor, reply Agree, adopted [0.0, 0.0, 2.0]
+The porter goes to the place the sweeper named before its own next stop: the exchange changes what it does next.
+47.0 s, 102.5 s, 180.0 s: a machine addresses the civilian and gets no reply (:735 silence).
+No prose: an exchange is a topic code, a move code and a place. The family writer is not reachable from this machine (no prose-fundamentals checkout on disk), so no words are written for any in-world text.
+Still: docs/evidence/22-machines-talk.png, the porter and the sweeper together at the intake door, taken from the local build of this commit.

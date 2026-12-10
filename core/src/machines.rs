@@ -103,8 +103,69 @@ impl std::fmt::Debug for Ritual {
     }
 }
 
+/// How a machine talks, not what it says. `:719` asks for distinguishable conversational styles
+/// and `:721`-`:727` names them: brief and occupational, reluctant, incomplete. The style is a
+/// code, not a sentence: no prose is written here, so the game holds no invented words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Style {
+    /// One short turn, then back to work: brief and occupational, `:724`.
+    Brief,
+    /// Says nothing until it trusts the other machine: reluctant, `:725`.
+    Reluctant,
+    /// Starts, then breaks off and walks: incomplete and interrupted, `:726`-`:727`.
+    Incomplete,
+}
+
+/// What an exchange is about. Ordinary work, never the central mystery, `:733`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Topic {
+    Route,
+    Valve,
+    Floor,
+}
+
+/// What the listener did with the speaker's turn. `:728` a reply can be misunderstood, so a
+/// refusal is a real answer and not an error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Move {
+    Ask,
+    Agree,
+    Refuse,
+    Interrupt,
+}
+
+/// One exchange, recorded so a conversation can be tested and drawn. There is no text in it: a
+/// topic code, a move code and the place. `:1367` Conversations, `:717`-`:737`.
+#[derive(Clone, Copy, Debug)]
+pub struct Exchange {
+    /// The machines' own clock, in seconds.
+    pub at: f64,
+    pub speaker: u32,
+    /// The listener, or `None` when the machine spoke to the civilian: `:735` the civilian's
+    /// silence is part of the exchange.
+    pub listener: Option<u32>,
+    pub topic: Topic,
+    pub reply: Move,
+    /// The place the listener took over when it agreed, if it agreed.
+    pub adopted: Option<[f64; 3]>,
+    pub place: [f64; 3],
+}
+
 #[derive(Clone, Debug)]
 pub struct Machine {
+    /// How it talks. `:719`.
+    pub style: Style,
+    /// Seconds the machines' own clock had run when it last spoke.
+    pub since_talk: f64,
+    /// Seconds left in the exchange it is in, for the drawn posture.
+    pub talking: f64,
+    /// Turns it has taken and turns another machine agreed to.
+    pub talks: u32,
+    pub agreements: u32,
+    /// A place another machine named and this one agreed to see first: the next action changed by
+    /// a conversation. Cleared when it arrives; not part of the save, so a reload drops a pending
+    /// detour and keeps the route.
+    pub detour: Option<[f64; 3]>,
     /// The job it was given. `:1361`.
     pub duty: &'static str,
     /// The responsibility it keeps that the job does not cover, if it has one. `:1377`.
@@ -157,7 +218,18 @@ impl Machine {
             Role::Fitter => "keeps the pumps and the pipes running",
             Role::Sweeper => "sweeps the floors of its district",
         };
+        let style = match role {
+            Role::Porter => Style::Brief,
+            Role::Fitter => Style::Reluctant,
+            Role::Sweeper => Style::Incomplete,
+        };
         Self {
+            style,
+            since_talk: 1.0e9,
+            talking: 0.0,
+            talks: 0,
+            agreements: 0,
+            detour: None,
             duty,
             personal: None,
             ritual: None,
@@ -180,6 +252,9 @@ impl Machine {
     }
 
     pub fn destination(&self) -> [f64; 3] {
+        if let Some(place) = self.detour {
+            return place;
+        }
         self.stops
             .get(self.heading_for)
             .copied()
@@ -191,6 +266,12 @@ impl Machine {
 #[derive(Clone, Debug, Default)]
 pub struct Machines {
     pub list: Vec<Machine>,
+    /// Exchanges the machines have had, newest last. Bounded, because a log that grows without a
+    /// limit is a leak; the newest sixty-four are the ones a test can read.
+    pub log: Vec<Exchange>,
+    /// The machines' own clock, in seconds. `world.time` jumps when the civilian is away, so the
+    /// machines keep their own count and a cooldown stays a cooldown.
+    pub clock: f64,
 }
 
 impl Machines {
@@ -199,6 +280,8 @@ impl Machines {
     /// `:1363` destinations.
     pub fn facility() -> Self {
         let mut machines = Self {
+            log: Vec::new(),
+            clock: 0.0,
             list: vec![
                 Machine::new(
                     0,
@@ -291,7 +374,10 @@ impl Machines {
     /// same geometry: a machine that meets a closed door waits, and it does not pass through a
     /// wall to keep its timetable.
     pub fn tick(&mut self, world: &crate::world::World, dt: f64) {
+        self.clock += dt;
         for machine in &mut self.list {
+            machine.since_talk += dt;
+            machine.talking = (machine.talking - dt).max(0.0);
             // The rest of the loop is below; the block is kept flat so the borrow stays simple.
             if machine.wait > 0.0 {
                 machine.wait = (machine.wait - dt).max(0.0);
@@ -335,7 +421,11 @@ impl Machines {
                         machine.wait += 1.5;
                     }
                 }
-                machine.heading_for = (machine.heading_for + 1) % machine.stops.len().max(1);
+                // A place another machine named is done once: arriving clears it and the route
+                // carries on from the stop it was heading for, `:1367`.
+                if machine.detour.take().is_none() {
+                    machine.heading_for = (machine.heading_for + 1) % machine.stops.len().max(1);
+                }
                 continue;
             }
             let step = (MACHINE_SPEED * dt).min(distance);
@@ -373,6 +463,134 @@ impl Machines {
         // Memory becomes relationship after the walk, not during it: a machine that stopped to
         // socialise would not be working, and `:1376` asks it to disagree and keep working.
         self.relate();
+        self.converse(world);
+    }
+
+    /// A machine that meets another machine, or the civilian, talks. `:1367` Conversations, with
+    /// `:731` machines sometimes initiating and `:737` dialogue never replacing exploration: an
+    /// exchange is short, it happens where the work already is, and it changes the next stop or
+    /// nothing at all. No words are written: a topic code and a move code are the whole content.
+    pub fn converse(&mut self, world: &crate::world::World) {
+        // The civilian's feet, so a machine can address the person in front of it.
+        let civilian = world.body.motion.feet;
+        let mut fresh: Vec<Exchange> = Vec::new();
+        let count = self.list.len();
+        for i in 0..count {
+            for j in (i + 1)..count {
+                let (ax, az, ay) = (self.list[i].feet[0], self.list[i].feet[2], self.list[i].feet[1]);
+                let (bx, bz, by) = (self.list[j].feet[0], self.list[j].feet[2], self.list[j].feet[1]);
+                let gap = ((ax - bx).powi(2) + (az - bz).powi(2)).sqrt();
+                if gap > 2.5 || (ay - by).abs() > 1.0 {
+                    continue;
+                }
+                if self.list[i].talking > 0.0 || self.list[j].talking > 0.0 {
+                    continue;
+                }
+                if self.list[i].since_talk < 20.0 || self.list[j].since_talk < 20.0 {
+                    continue;
+                }
+                // Whoever has spoken less takes the turn, so a pair alternates; on a tie the lower
+                // id speaks. Deterministic on purpose: a conversation that depends on float noise
+                // cannot be tested.
+                let speaker = if self.list[i].talks <= self.list[j].talks { i } else { j };
+                let listener = if speaker == i { j } else { i };
+                // Reluctant says nothing to a machine it does not know yet (`:725`), and that
+                // silence is the meaning, not a missing line.
+                let regard = self.list[listener]
+                    .knows
+                    .iter()
+                    .find(|(id, _)| *id == self.list[speaker].id)
+                    .map(|(_, affinity)| *affinity)
+                    .unwrap_or(0);
+                if self.list[speaker].style == Style::Reluctant && regard < 2 {
+                    continue;
+                }
+                let topic = match self.list[speaker].role {
+                    Role::Porter => Topic::Route,
+                    Role::Fitter => Topic::Valve,
+                    Role::Sweeper => Topic::Floor,
+                };
+                // The place the speaker named, if it is worth naming: where the speaker is going.
+                let named = self.list[speaker].destination();
+                let (reply, adopted) = match self.list[listener].style {
+                    // A brief machine takes the place and gets on with it.
+                    Style::Brief => (Move::Agree, Some(named)),
+                    // A reluctant machine agrees only once it knows the speaker.
+                    Style::Reluctant if regard >= 2 => (Move::Agree, Some(named)),
+                    // An incomplete machine breaks off the exchange instead of answering.
+                    Style::Incomplete => (Move::Interrupt, None),
+                    Style::Reluctant => (Move::Refuse, None),
+                };
+                if let Some(place) = adopted {
+                    // The listener goes there before its own next stop: the conversation changes
+                    // what it does next, `:1367`.
+                    self.list[listener].detour = Some(place);
+                    self.list[listener].agreements += 1;
+                }
+                if reply == Move::Refuse {
+                    self.list[listener].disagreements += 1;
+                }
+                // The two turn to each other, and the turn lasts as long as the style allows.
+                let turn = |dx: f64, dz: f64| dz.atan2(dx);
+                self.list[listener].facing = turn(ax - bx, az - bz);
+                self.list[speaker].facing = turn(bx - ax, bz - az);
+                let length = match self.list[speaker].style {
+                    Style::Brief => 3.0,
+                    Style::Reluctant => 2.0,
+                    Style::Incomplete => 1.5,
+                };
+                self.list[speaker].talking = length;
+                self.list[listener].talking = length;
+                self.list[speaker].talks += 1;
+                self.list[listener].talks += 1;
+                self.list[speaker].since_talk = 0.0;
+                self.list[listener].since_talk = 0.0;
+                fresh.push(Exchange {
+                    at: self.clock,
+                    speaker: self.list[speaker].id,
+                    listener: Some(self.list[listener].id),
+                    topic,
+                    reply,
+                    adopted,
+                    place: self.list[speaker].feet,
+                });
+            }
+        }
+        // And a machine standing beside the civilian says something to the person, `:731`. The
+        // civilian is not a machine and gets no reply: `:735`.
+        for machine in &mut self.list {
+            let gap = ((machine.feet[0] - civilian[0]).powi(2)
+                + (machine.feet[2] - civilian[2]).powi(2))
+            .sqrt();
+            if gap > 2.2 || machine.talking > 0.0 || machine.since_talk < 20.0 {
+                continue;
+            }
+            let topic = match machine.role {
+                Role::Porter => Topic::Route,
+                Role::Fitter => Topic::Valve,
+                Role::Sweeper => Topic::Floor,
+            };
+            machine.talking = 3.0;
+            machine.talks += 1;
+            machine.since_talk = 0.0;
+            machine.facing = (civilian[2] - machine.feet[2]).atan2(civilian[0] - machine.feet[0]);
+            fresh.push(Exchange {
+                at: self.clock,
+                speaker: machine.id,
+                listener: None,
+                topic,
+                reply: Move::Ask,
+                adopted: None,
+                place: machine.feet,
+            });
+        }
+        for exchange in fresh {
+            self.log.push(exchange);
+        }
+        let excess = self.log.len().saturating_sub(64);
+        if excess > 0 {
+            self.log.drain(0..excess);
+        }
     }
 
     /// Read the memories into relationships. Two machines that have worked the same place know
