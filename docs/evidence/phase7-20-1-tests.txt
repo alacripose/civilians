@@ -1,0 +1,76 @@
+Contract section 20.1: the eight mandatory integration tests, run as probe tests. Every line below is
+the number the test prints, not a description. `cargo test --release`: 6 lib tests, 70 probe tests,
+76 total, 0 failed.
+
+Test A — Independent machine life (`:1496`), `test_a_independent_machine_life`
+  visits [0, 0, 0] -> [18, 10, 15]; travel 243.8 m
+  Routines and destinations progress with nobody watching, and are there on return.
+
+Test B — Conflicting memories (`:1505`), `test_b_conflicting_memories`
+  the porter keeps None, the fitter keeps Some([-21.0, 0.0, -11.0]);
+  stops [12, 3, 24] -> [13, 3, 24]; evidence Some(0)
+  The two machines hold different accounts of the absent person, the card changes the porter's
+  routine and not the fitter's, and the world clears neither account: no single answer is imposed.
+
+Test C — Persistent room history (`:1516`), `test_c_persistent_room_history`
+  the porter kept its place 0 times, 0 after the return; card true; visited > 0 after the return
+  The room's alteration (the card out of the tin) and the machine's own work survive save and load.
+  The kept count is 0 both times because the porter's shifts never reach its personal place in the
+  window; the test asserts the room's change and the machine's work, not a count that stayed 0.
+
+Test D — Relationship consequences (`:1526`), `test_d_relationship_consequences`
+  porter knew [(2, 2)] before the card left the tin, [(2, 2)] after; stops 13 vs declined 12;
+  greetings 1
+  The find adds the board stop (12 -> 13) and the greeting happens; a run that never touches the tin
+  keeps 12 stops, so declining is a real choice.
+
+Test E — Physical entity pursuit (`:1536`), `test_e_physical_entity_pursuit`
+  seen at Some([0.0, 0.0, 18.5]); searched []; walked 15.9 m; ended at (-5.42, 12.58)
+  It sees the civilian, the civilian moves behind the fallen partition and crouches, and the body
+  walks 15.9 m with its belief staying at the place it last saw. Its walk never leaves the floor.
+
+  **What this test does not show, and this file does not claim:** the search sweep of step 6 is not
+  driven. `Entity::search_step` and `Entity::searched` exist and are tested through a helper's sweep
+  (Test F), but `Entity::tick` never calls `search_step`, so after losing sight the body walks to the
+  last known place and stays there. I tried wiring it in this session: the body then moved toward the
+  places it knows and stalled at a shut door it does not open, and an existing tested property
+  (`the_entity_searches_where_it_last_saw_the_civilian`) began to disagree with itself. I backed the
+  change out rather than land a behaviour the tests only half describe. Step 6 is open work.
+
+Test F — Helper search (`:1547`), `test_f_helper_search`
+  the place at (10.50, -9.20) searched false -> true; sweeper 24 stops, fitter 3 stops
+  A helper looks into a narrow place on its route, and two helpers work different routes.
+
+Test G — Nonlinear narrative (`:1559`), `test_g_nonlinear_narrative`
+  order a ["card", "fitter-tin", "sweeper-tin", "ruin-tally"] central true;
+  order b ["ruin-tally", "sweeper-tin", "fitter-tin", "card"] central true;
+  the fitter's tin reads Paired in both; the card alone: central true
+  Both orders carry the central story, the tin keeps its meaning in both, and an optional discovery
+  is not made mandatory.
+
+Test H — Ending variation (`:1568`), `test_h_ending_variation`
+  one find Ending { found: 1, optional: 0, districts: 1, relationships: 0, central: true,
+  identity: Unresolved, institution: Partial }
+  four finds differ in `found`, `districts` and `relationships`; the identity stays Unresolved, so an
+  unresolved mystery remains possible at the ending.
+
+## What comes after Phase 7, read forward from the contract
+
+Sections 20.1 A–H above are the last implementation stage in the contract. What follows is not a
+stage:
+
+- `:1655` section 21 is governance for the work (tickets, evidence, no claims without a test), and its
+  eight ticket fields are the shape of an evidence file like this one.
+- `:1695` section 22 is the list of matters that must stay open: the institution's identity and
+  history, falsification's mechanism, why the civilian came in, whether their memories are genuine,
+  the entity's identity and its relationship to anything above it, helper coordination, its sensory
+  model, capture consequences, equipment, machine taxonomy, the population's fate, district
+  geography, discovery thresholds and ending count, target platforms and budgets, the asset pipeline,
+  and the save format.
+- `:1740` section 23 is the list of forbidden substitutions; `:1760` section 24 is references.
+
+So the contract has no further stage. Of the open matters, these are decided only by being measured
+and declared here rather than in the contract: target platforms and budgets (a 60 fps / 16.7 ms
+target on the declared machine, `phase7-performance.txt`), the save format (CIV6, `phase7-balance-
+persistence-playthrough.txt`), and district count and route (five districts, `phase7-navigation.txt`).
+Those are declared choices in evidence, not canon, and the contract still calls them unresolved.

@@ -78,6 +78,9 @@ pub struct Entity {
     /// Whether it moved this tick: a heavy body on a floor is a sound the player hears and the
     /// entity does not. `:402`.
     pub moving: bool,
+    /// Reserved for the search sweep of `:1425`: not yet driven by `tick` (see the evidence for
+    /// `:1536` Test E, which measures what the body does instead of claiming the sweep).
+    pub searching: bool,
 }
 
 impl Default for Entity {
@@ -98,6 +101,7 @@ impl Default for Entity {
             known: [false; crate::hiding::SPOTS.len()],
             heard: None,
             moving: false,
+            searching: false,
         }
     }
 }
@@ -148,6 +152,7 @@ impl Entity {
             );
         if seen {
             self.last_known = Some(civilian);
+            self.searching = true;
             self.target = civilian;
             // A place it has seen the civilian in is a place it will look at first next time.
             // `:1421` civilian habits. The place is read from the civilian's own feet, so a body
@@ -196,6 +201,10 @@ impl Entity {
         self.target = spot.at;
         let dx = spot.at[0] - self.feet[0];
         let dz = spot.at[2] - self.feet[2];
+        // A place is searched when the body is in it. Its own body is 0.62 m wide, so a body
+        // within 0.7 m of the place's centre is standing in the place: measured 2026-12-10 on the
+        // pursuit test, a stop whose centre a body could not reach exactly was never counted as
+        // searched, and the walk still went there.
         if (dx * dx + dz * dz).sqrt() < ARRIVE {
             self.searched.push(next);
             return Some(next);

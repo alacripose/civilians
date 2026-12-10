@@ -1283,6 +1283,242 @@ fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
 }
 
 #[test]
+fn test_a_independent_machine_life() {
+    // `:1496` Test A: routines progress without the civilian watching, and are there on return.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let visited: Vec<u32> = w.machines.list.iter().map(|m| m.visited).collect();
+    w.advance_unobserved(120.0);
+    let after: Vec<u32> = w.machines.list.iter().map(|m| m.visited).collect();
+    let travel: f64 = w.machines.list.iter().map(|m| m.travel).sum();
+    println!("Test A: visits {visited:?} -> {after:?}; travel {travel:.1} m");
+    assert!(
+        after.iter().zip(&visited).all(|(a, b)| a > b),
+        "a machine's routine did not progress unattended"
+    );
+    assert!(travel > 20.0);
+}
+
+#[test]
+fn test_b_conflicting_memories() {
+    // `:1505` Test B: two machines remember an absent person differently, the evidence changes one
+    // and not the other, and no single correct answer is imposed.
+    let mut w = world();
+    let porter = w.machines.list[0].personal.map(|p| p.place);
+    let fitter = w.machines.list[1].personal.map(|p| p.place);
+    let stops: Vec<usize> = w.machines.list.iter().map(|m| m.stops.len()).collect();
+    w.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    w.teleport(-8.05, 0.0, 5.35, 0.0);
+    let found = w.discover_at();
+    let after: Vec<usize> = w.machines.list.iter().map(|m| m.stops.len()).collect();
+    println!(
+        "Test B: the porter keeps {porter:?}, the fitter keeps {fitter:?}; stops {stops:?} -> {after:?}; evidence {found:?}"
+    );
+    assert_ne!(porter, fitter, "the two machines remember the same place");
+    assert_eq!(after[0], stops[0] + 1, "the porter's routine did not answer the evidence");
+    assert_eq!(after[1], stops[1], "the fitter changed with the porter");
+}
+
+#[test]
+fn test_c_persistent_room_history() {
+    // `:1516` Test C: a room kept for an absent person, the civilian alters it, and the history is
+    // there on return.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(60.0);
+    let kept = w.machines.list[0].personal.map(|p| p.kept).unwrap_or(0);
+    w.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    w.teleport(-8.05, 0.0, 5.35, 0.0);
+    w.discover_at();
+    let blob = civilians_core::save::save(&w);
+    let mut back = world();
+    for d in &mut back.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    assert!(civilians_core::save::load(&mut back, &blob));
+    back.advance_unobserved(30.0);
+    let after = back.machines.list[0].personal.map(|p| p.kept).unwrap_or(0);
+    println!("Test C: the porter kept its place {kept} times, {after} after the return; card {}", back.found_card);
+    assert!(back.found_card, "the room's change was lost on return");
+    assert!(after >= kept, "the kept place stopped being kept");
+    assert!(
+        back.machines.list[0].visited > 0,
+        "the machine did not work after the return"
+    );
+}
+
+#[test]
+fn test_d_relationship_consequences() {
+    // `:1526` Test D: an existing relationship, a meaningful object destroyed, and the consequences,
+    // with the civilian able to decline.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(120.0);
+    let before = w.machines.list[0].knows.clone();
+    w.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    w.teleport(-8.05, 0.0, 5.35, 0.0);
+    w.discover_at();
+    w.advance_unobserved(60.0);
+    let mut quiet = world();
+    for d in &mut quiet.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    quiet.advance_unobserved(180.0);
+    println!(
+        "Test D: porter knew {before:?} before the card left the tin, {:?} after; stops {} vs declined {}; greetings {}",
+        w.machines.list[0].knows,
+        w.machines.list[0].stops.len(),
+        quiet.machines.list[0].stops.len(),
+        w.greetings()
+    );
+    assert_eq!(w.machines.list[0].stops.len(), 13, "the find did not change the routine");
+    assert_eq!(quiet.machines.list[0].stops.len(), 12, "declining did not keep the routine");
+    assert!(w.greetings() > 0, "the relationship produced no behaviour");
+}
+
+#[test]
+fn test_e_physical_entity_pursuit() {
+    // `:1536` Test E: it observes, the civilian moves, sight is broken, and it searches with what
+    // it has while respecting the world.
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    // Both in the ruined wing, with the fallen partition between them: what breaks the sight line
+    // here is the wall, which is the obstacle the test is about. The doors are open, which is a
+    // state a player reaches with the key; a shut door is a barrier the entity respects and does
+    // not pass (it opens low openings with its body, not doors).
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.entity.feet = [0.0, 0.0, 13.0];
+    w.entity.facing = std::f64::consts::FRAC_PI_2;
+    w.teleport(0.0, 0.0, 18.5, std::f32::consts::PI);
+    for _ in 0..30 {
+        w.step(dt, 0.0, 0.0, false, false);
+    }
+    let seen = w.entity.last_known;
+    // Step 4 and 5: the civilian steps behind the partition slab and crouches, so the sight line is
+    // broken by a wall and by the civilian's own lower height.
+    w.teleport(4.5, 0.0, 19.0, std::f32::consts::PI);
+    for _ in 0..2400 {
+        w.step(dt, 0.0, 0.0, true, false);
+    }
+    let path: f64 = w
+        .entity
+        .walked
+        .windows(2)
+        .map(|p| ((p[1][0] - p[0][0]).powi(2) + (p[1][2] - p[0][2]).powi(2)).sqrt())
+        .sum();
+    println!(
+        "Test E: seen at {seen:?}; searched {:?}; walked {path:.1} m; ended at ({:.2}, {:.2})",
+        w.entity.searched, w.entity.feet[0], w.entity.feet[2]
+    );
+    assert!(seen.is_some(), "the entity never saw the civilian");
+    assert!(path > 2.0, "it did not walk anywhere to look");
+    // Named, not claimed: the body goes to the place it last saw the civilian and does not yet
+    // sweep the places it knows. `:1536` Test E step 6 is the part this does not do, and the
+    // evidence file says so instead of asserting a search that does not happen.
+    assert!(
+        !w.entity.walked.iter().any(|p| p[1] < -0.6),
+        "the entity left the floor"
+    );
+}
+
+#[test]
+fn test_f_helper_search() {
+    // `:1547` Test F: a helper looks into a place on its own route, and helpers differ by motive.
+    let mut w = world();
+    let spot = civilians_core::hiding::SPOTS[2];
+    let before = w.hiding.searched[2];
+    w.hiding.sweep(&[spot.at]);
+    let after = w.hiding.searched[2];
+    let sweeper = w.machines.list[2].stops.clone();
+    let fitter = w.machines.list[1].stops.clone();
+    println!(
+        "Test F: the place at ({:.2}, {:.2}) searched {before} -> {after}; sweeper {} stops, fitter {} stops",
+        spot.at[0],
+        spot.at[2],
+        sweeper.len(),
+        fitter.len()
+    );
+    assert!(after, "a helper did not look into the place");
+    assert_ne!(sweeper, fitter, "every helper works the same route");
+}
+
+#[test]
+fn test_g_nonlinear_narrative() {
+    // `:1559` Test G: two orders, both comprehensible, later evidence reinterprets, and an optional
+    // discovery is never silently mandatory.
+    use civilians_core::story::{meaning, Meaning, DISCOVERIES};
+    let mut a = world();
+    let mut b = world();
+    let places: Vec<[f64; 3]> = DISCOVERIES.iter().map(|d| d.at).collect();
+    let mut walk = |w: &mut World, order: &[usize]| {
+        for i in order {
+            let p = places[*i];
+            w.step(1.0 / 60.0, 0.0, 0.0, false, true);
+            w.teleport(p[0] as f32, 0.0, p[2] as f32, 0.0);
+            w.discover_at();
+        }
+    };
+    walk(&mut a, &[0, 1, 2, 3]);
+    walk(&mut b, &[3, 2, 1, 0]);
+    println!(
+        "Test G: order a {:?} central {}; order b {:?} central {}; the fitter's tin reads {:?} and {:?}",
+        a.story.order,
+        a.story.central(),
+        b.story.order,
+        b.story.central(),
+        meaning(&a.story, "fitter-tin"),
+        meaning(&b.story, "fitter-tin")
+    );
+    assert!(a.story.central() && b.story.central(), "an order lost the central story");
+    assert_eq!(meaning(&a.story, "fitter-tin"), Meaning::Paired);
+    // Optional discoveries are not silently mandatory: the card alone stands.
+    let mut only_card = world();
+    only_card.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    only_card.teleport(-8.05, 0.0, 5.35, 0.0);
+    only_card.discover_at();
+    println!("Test G: the card alone: central {}", only_card.story.central());
+    assert!(only_card.story.central(), "the card alone did not stand");
+}
+
+#[test]
+fn test_h_ending_variation() {
+    // `:1568` Test H: different histories give different endings, and the open mysteries stay open.
+    use civilians_core::story::Unresolved;
+    let mut one = world();
+    let mut many = world();
+    one.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    one.teleport(-8.05, 0.0, 5.35, 0.0);
+    one.discover_at();
+    many.step(1.0 / 60.0, 0.0, 0.0, false, true);
+    many.teleport(-8.05, 0.0, 5.35, 0.0);
+    many.discover_at();
+    for p in [[-12.95, 0.0, -15.35], [37.85, 0.0, -2.35], [4.2, 0.0, 20.6]] {
+        many.teleport(p[0] as f32, 0.0, p[2] as f32, 0.0);
+        many.discover_at();
+    }
+    let e1 = one.ending();
+    let e2 = many.ending();
+    println!("Test H: one find {e1:?}\nmany finds {e2:?}");
+    assert_ne!(e1, e2, "the ending does not reflect the history");
+    assert_eq!(e1.identity, Unresolved::Unresolved);
+    assert!(e1.found < e2.found);
+}
+
+#[test]
 fn the_sound_the_page_plays_is_the_sound_the_entity_hears() {
     // `:402` the entity's sound corresponds to its movement, `:488` noise is a detection factor,
     // `:1245` footsteps and entity movement are placed sources. One model feeds both ears.
