@@ -65,6 +65,8 @@ const MAT_MAP = 9;
 const MAT_LAMP_SODIUM = 10;
 const MAT_LAMP_COOL = 11;
 const MAT_LAMP_RED = 12;
+const MAT_DOOR_PUMP = 13;
+const MAT_DOOR_FOUNDRY = 14;
 
 const MAT_COLOR: Record<number, number> = {
   [MAT_CONCRETE]: 0x5f666c,
@@ -77,6 +79,8 @@ const MAT_COLOR: Record<number, number> = {
   [MAT_RUINED]: 0x494540,
   [MAT_SIGN]: 0xe8e3d4,
   [MAT_MAP]: 0x9cb4c6,
+  [MAT_DOOR_PUMP]: 0x64b0a2,
+  [MAT_DOOR_FOUNDRY]: 0xc77f3f,
 };
 
 /// What a district's light gives: the panel colour, the light colour, its power and its reach.

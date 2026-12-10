@@ -441,6 +441,8 @@ fn each_district_carries_its_own_materials() {
         ("sodium light", MAT_LAMP_SODIUM),
         ("cold light", MAT_LAMP_COOL),
         ("red light", MAT_LAMP_RED),
+        ("pump door", MAT_DOOR_PUMP),
+        ("foundry door", MAT_DOOR_FOUNDRY),
     ] {
         println!("{name}: {}", count(mat));
         assert!(count(mat) > 0, "{name} absent");

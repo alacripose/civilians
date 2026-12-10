@@ -45,6 +45,9 @@ pub const MAT_MAP: u8 = 9;
 pub const MAT_LAMP_SODIUM: u8 = 10;
 pub const MAT_LAMP_COOL: u8 = 11;
 pub const MAT_LAMP_RED: u8 = 12;
+/// A district's door leaf, so the door is part of its vocabulary and not one shared colour.
+pub const MAT_DOOR_PUMP: u8 = 13;
+pub const MAT_DOOR_FOUNDRY: u8 = 14;
 
 /// Kept: the door's slide rate is this world's, not the movement's.
 pub const DOOR_SPEED: f32 = 1.7;

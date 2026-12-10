@@ -21,8 +21,8 @@
 
 use crate::world::{
     Brush, Door, World, KIND_DOOR, KIND_LADDER, KIND_LAMP, KIND_SOLID, MAT_CONCRETE, MAT_DOOR,
-    MAT_FOUNDRY, MAT_GRATE, MAT_LAMP, MAT_LAMP_COOL, MAT_LAMP_RED, MAT_LAMP_SODIUM, MAT_MAP,
-    MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
+    MAT_DOOR_FOUNDRY, MAT_DOOR_PUMP, MAT_FOUNDRY, MAT_GRATE, MAT_LAMP, MAT_LAMP_COOL, MAT_LAMP_RED,
+    MAT_LAMP_SODIUM, MAT_MAP, MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -45,10 +45,24 @@ pub struct Opening {
     pub bottom: f32,
     pub top: f32,
     pub door: bool,
+    /// The leaf's material: a district's door is part of its vocabulary, `:1343`.
+    pub door_mat: u8,
 }
 
 fn opening(side: Side, at: f32, width: f32, bottom: f32, top: f32, door: bool) -> Opening {
-    Opening { side, at, width, bottom, top, door }
+    Opening { side, at, width, bottom, top, door, door_mat: MAT_DOOR }
+}
+
+/// A door whose leaf carries the district's own material.
+fn district_door(
+    side: Side,
+    at: f32,
+    width: f32,
+    bottom: f32,
+    top: f32,
+    door_mat: u8,
+) -> Opening {
+    Opening { side, at, width, bottom, top, door: true, door_mat }
 }
 
 struct Level {
@@ -103,13 +117,14 @@ fn door_leaf(
     t1: f32,
     y0: f32,
     y1: f32,
+    mat: u8,
 ) {
     let mid = (t0 + t1) * 0.5;
     let (mn, mx) = match side {
         Side::N | Side::S => ([u0, y0, mid - 0.06], [u1, y1, mid + 0.06]),
         Side::W | Side::E => ([mid - 0.06, y0, u0], [mid + 0.06, y1, u1]),
     };
-    let _ = l.push(mn, mx, KIND_DOOR, MAT_DOOR);
+    let _ = l.push(mn, mx, KIND_DOOR, mat);
 }
 
 fn wall_with_openings(
@@ -147,7 +162,7 @@ fn wall_with_openings(
             wall_box(l, side, lo, hi, t0, t1, ot, y1, MAT_CONCRETE);
         }
         if o.door && ot > ob {
-            door_leaf(l, side, lo, hi, t0, t1, ob, ot);
+            door_leaf(l, side, lo, hi, t0, t1, ob, ot, o.door_mat);
         }
         cursor = hi;
     }
@@ -317,7 +332,7 @@ pub fn test_facility() -> World {
             opening(Side::S, 0.0, 1.6, 0.0, 2.4, true),
             opening(Side::E, -9.175, 0.85, 0.0, 1.15, false),
             // The pump house's door: a district behind its own door, `:1343`.
-            opening(Side::W, -9.0, 1.6, 0.0, 2.4, true),
+            district_door(Side::W, -9.0, 1.6, 0.0, 2.4, MAT_DOOR_PUMP),
             // A standing route to the stairwell. Measured 2026-12-10: with only the crawl duct
             // between them, a standing body could not reach the stairwell at all.
             opening(Side::E, -12.0, 1.6, 0.0, 2.4, true),
@@ -347,7 +362,7 @@ pub fn test_facility() -> World {
             opening(Side::W, -9.175, 0.85, 0.0, 1.15, false),
             opening(Side::E, -12.75, 1.4, 3.9, 6.1, true),
             // The foundry's door and the duct to its mezzanine, both on this wall.
-            opening(Side::E, -8.0, 1.6, 0.0, 2.4, true),
+            district_door(Side::E, -8.0, 1.6, 0.0, 2.4, MAT_DOOR_FOUNDRY),
             opening(Side::E, -10.6, 1.15, 3.85, 5.0, false),
             // The standing door from the machine hall, beside the crawl duct.
             opening(Side::W, -12.0, 1.6, 0.0, 2.4, true),
@@ -424,7 +439,7 @@ pub fn test_facility() -> World {
         [-7.0, 4.0, -4.0],
         &[Side::N, Side::S, Side::W, Side::E],
         &[
-            opening(Side::E, -9.0, 1.6, 0.0, 2.4, true),
+            district_door(Side::E, -9.0, 1.6, 0.0, 2.4, MAT_DOOR_PUMP),
             opening(Side::W, -9.0, 1.8, 0.0, 2.6, false),
         ],
         0.3,
@@ -489,7 +504,7 @@ pub fn test_facility() -> World {
         [41.0, 7.2, -4.0],
         &[Side::N, Side::S, Side::W, Side::E],
         &[
-            opening(Side::W, -8.0, 1.6, 0.0, 2.4, true),
+            district_door(Side::W, -8.0, 1.6, 0.0, 2.4, MAT_DOOR_FOUNDRY),
             opening(Side::W, -10.6, 1.15, 3.85, 5.0, false),
         ],
         0.3,
