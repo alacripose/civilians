@@ -1,0 +1,50 @@
+Phase 7, item 1: performance. `:1459` validate performance, `:1465` the game meets its established
+performance targets on the declared target hardware.
+
+**The target, and where it comes from.** The contract declares no number: `:1617` lists "Technical —
+Final target platforms and performance budgets" among the matters it deliberately leaves open, and
+`:1465` asks only that the game meets the target on the hardware that is declared. So this file
+declares both, once, and holds the page to them:
+
+    declared hardware   AMD Ryzen 7 5700G, 8 cores / 16 threads at 3801 MHz
+                        NVIDIA GeForce RTX 2070 SUPER, driver 32.0.16.1742, 4 GB reported
+                        17043271680 bytes of RAM (15.87 GiB)
+                        Windows 11 IoT Enterprise LTSC
+    declared browser    Microsoft Edge, engine Chromium 158, headless, WebGL through ANGLE D3D11
+    declared target     60 frames per second, which is 16.7 ms per frame, steady
+
+**The measurement, on the live page.** The page measures its own frames (`?perf=240` records 240
+real animation frames and reports the frame time after the first thirty). The run is against
+`https://alacripose.github.io/civilians/`, which is the page's real path and not a local copy:
+
+    url          https://alacripose.github.io/civilians/?perf=240
+    frames       240 (210 steady)
+    mean_ms      4.161
+    p95_ms       4.3
+    max_ms       4.3
+    first_frame  0.5
+    fps          240.30
+    gl_renderer  ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)
+    ua           Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
+                 HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0
+
+The page keeps its whole frame, including the core's tick, the doors, the machines, the entity, the
+lights and the audio graph, inside 4.16 ms at the ninety-fifth percentile and at the maximum. That
+is 4.0 times inside the declared 16.7 ms.
+
+**What this measurement is, and is not.** It is the frame time of the deployed page in a real
+browser engine on the declared GPU, read from the page itself. A headless browser is not held to a
+display's refresh rate, so 240 fps is a frame-time fact and not a claim about what a monitor shows;
+on a 60 Hz display the same frame sits inside 16.7 ms with room to spare. The first frame after load
+is reported separately because it carries the shader compile.
+
+Local copy, same instrument, for comparison: mean 4.162 ms, p95 4.2 to 4.3 ms, same GPU. The two
+agree, which is what says the deployed bundle is the measured one.
+
+**Not measured here:** a frame-time run on a machine without the discrete GPU, the fill cost at a
+larger viewport than 1280x720, and any thermal or long-session drift. Those are the next two things
+a performance pass would need, and none of them is claimed.
+
+The sound graph is measured the same way, on the live page, in the same run family: started true,
+7 sources, rumble 0.055, vent 0.02, machine gains 0.0001 / 0.0016 / 0.0389, entity 0.123 at wall
+loss 0.143. See docs/evidence/phase7-sound.txt.

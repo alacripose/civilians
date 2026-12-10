@@ -28,9 +28,10 @@ if (process.env.CIV_AUDIO) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  // The click goes to the canvas itself: the loading overlay sits over it, so a coordinate click
-  // lands on the overlay and never starts the audio.
-  await page.evaluate(() => document.querySelector('canvas')?.click());
+  // The click has to be a real one, because a browser only starts audio from a gesture. The lock
+  // overlay covers the canvas, so it is hidden first and the click then lands on the canvas.
+  await page.evaluate(() => document.querySelector('#lock')?.classList.add('hidden'));
+  await page.mouse.click(640, 360);
   await page.waitForTimeout(2000);
   const audio = await page.evaluate(() =>
     typeof window.__civAudio === 'function' ? window.__civAudio() : null,
