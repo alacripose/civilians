@@ -490,37 +490,44 @@ const MAP_DRAW: Record<string, () => THREE.Texture> = {
       c.fillRect(s * 0.78, s * 0.5, 6, s * 0.12);
     }),
 
-  // A door: painted steel, a kick plate, and the hazard band a doorway wears.
+  // A door: painted steel, a lap seam and wear. The hazard band is not in this map: a leaf's two
+  // faces are mirrored vertically, so a band painted into the map sits at the foot on one side of
+  // the wall and at the head on the other. The band is its own geometry, below.
   door: () =>
     paint(128, 163, (c, s, r) => {
       c.fillStyle = grey(238);
       c.fillRect(0, 0, s, s);
-      c.fillStyle = grey(216);
-      c.fillRect(0, s * 0.78, s, s * 0.22);
-      c.strokeStyle = grey(150, 0.6);
+      c.fillStyle = grey(226);
+      c.fillRect(s * 0.52, 0, s * 0.48, s);
+      c.strokeStyle = grey(160, 0.55);
       c.lineWidth = 2;
       c.beginPath();
-      c.moveTo(0, s * 0.78);
-      c.lineTo(s, s * 0.78);
+      c.moveTo(s * 0.52, 0);
+      c.lineTo(s * 0.52, s);
       c.stroke();
-      c.save();
-      c.beginPath();
-      c.rect(0, s * 0.86, s, s * 0.12);
-      c.clip();
-      for (let x = -s; x < s * 2; x += 24) {
-        c.fillStyle = grey(120, 0.55);
-        c.beginPath();
-        c.moveTo(x, s);
-        c.lineTo(x + 12, s * 0.86);
-        c.lineTo(x + 24, s * 0.86);
-        c.lineTo(x + 12, s);
-        c.closePath();
-        c.fill();
-      }
-      c.restore();
       for (let i = 0; i < 18; i++) {
         c.fillStyle = grey(150, 0.16 + r() * 0.2);
         c.fillRect(r() * s, r() * s, 2 + r() * 8, 1 + r() * 2);
+      }
+    }),
+
+  // A hazard band: diagonal stripes on a pale ground, worn through in patches.
+  chevron: () =>
+    paint(128, 199, (c, s) => {
+      c.fillStyle = grey(214, 0.85);
+      c.fillRect(0, 0, s, s);
+      c.fillStyle = grey(96, 0.9);
+      for (let x = -s; x < s * 2; x += 40) {
+        c.beginPath();
+        c.moveTo(x, s);
+        c.lineTo(x + 20, 0);
+        c.lineTo(x + 40, 0);
+        c.lineTo(x + 20, s);
+        c.closePath();
+        c.fill();
+      }
+      for (let i = 0; i < 40; i++) {
+        c.clearRect((i * 37) % s, (i * 53) % s, 3, 3);
       }
     }),
 
@@ -758,6 +765,27 @@ function floorPaint(recs: BrushRec[], add: Adder): void {
     const d = Math.abs(z2 - z1) || 0.12;
     plane(w, d === 0 ? 0.12 : d, (x1 + x2) / 2, (z1 + z2) / 2, 0.005, laneMat);
   }
+}
+
+/// The painted band at a door's foot: its own geometry, on both faces, so it is at the foot from
+/// either side of the wall.
+export function hazardBand(width: number): THREE.Group {
+  const group = new THREE.Group();
+  const material = new THREE.MeshLambertMaterial({
+    map: map('chevron'),
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  for (const side of [1, -1]) {
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.28), material);
+    band.position.z = side * 0.004;
+    if (side < 0) band.rotation.y = Math.PI;
+    group.add(band);
+  }
+  return group;
 }
 
 /// A district's mark, painted on its door: a square, a triangle, a circle. Abstract on purpose —

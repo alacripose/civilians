@@ -19,6 +19,7 @@ import {
   boxGeometry,
   buildDetail,
   doorMark,
+  hazardBand,
   ladderSurface,
   makeDust,
   makeEntity,
@@ -349,6 +350,15 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       if (axis === 'x') handle.position.set(size[0] * 0.32, -0.05, face + 0.03);
       else handle.position.set(face + 0.03, -0.05, size[2] * 0.32);
       mesh.add(handle);
+      // The band at the foot, on both faces and at the foot from either side (`:1234` a marking).
+      const stripe = hazardBand((axis === 'x' ? size[0] : size[2]) - 0.12);
+      stripe.position.set(
+        axis === 'x' ? 0 : face,
+        -size[1] / 2 + 0.2,
+        axis === 'x' ? face : 0,
+      );
+      if (axis === 'z') stripe.rotation.y = Math.PI / 2;
+      mesh.add(stripe);
       doors.push({
         brush: i,
         mesh,
