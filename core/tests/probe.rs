@@ -449,6 +449,82 @@ fn each_district_carries_its_own_materials() {
     }
 }
 
+// ---- Phase 4 — environmental narrative. `civilians_game_contract.md:1382`. ----
+//
+// `:1386` personal spaces, `:1387` institutional traces, `:1388` records, `:1389` contradictory
+// evidence, `:1390` persistent room changes, `:1391` optional discoveries, `:1392` revisitation,
+// `:1393` machine relationships tied to physical spaces. **No words are written into the world**:
+// the family writer is not reachable from this machine, so every space here carries objects and
+// no text, and a test fails if a personal space holds a sign material.
+
+#[test]
+fn each_machine_has_a_personal_space_with_its_own_belongings() {
+    // `:1386` Personal spaces, and `:1397` a location that carries history without an exposition
+    // scene: the room says who keeps it by what is in it, and nothing written is needed.
+    use civilians_core::world::{
+        MAT_MAP, MAT_PERSONAL_CLOTH, MAT_PERSONAL_TIN, MAT_PERSONAL_WOOD, MAT_SIGN, PERSONAL_SPACES,
+    };
+    let w = world();
+    for (i, (min, max)) in PERSONAL_SPACES.iter().enumerate() {
+        let inside: Vec<_> = w
+            .brushes
+            .iter()
+            .filter(|b| {
+                let cx = (b.min[0] + b.max[0]) * 0.5;
+                let cz = (b.min[2] + b.max[2]) * 0.5;
+                cx > min[0] && cx < max[0] && cz > min[2] && cz < max[2]
+            })
+            .collect();
+        let mut kinds: Vec<u8> = Vec::new();
+        let mut belongings = 0;
+        for brush in &inside {
+            if matches!(
+                brush.mat,
+                MAT_PERSONAL_WOOD | MAT_PERSONAL_CLOTH | MAT_PERSONAL_TIN
+            ) {
+                belongings += 1;
+                if !kinds.contains(&brush.mat) {
+                    kinds.push(brush.mat);
+                }
+            }
+        }
+        println!(
+            "personal space {i}: {} brushes inside, {belongings} belongings, {} kinds {:?}",
+            inside.len(),
+            kinds.len(),
+            kinds
+        );
+        assert!(
+            belongings >= 3,
+            "personal space {i} holds {belongings} belongings, not a room anyone keeps"
+        );
+        assert!(
+            kinds.len() >= 2,
+            "personal space {i} holds one kind of thing, so it says nothing about its keeper"
+        );
+        assert!(
+            inside.iter().all(|b| b.mat != MAT_SIGN && b.mat != MAT_MAP),
+            "personal space {i} carries institutional signage, which is a written word"
+        );
+    }
+}
+
+#[test]
+fn the_porter_s_personal_space_is_walkable_from_the_intake_hall() {
+    // A personal space that cannot be entered is a picture on a wall, so the door is walked.
+    let mut w = world();
+    w.teleport(-3.0, 0.0, 5.7, std::f32::consts::FRAC_PI_2); // forward = -x, into the alcove
+    walk(&mut w, 2.5, 1.0, 0.0, false);
+    let feet = w.body.motion.feet;
+    println!("walked into the alcove to {:?}", feet);
+    assert!(
+        feet[0] < -5.4,
+        "the alcove was not entered: x {:.2}",
+        feet[0]
+    );
+    assert!((feet[2] - 5.7).abs() < 1.2, "the walk left the doorway: z {:.2}", feet[2]);
+}
+
 // ---- Phase 3 — machine simulation. `civilians_game_contract.md:1356`. ----
 //
 // `:1360` identities, `:1361` roles, `:1362` routines, `:1363` destinations, `:1364` movement.

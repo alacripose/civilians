@@ -50,6 +50,25 @@ pub const MAT_LAMP_RED: u8 = 12;
 pub const MAT_DOOR_PUMP: u8 = 13;
 pub const MAT_DOOR_FOUNDRY: u8 = 14;
 
+// **Personal spaces.** `civilians_game_contract.md:1386` asks for personal spaces, and `:1397`
+// asks a location to carry history without an exposition scene. A place carries it with what is
+// in it: a bunk, a coat, a tin, a broom. These materials are the belongings, and no material here
+// is signage, because no words may be written into the world (`:1385`: none are invented).
+pub const MAT_PERSONAL_WOOD: u8 = 15;
+pub const MAT_PERSONAL_CLOTH: u8 = 16;
+pub const MAT_PERSONAL_TIN: u8 = 17;
+/// A low, warm light for a room somebody keeps for themselves.
+pub const MAT_LAMP_PERSONAL: u8 = 18;
+
+/// The floor of each personal space, in the order of the machines: the porter's alcove off the
+/// intake hall, the fitter's off the pump house, the sweeper's off the foundry. The regions are
+/// written here so a test reads the room the level built instead of guessing at it.
+pub const PERSONAL_SPACES: [([f32; 3], [f32; 3]); 3] = [
+    ([-8.9, 0.0, 4.7], [-5.1, 2.7, 6.7]),
+    ([-15.9, 0.0, -18.3], [-12.1, 2.7, -14.1]),
+    ([35.1, 0.0, -3.9], [38.9, 2.5, -0.1]),
+];
+
 /// Kept: the door's slide rate is this world's, not the movement's.
 pub const DOOR_SPEED: f32 = 1.7;
 /// How far the eye may be from a door's centre and still reach it, in metres.

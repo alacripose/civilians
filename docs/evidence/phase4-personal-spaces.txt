@@ -1,0 +1,10 @@
+Phase 4 step 1 - personal spaces. civilians_game_contract.md:1386, and acceptance :1397 (a location carries history without an exposition scene).
+Probe: cargo test --release --test probe each_machine_has_a_personal_space_with_its_own_belongings
+Probe: the_porter_s_personal_space_is_walkable_from_the_intake_hall
+personal space 0 (porter, west of the intake hall): 13 brushes inside, 4 belongings, 3 kinds [wood, cloth, tin]
+personal space 1 (fitter, north of the pump house): 14 brushes inside, 4 belongings, 3 kinds [wood, tin, cloth]
+personal space 2 (sweeper, south of the foundry): 14 brushes inside, 5 belongings, 3 kinds [wood, cloth, tin]
+walked into the porter's alcove to x -8.42, z 5.70: the room is reachable, not a picture
+Each space has its own low warm light (MAT_LAMP_PERSONAL) and no signage: the test fails if a sign or plan material sits inside.
+NO WORDS: the family writer is not reachable from this machine, so the space is built with objects only and carries no note, label or tally.
+Still: docs/evidence/23-personal-space.png, the porter's alcove from its doorway, taken from the local build of this commit.

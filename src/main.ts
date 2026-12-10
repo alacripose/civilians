@@ -72,6 +72,11 @@ const MAT_LAMP_COOL = 11;
 const MAT_LAMP_RED = 12;
 const MAT_DOOR_PUMP = 13;
 const MAT_DOOR_FOUNDRY = 14;
+// A personal space's belongings and its own low light. `:1386`.
+const MAT_PERSONAL_WOOD = 15;
+const MAT_PERSONAL_CLOTH = 16;
+const MAT_PERSONAL_TIN = 17;
+const MAT_LAMP_PERSONAL = 18;
 
 const MAT_COLOR: Record<number, number> = {
   [MAT_CONCRETE]: 0x5f666c,
@@ -86,6 +91,10 @@ const MAT_COLOR: Record<number, number> = {
   [MAT_MAP]: 0x9cb4c6,
   [MAT_DOOR_PUMP]: 0x64b0a2,
   [MAT_DOOR_FOUNDRY]: 0xc77f3f,
+  [MAT_PERSONAL_WOOD]: 0x8a6a45,
+  [MAT_PERSONAL_CLOTH]: 0x6f7c63,
+  [MAT_PERSONAL_TIN]: 0xb9b0a0,
+  [MAT_LAMP_PERSONAL]: 0xffd9a0,
 };
 
 /// What a district's light gives: the panel colour, the light colour, its power and its reach.
@@ -96,6 +105,8 @@ const LAMP_TONE: Record<number, LampTone> = {
   [MAT_LAMP_SODIUM]: { bulb: 0xffc76b, light: 0xffb45a, power: 9, range: 16 },
   [MAT_LAMP_COOL]: { bulb: 0xdfe9ff, light: 0xcfe0ff, power: 16, range: 24 },
   [MAT_LAMP_RED]: { bulb: 0xff8a76, light: 0xff6a52, power: 7, range: 12 },
+  // A room somebody keeps for themselves is lit low and warm, not like a working hall.
+  [MAT_LAMP_PERSONAL]: { bulb: 0xffd9a0, light: 0xffc27a, power: 6, range: 9 },
 };
 
 type DoorMesh = { brush: number; mesh: THREE.Mesh; axis: 'x' | 'z'; length: number; center: THREE.Vector3 };
@@ -138,6 +149,8 @@ const SHOTS: Record<string, Shot> = {
   // Two machines turned to each other at the intake door: the exchange starts a fifth of a second
   // in, so the still is taken early enough to catch it. `:1367` Conversations.
   'machine-talk': { pos: [5.0, 0.0, 11.2], yaw: 3.34, pitch: -0.08, crouch: false },
+  // The porter's alcove, west of the intake hall: a bunk, a coat, a tin, a stool, its own light.
+  'personal-space': { pos: [-4.3, 0.0, 5.75], yaw: -1.5708, pitch: -0.04, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";

@@ -22,7 +22,8 @@
 use crate::world::{
     Brush, Door, World, KIND_DOOR, KIND_LADDER, KIND_LAMP, KIND_SOLID, MAT_CONCRETE, MAT_DOOR,
     MAT_DOOR_FOUNDRY, MAT_DOOR_PUMP, MAT_FOUNDRY, MAT_GRATE, MAT_LAMP, MAT_LAMP_COOL, MAT_LAMP_RED,
-    MAT_LAMP_SODIUM, MAT_MAP, MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
+    MAT_LAMP_PERSONAL, MAT_LAMP_SODIUM, MAT_MAP, MAT_PERSONAL_CLOTH, MAT_PERSONAL_TIN,
+    MAT_PERSONAL_WOOD, MAT_PUMP, MAT_RUINED, MAT_SIGN, MAT_STEEL,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -306,6 +307,8 @@ pub fn test_facility() -> World {
         &[
             opening(Side::N, 0.0, 1.6, 0.0, 2.4, true),
             opening(Side::S, 0.0, 1.8, 0.0, 2.6, false),
+            // The porter's alcove, west of the hall and clear of the plan on the wall (`:1386`).
+            opening(Side::W, 5.7, 1.4, 0.0, 2.2, false),
         ],
         0.3,
         true,
@@ -441,6 +444,8 @@ pub fn test_facility() -> World {
         &[
             district_door(Side::E, -9.0, 1.6, 0.0, 2.4, MAT_DOOR_PUMP),
             opening(Side::W, -9.0, 1.8, 0.0, 2.6, false),
+            // The fitter's alcove, through the pump house's north wall (`:1386`).
+            opening(Side::N, -14.0, 1.4, 0.0, 2.2, false),
         ],
         0.3,
         [-24.0, -12.0, -18.0, -6.0],
@@ -506,6 +511,8 @@ pub fn test_facility() -> World {
         &[
             district_door(Side::W, -8.0, 1.6, 0.0, 2.4, MAT_DOOR_FOUNDRY),
             opening(Side::W, -10.6, 1.15, 3.85, 5.0, false),
+            // The sweeper's alcove, through the foundry's south wall (`:1386`).
+            opening(Side::S, 37.0, 1.4, 0.0, 2.2, false),
         ],
         0.3,
         [33.0, -12.0, 35.0, -10.0],
@@ -614,6 +621,64 @@ pub fn test_facility() -> World {
     lamp_with(&mut l, [2.5, 3.0, 20.0], MAT_LAMP_RED);
     lamp_with(&mut l, [-4.0, 3.0, 17.5], MAT_LAMP_RED);
     lamp_with(&mut l, [-30.0, 3.0, -9.0], MAT_LAMP_RED);
+
+    // ---- Phase 4: environmental narrative, starting with personal spaces. ----
+    // `contracts/civilians_game_contract.md:1382`, objectives from `:1386` Personal spaces.
+    // A personal space carries a history with what is in it, so `:1397` needs no exposition
+    // scene: a bunk, a coat, a tin, a broom, a low warm light of its own. **No words.** The
+    // family writer is not reachable from this machine, so no note, label or tally is invented;
+    // every personal material below is an object and no personal space carries signage.
+
+    // The porter's alcove, west of the intake hall.
+    room(
+        &mut l,
+        [-9.0, 0.0, 4.6],
+        [-5.0, 2.8, 6.8],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::E, 5.7, 1.4, 0.0, 2.2, false)],
+        0.3,
+        true,
+    );
+    slab(&mut l, [-8.6, 0.0, 4.9], [-7.6, 0.35, 6.5], MAT_PERSONAL_WOOD);
+    slab(&mut l, [-8.6, 0.35, 4.9], [-7.6, 0.5, 6.5], MAT_PERSONAL_CLOTH);
+    slab(&mut l, [-6.6, 0.0, 5.0], [-6.1, 0.45, 5.5], MAT_PERSONAL_TIN);
+    slab(&mut l, [-6.4, 0.0, 5.9], [-6.0, 0.45, 6.3], MAT_PERSONAL_WOOD);
+    slab(&mut l, [-7.2, 1.4, 4.62], [-6.8, 2.0, 4.78], MAT_PERSONAL_CLOTH);
+    lamp_with(&mut l, [-7.5, 2.6, 5.7], MAT_LAMP_PERSONAL);
+
+    // The fitter's alcove, north of the pump house.
+    room(
+        &mut l,
+        [-16.0, 0.0, -18.4],
+        [-12.0, 2.8, -14.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::S, -14.0, 1.4, 0.0, 2.2, false)],
+        0.3,
+        true,
+    );
+    slab(&mut l, [-15.6, 0.8, -17.8], [-12.4, 1.0, -16.4], MAT_PERSONAL_WOOD);
+    slab(&mut l, [-15.6, 0.0, -17.8], [-15.2, 0.8, -16.4], MAT_STEEL);
+    slab(&mut l, [-14.6, 1.1, -17.6], [-14.0, 1.5, -17.0], MAT_PERSONAL_TIN);
+    slab(&mut l, [-12.4, 1.4, -17.6], [-12.24, 2.0, -17.2], MAT_PERSONAL_CLOTH);
+    slab(&mut l, [-13.2, 0.0, -15.6], [-12.7, 0.4, -15.1], MAT_PERSONAL_TIN);
+    lamp_with(&mut l, [-14.0, 2.4, -16.2], MAT_LAMP_PERSONAL);
+
+    // The sweeper's alcove, south of the foundry.
+    room(
+        &mut l,
+        [35.0, 0.0, -4.0],
+        [39.0, 2.6, 0.0],
+        &[Side::N, Side::S, Side::W, Side::E],
+        &[opening(Side::N, 37.0, 1.4, 0.0, 2.2, false)],
+        0.3,
+        true,
+    );
+    slab(&mut l, [35.6, 0.0, -2.4], [35.8, 1.6, -2.2], MAT_PERSONAL_WOOD);
+    slab(&mut l, [35.5, 0.0, -2.6], [35.9, 0.15, -2.0], MAT_PERSONAL_CLOTH);
+    slab(&mut l, [38.2, 0.0, -3.2], [38.7, 0.5, -2.7], MAT_PERSONAL_TIN);
+    slab(&mut l, [37.0, 0.0, -1.2], [37.6, 0.12, -0.6], MAT_PERSONAL_CLOTH);
+    slab(&mut l, [36.2, 0.0, -0.9], [36.6, 0.45, -0.5], MAT_PERSONAL_WOOD);
+    lamp_with(&mut l, [37.0, 2.3, -1.6], MAT_LAMP_PERSONAL);
 
     let mut doors = Vec::new();
     for (i, b) in l.brushes.iter().enumerate() {

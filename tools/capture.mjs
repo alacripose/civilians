@@ -43,6 +43,8 @@ const SHOTS = [
   { name: 'machine-ritual', file: '21-machines-ritual.png', query: '?shot=machine-ritual', ready: SHOT_READY },
   // Thirty steps is half a second: inside the exchange the porter and the sweeper are in.
   { name: 'machine-talk', file: '22-machines-talk.png', query: '?shot=machine-talk&hold=30', ready: SHOT_READY },
+  // Phase 4 step 1: a personal space, told with objects and no words.
+  { name: 'personal-space', file: '23-personal-space.png', query: '?shot=personal-space', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;
