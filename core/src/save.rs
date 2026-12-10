@@ -27,7 +27,9 @@
 use crate::world::World;
 
 /// The magic carries the version, so a reader can refuse a blob it does not know.
-pub const MAGIC: &[u8; 4] = b"CIV1";
+/// `CIV2` adds the lamp states: a lighting change is part of the save, because
+/// `civilians_game_contract.md:1335` asks that it be persisted.
+pub const MAGIC: &[u8; 4] = b"CIV2";
 
 fn put_f32(out: &mut Vec<u8>, v: f32) {
     out.extend_from_slice(&v.to_le_bytes());
@@ -67,6 +69,10 @@ pub fn save(w: &World) -> Vec<u8> {
     for door in &w.doors {
         put_f32(&mut out, door.open);
         put_f32(&mut out, door.target);
+    }
+    out.extend_from_slice(&(w.lamps.len() as u32).to_le_bytes());
+    for lamp in &w.lamps {
+        out.push(u8::from(lamp.on));
     }
     out
 }
@@ -112,6 +118,19 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
         };
         doors.push((open, target));
     }
+    let Some(lamp_count) = bytes.get(at..at + 4) else {
+        return false;
+    };
+    let mut counted_lamps = [0u8; 4];
+    counted_lamps.copy_from_slice(lamp_count);
+    at += 4;
+    if u32::from_le_bytes(counted_lamps) as usize != w.lamps.len() {
+        return false;
+    }
+    let Some(lamp_states) = bytes.get(at..at + w.lamps.len()) else {
+        return false;
+    };
+    at += w.lamps.len();
     if at != bytes.len() {
         return false;
     }
@@ -125,6 +144,9 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
     for (door, (open, target)) in w.doors.iter_mut().zip(doors) {
         door.open = open;
         door.target = target;
+    }
+    for (lamp, state) in w.lamps.iter_mut().zip(lamp_states) {
+        lamp.on = *state != 0;
     }
     true
 }
@@ -206,5 +228,29 @@ mod tests {
         let feet = mine.body.motion.feet;
         assert!(!load(&mut mine, &blob), "a door count that does not match must be refused");
         assert_eq!(mine.body.motion.feet, feet);
+    }
+
+    /// `civilians_game_contract.md:1335`: a lamp has a state, the civilian changes it in the
+    /// world, and the change survives a reload.
+    #[test]
+    fn a_lamp_switch_turns_the_light_off_and_a_reload_keeps_it_off() {
+        let mut w = world();
+        // The lamp the fixture adds last is the one over the intake hall.
+        let idx = w.lamps.len() - 1;
+        let b = w.brushes[w.lamps[idx].brush];
+        let x = (b.min[0] + b.max[0]) * 0.5;
+        let z = (b.min[2] + b.max[2]) * 0.5;
+        // Stand under the switch: the eye is inside the reach of the lamp above it.
+        w.teleport(x, 0.0, z, 0.0);
+        w.step(0.016, 0.0, 0.0, false, false);
+        assert!(w.near_lamp >= 0, "the lamp above the body is in reach");
+        assert!(w.lamps[idx].on, "a lamp starts lit");
+        assert_eq!(w.interact(), 1000 + idx as i32, "the switch answers");
+        assert!(!w.lamps[idx].on, "the switch turned the lamp off");
+        let blob = save(&w);
+        assert!(load(&mut w, &blob), "the blob this module wrote must load");
+        assert!(!w.lamps[idx].on, "the reload keeps the lamp off");
+        assert_eq!(w.interact(), 1000 + idx as i32, "the same lamp answers after the load");
+        assert!(w.lamps[idx].on, "the switch turns it back on");
     }
 }

@@ -51,6 +51,16 @@ impl Brush {
     }
 }
 
+/// A lamp state. `civilians_game_contract.md:1335` asks that a lighting change "can be
+/// observed and persisted", so a lamp is a thing with a switch and not a fixed brush: the
+/// civilian reaches it, changes it, sees the difference and finds it again after a reload.
+#[derive(Clone, Copy, Debug)]
+pub struct Lamp {
+    /// The brush index the light is drawn at.
+    pub brush: usize,
+    pub on: bool,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Door {
     pub id: u32,
@@ -77,6 +87,10 @@ pub struct World {
     pub climbing: bool,
     /// Index of the door in reach, or -1.
     pub near_door: i32,
+    /// Index of the lamp in reach, or -1.
+    pub near_lamp: i32,
+    /// Every lamp in the facility, with its switch.
+    pub lamps: Vec<Lamp>,
     pub pack: Vec<f32>,
 }
 
@@ -91,6 +105,8 @@ impl Default for World {
             crouched: false,
             climbing: false,
             near_door: -1,
+            near_lamp: -1,
+            lamps: Vec::new(),
             pack: Vec::new(),
         }
     }
@@ -246,6 +262,28 @@ impl World {
         self.body = body;
 
         self.near_door = self.find_near_door();
+        self.near_lamp = self.find_near_lamp();
+    }
+
+    /// The lamp within reach of the eye, or -1. Same reach and same rule as a door: the
+    /// civilian changes what they are standing at, not what they can see across the room.
+    fn find_near_lamp(&self) -> i32 {
+        let eye = self.eye();
+        let mut best = -1i32;
+        let mut best_d = REACH as f64;
+        for (i, lamp) in self.lamps.iter().enumerate() {
+            let b = self.brushes[lamp.brush];
+            let cx = ((b.min[0] + b.max[0]) * 0.5) as f64;
+            let cy = ((b.min[1] + b.max[1]) * 0.5) as f64;
+            let cz = ((b.min[2] + b.max[2]) * 0.5) as f64;
+            let (dx, dy, dz) = (cx - eye[0], cy - eye[1], cz - eye[2]);
+            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+            if dist < best_d {
+                best_d = dist;
+                best = i as i32;
+            }
+        }
+        best
     }
 
     fn find_near_door(&self) -> i32 {
@@ -277,6 +315,15 @@ impl World {
     }
 
     pub fn interact(&mut self) -> i32 {
+        // A lamp in reach is switched first. It is what the civilian is standing at, and the
+        // change is what `:1335` asks to be observable.
+        let lamp = self.near_lamp;
+        if lamp >= 0 {
+            if let Some(entry) = self.lamps.get_mut(lamp as usize) {
+                entry.on = !entry.on;
+                return 1000 + lamp;
+            }
+        }
         let i = self.near_door;
         if i < 0 {
             return -1;
@@ -309,6 +356,18 @@ impl World {
 
     /// Packed brushes for the renderer: nine floats per brush.
     pub fn brush_pack(&mut self) {
+        // The lamp list is derived from the brushes. It is rebuilt only when the count changes,
+        // so a switch the civilian has thrown survives a pack refresh.
+        let lit: Vec<usize> = self
+            .brushes
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.kind == KIND_LAMP)
+            .map(|(i, _)| i)
+            .collect();
+        if self.lamps.len() != lit.len() {
+            self.lamps = lit.into_iter().map(|brush| Lamp { brush, on: true }).collect();
+        }
         self.pack.clear();
         for b in &self.brushes {
             self.pack.extend_from_slice(&[

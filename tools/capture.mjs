@@ -17,6 +17,11 @@ const SHOTS = [
   // carries none, and a probe that waited on one would hang on the page Ala sees.
   { name: 'load', file: '05-live-load.png', query: '?debug', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
   { name: 'key', file: '06-live-key-w.png', query: '?debug&press=KeyW&hold=40', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
+  // The lamp run: lit, then switched off with a real E key, then a fresh load that must find it
+  // off, because a reload reads the save the switch wrote. `civilians_game_contract.md:1335`.
+  { name: 'lamp-lit', file: '09-lamp-lit.png', query: '?shot=lamp', ready: 'window.__civShotReady === true' },
+  { name: 'lamp-switched', file: '10-lamp-switched-off.png', query: '?shot=lamp&press=KeyE', ready: 'window.__civShotReady === true' },
+  { name: 'lamp-reload', file: '11-lamp-off-after-reload.png', query: '?shot=lamp', ready: 'window.__civShotReady === true' },
   // What a player sees: the game, and nothing a player was not given.
   { name: 'page', file: '07-player-page.png', query: '', wait: 1500 },
   { name: 'game', file: '08-player-in-game.png', query: '?press=KeyW&hold=40', wait: 2200 },
@@ -56,13 +61,21 @@ try {
       await page.waitForFunction(shot.ready, null, { timeout: 20000 });
     }
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-    const hud = await page.evaluate(() => ({
-      pos: document.querySelector('#hud-pos')?.textContent.trim() ?? '',
-      state: document.querySelector('#hud-state')?.textContent.trim() ?? '',
-    }));
+    const hud = await page.evaluate(() => {
+      const probe = window;
+      const lamps = probe.__civLamps ? probe.__civLamps() : [];
+      return {
+        pos: document.querySelector('#hud-pos')?.textContent.trim() ?? '',
+        state: document.querySelector('#hud-state')?.textContent.trim() ?? '',
+        lamps: lamps.slice(0, 1).join('') + '/' + lamps.length,
+        save: probe.__civSave ? probe.__civSave() : 0,
+      };
+    });
     seen[shot.name] = hud;
     await page.screenshot({ path: join(outDir, shot.file) });
-    console.log(`${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state}`);
+    console.log(
+      `${shot.name} -> docs/evidence/${shot.file} hud-pos=${hud.pos} hud-state=${hud.state} lamp-first=${hud.lamps} save-bytes=${hud.save}`,
+    );
   }
 
   if (seen.load && seen.key && seen.load.pos === seen.key.pos) {

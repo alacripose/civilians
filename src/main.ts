@@ -17,7 +17,10 @@ type Wasm = {
   civ_door_open_at(brush: number): number;
   civ_tick(dt_ms: number, fwd: number, strafe: number, jump: number, crouch: number): number;
   civ_interact(): number;
+  civ_lamp_count(): number;
+  civ_lamp_on(i: number): number;
   civ_near_door(): number;
+  civ_near_lamp(): number;
   civ_look(dx: number, dy: number): void;
   civ_teleport(x: number, y: number, z: number, yaw: number): void;
   civ_player_x(): number;
@@ -26,6 +29,11 @@ type Wasm = {
   civ_player_yaw(): number;
   civ_player_pitch(): number;
   civ_eye_y(): number;
+  civ_save(): number;
+  civ_save_ptr(): number;
+  civ_load(ptr: number, len: number): number;
+  civ_load_buf(len: number): number;
+  civ_sound_loss(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number;
 };
 
 const FLAG_GROUNDED = 1;
@@ -61,7 +69,43 @@ const SHOTS: Record<string, Shot> = {
   'corridor': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
   'vertical-link': { pos: [14.2, 0.0, -8.4], yaw: -0.852, pitch: 0.34, crouch: false },
   'duct': { pos: [8.3, 0.0, -9.175], yaw: -1.5708, pitch: 0.0, crouch: true },
+  // Under the intake lamp: close enough to reach its switch, eyes up at it, so the still shows
+  // the light a lamp gives before and after it is switched.
+  'lamp': { pos: [0.0, 0.0, 10.0], yaw: 0.0, pitch: 1.32, crouch: false },
 };
+
+const SAVE_KEY = "civilians.save";
+
+// The save belongs to the world: the core writes the bytes and the page only keeps them, so a
+// reload finds the same lamp states and door positions. `civilians_game_contract.md:1321` names
+// the save and load foundation, and `:1335` asks that a lighting change be persisted.
+function loadSavedWorld(civ: Wasm): number {
+  let raw = "";
+  try {
+    raw = localStorage.getItem(SAVE_KEY) ?? "";
+  } catch {
+    return 0;
+  }
+  if (!raw) return 0;
+  const blob = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
+  const ptr = civ.civ_load_buf(blob.length);
+  new Uint8Array(civ.memory.buffer, ptr, blob.length).set(blob);
+  return civ.civ_load(ptr, blob.length) !== 0 ? blob.length : 0;
+}
+
+function keepWorld(civ: Wasm): number {
+  const len = civ.civ_save();
+  const ptr = civ.civ_save_ptr();
+  const blob = new Uint8Array(civ.memory.buffer, ptr, len).slice();
+  let text = "";
+  for (const byte of blob) text += String.fromCharCode(byte);
+  try {
+    localStorage.setItem(SAVE_KEY, btoa(text));
+  } catch {
+    return 0;
+  }
+  return len;
+}
 
 async function loadWasm(): Promise<Wasm> {
   const url = `${import.meta.env.BASE_URL}civilians_core.wasm`;
@@ -73,6 +117,10 @@ async function loadWasm(): Promise<Wasm> {
   const { instance } = await WebAssembly.instantiate(bytes, {});
   return instance.exports as unknown as Wasm;
 }
+
+// One mesh and one light per lamp, in brush order, so lamp index i in the core is entry i here.
+let lampMeshes: THREE.Mesh[] = [];
+let lampLights: THREE.PointLight[] = [];
 
 function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   const count = civ.civ_brush_count();
@@ -93,6 +141,8 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   };
 
   const doors: DoorMesh[] = [];
+  lampMeshes.length = 0;
+  lampLights.length = 0;
   const solidGeo = new Map<string, THREE.BoxGeometry>();
   const boxGeo = (w: number, h: number, d: number) => {
     const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}`;
@@ -130,6 +180,11 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       const light = new THREE.PointLight(0xffdca8, 12, 20, 2);
       light.position.copy(center);
       scene.add(light);
+      // The switch lives in the core. The page keeps the two drawn things per lamp, in brush
+      // order, so index i here is lamp i there: a lamp the civilian switches goes dark and the
+      // save brings it back lit. `civilians_game_contract.md:1335`.
+      lampMeshes.push(lamp);
+      lampLights.push(light);
       continue;
     }
 
@@ -280,6 +335,75 @@ async function main() {
 
   civ.civ_init();
   const doors = buildScene(scene, civ);
+  // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
+  // after the scene build because the lamp list is filled by the brush pack, and a save names the
+  // lamps the world has.
+  const restored = loadSavedWorld(civ);
+
+  // Basic spatial audio: one world source, the intake lamp, placed in the room and routed to the
+  // ears through a panner. The walls between the eye and the source take the level down, and the
+  // source is silent while its lamp is switched off. `civilians_game_contract.md:1325`.
+  const audio = (() => {
+    let ctx: AudioContext | null = null;
+    let panner: PannerNode | null = null;
+    let gain: GainNode | null = null;
+    const start = () => {
+      if (ctx) return;
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return;
+      ctx = new Ctor();
+      ctx.resume();
+      const source = ctx.createOscillator();
+      source.type = "sawtooth";
+      source.frequency.value = 97;
+      panner = ctx.createPanner();
+      panner.panningModel = "HRTF";
+      panner.distanceModel = "inverse";
+      panner.refDistance = 2;
+      gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(panner as AudioNode).connect(gain).connect(ctx.destination);
+      source.start();
+    };
+    const place = () => {
+      if (!ctx || !panner || !gain) return;
+      const lamp = lampLights[0];
+      if (!lamp) return;
+      const p = lamp.position;
+      panner.positionX.value = p.x;
+      panner.positionY.value = p.y;
+      panner.positionZ.value = p.z;
+      const loss = civ.civ_sound_loss(
+        camera.position.x,
+        camera.position.y,
+        camera.position.z,
+        p.x,
+        p.y,
+        p.z,
+      );
+      const level = civ.civ_lamp_on(0) !== 0 ? 0.09 / (1 + 1.6 * loss) : 0;
+      gain.gain.setTargetAtTime(level, ctx.currentTime, 0.08);
+    };
+    return { start, place };
+  })();
+
+  // Probe hooks for the evidence run: the state a still cannot show, read from the page.
+  const probe = window as unknown as { __civLamps?: () => number[]; __civSave?: () => number };
+  probe.__civLamps = () => {
+    const out: number[] = [];
+    for (let i = 0; i < civ.civ_lamp_count(); i++) out.push(civ.civ_lamp_on(i));
+    return out;
+  };
+  probe.__civSave = () => civ.civ_save();
+  (probe as unknown as { __civNear?: () => number[] }).__civNear = () => [
+    civ.civ_near_lamp(),
+    civ.civ_near_door(),
+    civ.civ_player_x(),
+    civ.civ_player_z(),
+  ];
+  void restored;
   resize(renderer, camera);
   window.addEventListener('resize', () => resize(renderer, camera));
 
@@ -288,7 +412,11 @@ async function main() {
 
   window.addEventListener('keydown', (e) => {
     keys.add(e.code);
-    if (e.code === 'KeyE' && !e.repeat) civ.civ_interact();
+    if (e.code === 'KeyE' && !e.repeat) {
+      civ.civ_interact();
+      // A change the civilian makes is kept at once, so a reload is not a lost switch.
+      keepWorld(civ);
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
     }
@@ -305,6 +433,7 @@ async function main() {
     if (!on) keys.clear();
   };
   canvas.addEventListener('click', () => {
+    audio.start();
     if (!document.pointerLockElement) canvas.requestPointerLock();
   });
   document.addEventListener('pointerlockchange', () => setLock(document.pointerLockElement === canvas));
@@ -349,6 +478,19 @@ async function main() {
     }
   };
 
+  // The light a lamp state gives: lit is a warm light and a bright panel; off is no light and a
+  // dark panel. This is the change the civilian observes and the save keeps. `:1335` of the game
+  // contract asks for it.
+  const applyLamps = () => {
+    const lampCount = civ.civ_lamp_count();
+    for (let i = 0; i < lampLights.length && i < lampCount; i++) {
+      const on = civ.civ_lamp_on(i) !== 0;
+      lampLights[i].intensity = on ? 12 : 0;
+      const material = lampMeshes[i].material as THREE.MeshBasicMaterial;
+      material.color.set(on ? MAT_COLOR[MAT_LAMP] : 0x1c1f22);
+    }
+  };
+
   // Two query affordances, for stills taken by a headless browser that cannot move
   // the mouse or hold a key. `?shot=` stands the camera at an evidence pose;
   // `?press=` delivers one real keydown and ticks the world while it is held, so a
@@ -365,7 +507,9 @@ async function main() {
       civ.civ_teleport(shot.pos[0], shot.pos[1], shot.pos[2], shot.yaw);
       if (shot.pitch !== 0) civ.civ_look(0, -shot.pitch / 0.0022);
     }
-    if (press) window.dispatchEvent(new KeyboardEvent('keydown', { code: press }));
+    if (press && press !== 'KeyE') {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: press }));
+    }
     const hold = Math.max(1, Math.min(600, Number(params.get('hold') ?? '120') || 120));
     const crouch = shot ? shot.crouch : keys.has('ShiftLeft');
     let flags = 0;
@@ -374,9 +518,18 @@ async function main() {
       const strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
       flags = civ.civ_tick(1000 / 60, fwd, strafe, keys.has('Space') ? 1 : 0, crouch ? 1 : 0);
     }
+    // The shot path returns before the input listeners are added, so the one key that changes the
+    // world gets the same call the listener makes, after the body has stepped to the pose. A
+    // player's E goes through the listener.
+    if (press === 'KeyE') {
+      civ.civ_interact();
+      keepWorld(civ);
+    }
     updateDoors(doors, civ);
     placeCamera();
     paintHud(flags);
+    applyLamps();
+    audio.place();
     renderer.render(scene, camera);
     (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
     return;
@@ -395,6 +548,8 @@ async function main() {
     updateDoors(doors, civ);
     placeCamera();
     paintHud(flags);
+    applyLamps();
+    audio.place();
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   };

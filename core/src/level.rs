@@ -350,6 +350,10 @@ pub fn test_facility() -> World {
         }
     }
 
+    // One lamp over the intake hall, so a test can reach its switch. `:1335` asks that a
+    // lighting change be observable and persisted.
+    lamp(&mut l, [-4.0, 3.1, 9.0]);
+
     World {
         brushes: l.brushes,
         doors,
@@ -359,6 +363,8 @@ pub fn test_facility() -> World {
         crouched: false,
         climbing: false,
         near_door: -1,
+        near_lamp: -1,
+        lamps: Vec::new(),
         pack: Vec::new(),
     }
 }

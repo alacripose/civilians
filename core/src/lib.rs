@@ -92,6 +92,29 @@ pub extern "C" fn civ_interact() -> i32 {
 }
 
 #[no_mangle]
+pub extern "C" fn civ_lamp_count() -> u32 {
+    state().lamps.len() as u32
+}
+
+/// The brush a lamp is drawn at.
+#[no_mangle]
+pub extern "C" fn civ_lamp_brush(i: u32) -> u32 {
+    state().lamps.get(i as usize).map(|l| l.brush as u32).unwrap_or(u32::MAX)
+}
+
+/// Whether the lamp is lit. `civilians_game_contract.md:1335` asks that a lighting change can
+/// be observed, so the renderer reads this every frame instead of assuming a lamp is on.
+#[no_mangle]
+pub extern "C" fn civ_lamp_on(i: u32) -> u32 {
+    u32::from(state().lamps.get(i as usize).map(|l| l.on).unwrap_or(false))
+}
+
+#[no_mangle]
+pub extern "C" fn civ_near_lamp() -> i32 {
+    state().near_lamp
+}
+
+#[no_mangle]
 pub extern "C" fn civ_near_door() -> i32 {
     state().near_door
 }
@@ -154,6 +177,21 @@ pub extern "C" fn civ_sound_loss(ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz
 /// reloaded page continues from the pose it left. The buffer lives here so the renderer
 /// reads it once instead of copying it twice.
 static mut SAVE_BLOB: Option<Vec<u8>> = None;
+
+static mut LOAD_BUF: Vec<u8> = Vec::new();
+
+/// A buffer the page writes a save blob into, then hands to `civ_load`. The module owns the
+/// memory, so the page never has to guess an offset in the heap: a reload needs a place to put
+/// the bytes before the core can read them.
+#[no_mangle]
+pub extern "C" fn civ_load_buf(len: u32) -> *mut u8 {
+    let mut buf = vec![0u8; len as usize];
+    let ptr = buf.as_mut_ptr();
+    unsafe {
+        LOAD_BUF = buf;
+    }
+    ptr
+}
 
 #[no_mangle]
 pub extern "C" fn civ_save() -> u32 {
