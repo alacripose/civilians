@@ -8,34 +8,39 @@ const root = resolve(here, '..');
 const outDir = join(root, 'docs', 'evidence');
 const base = process.env.CIV_URL ?? 'http://127.0.0.1:5173';
 
+// The predicates are functions, not strings: the deployed page carries a content security policy
+// that refuses eval, and a string predicate is evaluated.
+const SHOT_READY = () => window.__civShotReady === true;
+const HUD_READY = () => document.querySelector('#hud-pos')?.textContent.trim() !== '\u2014';
+
 const SHOTS = [
-  { name: 'room-a', file: '01-room-a-intake.png', query: '?shot=room-a', ready: 'window.__civShotReady === true' },
-  { name: 'corridor', file: '02-corridor.png', query: '?shot=corridor', ready: 'window.__civShotReady === true' },
-  { name: 'vertical-link', file: '03-vertical-link.png', query: '?shot=vertical-link', ready: 'window.__civShotReady === true' },
-  { name: 'duct', file: '04-duct-crouch.png', query: '?shot=duct', ready: 'window.__civShotReady === true' },
+  { name: 'room-a', file: '01-room-a-intake.png', query: '?shot=room-a', ready: SHOT_READY },
+  { name: 'corridor', file: '02-corridor.png', query: '?shot=corridor', ready: SHOT_READY },
+  { name: 'vertical-link', file: '03-vertical-link.png', query: '?shot=vertical-link', ready: SHOT_READY },
+  { name: 'duct', file: '04-duct-crouch.png', query: '?shot=duct', ready: SHOT_READY },
   // The readouts are the developer instrument, so these two ask for them: a player's page
   // carries none, and a probe that waited on one would hang on the page Ala sees.
-  { name: 'load', file: '05-live-load.png', query: '?debug', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
-  { name: 'key', file: '06-live-key-w.png', query: '?debug&press=KeyW&hold=40', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
+  { name: 'load', file: '05-live-load.png', query: '?debug', ready: HUD_READY },
+  { name: 'key', file: '06-live-key-w.png', query: '?debug&press=KeyW&hold=40', ready: HUD_READY },
   // The lamp run: lit, then switched off with a real E key, then a fresh load that must find it
   // off, because a reload reads the save the switch wrote. `civilians_game_contract.md:1335`.
-  { name: 'lamp-lit', file: '09-lamp-lit.png', query: '?shot=lamp', ready: 'window.__civShotReady === true' },
-  { name: 'lamp-switched', file: '10-lamp-switched-off.png', query: '?shot=lamp&press=KeyE', ready: 'window.__civShotReady === true' },
-  { name: 'lamp-reload', file: '11-lamp-off-after-reload.png', query: '?shot=lamp', ready: 'window.__civShotReady === true' },
+  { name: 'lamp-lit', file: '09-lamp-lit.png', query: '?shot=lamp', ready: SHOT_READY },
+  { name: 'lamp-switched', file: '10-lamp-switched-off.png', query: '?shot=lamp&press=KeyE', ready: SHOT_READY },
+  { name: 'lamp-reload', file: '11-lamp-off-after-reload.png', query: '?shot=lamp', ready: SHOT_READY },
   // What a player sees: the game, and nothing a player was not given.
   { name: 'page', file: '07-player-page.png', query: '', wait: 1500 },
   { name: 'game', file: '08-player-in-game.png', query: '?press=KeyW&hold=40', wait: 2200 },
   // A still of the player mid-walk on the deployed page: the live base, one held key.
   { name: 'live-walk', file: '14-live-walk.png', query: '?press=KeyW&hold=40', wait: 2200 },
   // Phase 2, one still per step: the districts, the layer, the service duct and the ruin.
-  { name: 'pump-house', file: '15-pump-house.png', query: '?shot=pump-house', ready: 'window.__civShotReady === true' },
-  { name: 'foundry', file: '16-foundry.png', query: '?shot=foundry', ready: 'window.__civShotReady === true' },
-  { name: 'mezzanine', file: '17-foundry-mezzanine.png', query: '?shot=foundry-mezzanine', ready: 'window.__civShotReady === true' },
-  { name: 'service-duct', file: '18-service-duct.png', query: '?shot=service-duct', ready: 'window.__civShotReady === true' },
-  { name: 'ruin', file: '19-ruin.png', query: '?shot=ruin', ready: 'window.__civShotReady === true' },
+  { name: 'pump-house', file: '15-pump-house.png', query: '?shot=pump-house', ready: SHOT_READY },
+  { name: 'foundry', file: '16-foundry.png', query: '?shot=foundry', ready: SHOT_READY },
+  { name: 'mezzanine', file: '17-foundry-mezzanine.png', query: '?shot=foundry-mezzanine', ready: SHOT_READY },
+  { name: 'service-duct', file: '18-service-duct.png', query: '?shot=service-duct', ready: SHOT_READY },
+  { name: 'ruin', file: '19-ruin.png', query: '?shot=ruin', ready: SHOT_READY },
   // Phase 3: a machine at work, after twenty seconds of its own routine (`:1359`).
-  { name: 'machines', file: '20-machines.png', query: '?shot=machine-hall&hold=1200', ready: 'window.__civShotReady === true' },
-  { name: 'machine-ritual', file: '21-machines-ritual.png', query: '?shot=machine-ritual', ready: 'window.__civShotReady === true' },
+  { name: 'machines', file: '20-machines.png', query: '?shot=machine-hall&hold=1200', ready: SHOT_READY },
+  { name: 'machine-ritual', file: '21-machines-ritual.png', query: '?shot=machine-ritual', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;
@@ -66,7 +71,7 @@ try {
     const url = `${base}/${shot.query}`;
     await page.goto(url, { waitUntil: 'load' });
     if (shot.wait) {
-      await page.waitForFunction('!!document.querySelector("canvas#view")', null, { timeout: 20000 });
+      await page.waitForFunction(() => !!document.querySelector('canvas#view'), null, { timeout: 20000 });
       await page.waitForTimeout(shot.wait);
     } else {
       await page.waitForFunction(shot.ready, null, { timeout: 20000 });
