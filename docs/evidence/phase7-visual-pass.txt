@@ -1,0 +1,46 @@
+Phase 7, item 3: visual production. The contract's look, done in the vocabulary the districts already
+have. It stays a blockout: same boxes, same materials, no new art direction.
+
+What the contract asks (`:303`-`:334`):
+
+    `:307`  painted steel, cast iron, riveted metal, industrial concrete, cables, pipes, mechanical
+            assemblies, institutional furnishings
+    `:319`  stylised and painterly, strong material shapes rather than indiscriminate surface noise
+    `:322`  the dominant palette is desaturated
+    `:326`  industrial sodium, warning lights, work lights, instrument panels, emergency light
+    `:330`  darkness must not be a black screen or a universal visibility penalty, and the
+            environment must keep enough structure to navigate
+    `:333`  scale through physical relationships
+
+What changed:
+
+1. Material families answer the light differently. Painted steel and cast metal — the structural
+   steel, the grating, the three door leaves, the lockers — use a low-sheen surface (shininess 16,
+   a dark specular of 0x272e33), so a door and a wall read as different things at a glance.
+   Concrete, ruin and the personal wood and cloth stay matte, so a domestic object never looks like
+   a machine. That is `:319` in one rule instead of many surface details.
+2. The palette is pulled toward grey (`:322`): the pump house from 0x4d6f6a to 0x50635f, the foundry
+   from 0x6d4f44 to 0x6a554c, the ruin from 0x494540 to 0x4a473f, and the two district doors from
+   0x64b0a2 and 0xc77f3f to 0x6d9c95 and 0xb98a58. The districts now differ by material and by light
+   rather than by hue.
+3. The far fog is a desaturated grey (0x141a1e) starting at 26 m and ending at 78 m, where it was
+   near-black starting at 18 m: a corridor now reads as shape instead of closing to a hole, which is
+   what `:330` asks for.
+4. The fill is lower (hemisphere 1.0 to 0.9, ambient 0.75 to 0.55), so the district's own lamps are
+   the difference rather than a wash: the sodium pump house, the cold foundry and the emergency red
+   of the ruin are the only saturated light in the frame (`:326`).
+
+What it does not do, and does not claim:
+
+- No occult symbols are drawn. `:323` asks for vivid markings that interrupt the palette, and
+  inventing their content would be inventing lore, which `:1584` forbids. The wall plan and the
+  district plaques that exist are the only markings.
+- No textures and no models: this is a blockout, and the shapes are the collision boxes.
+- Nothing here is a measurement of taste. Two stills were looked at after the change:
+  `docs/evidence/41-hall-material-pass.png` (the machine hall: the pump district's painted door with
+  its sheen, the crawl duct mouth with light through it, a steel machine block, concrete walls) and
+  `docs/evidence/40-foundry.png` (the foundry: cold steel, the mezzanine slab, the stair, and the
+  sweeper's alcove doorway with a warm domestic light inside). Earlier stills of the same places are
+  `37-the-shut-door.png` and `38-fitter-tin.png`, so the difference can be compared.
+
+Suite unchanged: 6 lib tests and 62 probe tests, all pass. `tsc --noEmit` is clean.

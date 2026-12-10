@@ -137,6 +137,7 @@ const SHOTS = [
   { name: 'fitter-tin', file: '38-fitter-tin.png', query: '?shot=fitter-tin', ready: SHOT_READY },
   { name: 'ruin-tally', file: '39-ruin-tally.png', query: '?shot=ruin-tally', ready: SHOT_READY },
   { name: 'foundry-walk', file: '40-foundry.png', query: '?shot=foundry-walk', ready: SHOT_READY },
+  { name: 'hall-pass', file: '41-hall-material-pass.png', query: '?shot=hall-pass', ready: SHOT_READY },
   // The place a bang came from: the body is placed in the hall and walks to the shut door.
   {
     name: 'door-noise',

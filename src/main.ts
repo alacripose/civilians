@@ -102,15 +102,17 @@ const MAT_COLOR: Record<number, number> = {
   [MAT_CONCRETE]: 0x5f666c,
   [MAT_STEEL]: 0x8b949c,
   [MAT_GRATE]: 0x7ea2b4,
-  [MAT_DOOR]: 0xd8ab5e,
+  [MAT_DOOR]: 0xcfae74,
   [MAT_LAMP]: 0xffe7b8,
-  [MAT_PUMP]: 0x4d6f6a,
-  [MAT_FOUNDRY]: 0x6d4f44,
-  [MAT_RUINED]: 0x494540,
+  // `:322` the dominant palette is desaturated: the districts differ by material and light, not by
+  // hue, so these are pulled toward grey from the first pass.
+  [MAT_PUMP]: 0x50635f,
+  [MAT_FOUNDRY]: 0x6a554c,
+  [MAT_RUINED]: 0x4a473f,
   [MAT_SIGN]: 0xe8e3d4,
   [MAT_MAP]: 0x9cb4c6,
-  [MAT_DOOR_PUMP]: 0x64b0a2,
-  [MAT_DOOR_FOUNDRY]: 0xc77f3f,
+  [MAT_DOOR_PUMP]: 0x6d9c95,
+  [MAT_DOOR_FOUNDRY]: 0xb98a58,
   [MAT_PERSONAL_WOOD]: 0x8a6a45,
   [MAT_PERSONAL_CLOTH]: 0x6f7c63,
   [MAT_PERSONAL_TIN]: 0xb9b0a0,
@@ -187,6 +189,9 @@ const SHOTS: Record<string, Shot> = {
   'discovery': { pos: [-7.0, 0.0, 5.55], yaw: -1.5708, pitch: -0.34, crouch: true },
   // The rack from the floor, close enough to count its cards: `:1399` the same room after the find.
   'rack': { pos: [3.0, 0.0, 8.2], yaw: 1.5708, pitch: 0.0, crouch: false },
+  // The material pass in the intake hall: painted steel board and lockers, concrete walls, the plan
+  // on the wall, and the far doorway. `:307` materials, `:322` desaturated palette.
+  'hall-pass': { pos: [2.0, 0.0, -9.0], yaw: 1.5708, pitch: -0.03, crouch: false },
   // The foundry, the far end of the walk: the last district the route reaches. Phase 7 `:1465`.
   'foundry-walk': { pos: [33.0, 0.0, -12.5], yaw: 0.0, pitch: 0.1, crouch: false },
   // The fourth district's discovery: the tally on the rubble ramp in the ruined wing. `:1435`.
@@ -277,11 +282,28 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   }
   const pack = new Float32Array(civ.memory.buffer, civ.civ_brush_ptr(), packLen).slice();
 
-  const materials = new Map<number, THREE.MeshLambertMaterial>();
+  // The material vocabulary is the contract's own (`:307`): painted steel, cast iron, riveted
+  // metal, industrial concrete, institutional furnishings. A blockout reads by material shape, so
+  // each family answers the light in its own way: painted steel and cast metal take a low sheen,
+  // concrete and ruin stay matte, and the personal wood and cloth stay matte so a domestic object
+  // never reads as a machine. `:319` stylised, strong material shapes, not surface noise.
+  const METAL = new Set<number>([
+    MAT_STEEL,
+    MAT_GRATE,
+    MAT_DOOR,
+    MAT_TRACE_LOCKER,
+    MAT_DOOR_PUMP,
+    MAT_DOOR_FOUNDRY,
+  ]);
+  type Surface = THREE.MeshLambertMaterial | THREE.MeshPhongMaterial;
+  const materials = new Map<number, Surface>();
   const material = (mat: number) => {
     let m = materials.get(mat);
     if (!m) {
-      m = new THREE.MeshLambertMaterial({ color: MAT_COLOR[mat] ?? 0x777777 });
+      const color = MAT_COLOR[mat] ?? 0x777777;
+      m = METAL.has(mat)
+        ? new THREE.MeshPhongMaterial({ color, shininess: 16, specular: 0x272e33 })
+        : new THREE.MeshLambertMaterial({ color });
       materials.set(mat, m);
     }
     return m;
@@ -539,13 +561,17 @@ async function main() {
   const civ = await loadWasm();
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-  renderer.setClearColor(0x0a0d10, 1);
+  // `:330` darkness must not be a black screen or a universal visibility penalty: the far fog is a
+  // desaturated grey so a corridor reads as shape and not as a hole, and the near plane starts past
+  // the room the civilian is in.
+  renderer.setClearColor(0x141a1e, 1);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0a0d10, 18, 48);
-  // Enough fill that a district's own walls, doors and lamps read at a glance, without a
-  // bright room look: the fill is the ambience, the district's light is the difference.
-  scene.add(new THREE.HemisphereLight(0x94a9bd, 0x241f1a, 1.0));
-  scene.add(new THREE.AmbientLight(0x404a52, 0.75));
+  scene.fog = new THREE.Fog(0x141a1e, 26, 78);
+  // Enough fill that a district's own walls, doors and lamps read at a glance, without a bright
+  // room look: the fill is the ambience, the district's own light is the difference. `:322` the
+  // palette is desaturated, so the fill is cool and the lamps are the only saturated colour.
+  scene.add(new THREE.HemisphereLight(0x8b9aa8, 0x2b241d, 0.9));
+  scene.add(new THREE.AmbientLight(0x39424a, 0.55));
 
   // The family lens: 70 degrees vertical and a 0.1 m near plane (`Camera::standard`,
   // `shploingus-clean/crates/voxel-client/src/camera.rs:96-100`). The far plane stays this

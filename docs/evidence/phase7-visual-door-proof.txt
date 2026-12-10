@@ -1,0 +1,93 @@
+== src/main.ts
+{
+  "held": true,
+  "refusal": null,
+  "path": "F:\\Documents\\civilians\\src\\main.ts",
+  "bytes": 46981,
+  "digest": "blake3:c7b1fc4637a788311dbd17e3aefc7942a3dc30f8eb4c6f95823223ac74e5d1a5",
+  "ticket": "T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "agents": {
+    "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
+    "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
+  },
+  "receipt": {
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\src\\\\main.ts|blake3:c7b1fc4637a788311dbd17e3aefc7942a3dc30f8eb4c6f95823223ac74e5d1a5|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"b856df0c8290484c7b97c9e4691ed5027c5a1eb640e512bba9ad6eafaa97f5b4\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"4421c972b57d76ebe6e03c4b46c935574f6d9fa0361af1509bf85c5d3e2d6086ff79e4f887fff8927e503af6f50e06955c36fd668fa0914b2d130633ba31d50a\",\"550f4332e37313cf29005ac117ea7cf10f64fe8527a7fa73f686e30edbbac248a88b1cf50401ffba0d61b4ae926bd70369345c3f805a8271136d69faadca850f\"]}",
+    "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:c7b1fc4637a788311dbd17e3aefc7942a3dc30f8eb4c6f95823223ac74e5d1a5|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "b856df0c8290484c7b97c9e4691ed5027c5a1eb640e512bba9ad6eafaa97f5b4 signed by 2 distinct keys",
+    "signers": 2
+  }
+}
+{
+  "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:c7b1fc4637a788311dbd17e3aefc7942a3dc30f8eb4c6f95823223ac74e5d1a5|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "b856df0c8290484c7b97c9e4691ed5027c5a1eb640e512bba9ad6eafaa97f5b4",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "4421c972b57d76ebe6e03c4b46c935574f6d9fa0361af1509bf85c5d3e2d6086ff79e4f887fff8927e503af6f50e06955c36fd668fa0914b2d130633ba31d50a",
+    "550f4332e37313cf29005ac117ea7cf10f64fe8527a7fa73f686e30edbbac248a88b1cf50401ffba0d61b4ae926bd70369345c3f805a8271136d69faadca850f"
+  ]
+}
+== tools/capture.mjs
+{
+  "held": true,
+  "refusal": null,
+  "path": "F:\\Documents\\civilians\\tools\\capture.mjs",
+  "bytes": 12277,
+  "digest": "blake3:da0fa29c71fb6d4f7f7d638417992e75ce096d0cbfb280a912a77067d4f2a087",
+  "ticket": "T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "agents": {
+    "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
+    "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
+  },
+  "receipt": {
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\tools\\\\capture.mjs|blake3:da0fa29c71fb6d4f7f7d638417992e75ce096d0cbfb280a912a77067d4f2a087|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"210385f10c4c18b34b4716dc690bb3592fe8ba958244f745aa7dd0098a96e334\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"7bc45ae8a4cc239549cf79524fd08a70746fa80552fc2c897860d3005e3cc30c5a191cc9587d8bf0e8591f11f7718b9710106907355b9c6ef57c99d7d1bd670e\",\"97a446899feb556a390ba9fd489bbec4edb8589219eb6a1f956f83e93fe8dde2390d1f77fdf585896004fd3fb1dfc8cd2518acbe36dcc0075c81de83fb5acf08\"]}",
+    "claim": "write|F:\\Documents\\civilians\\tools\\capture.mjs|blake3:da0fa29c71fb6d4f7f7d638417992e75ce096d0cbfb280a912a77067d4f2a087|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "210385f10c4c18b34b4716dc690bb3592fe8ba958244f745aa7dd0098a96e334 signed by 2 distinct keys",
+    "signers": 2
+  }
+}
+{
+  "claim": "write|F:\\Documents\\civilians\\tools\\capture.mjs|blake3:da0fa29c71fb6d4f7f7d638417992e75ce096d0cbfb280a912a77067d4f2a087|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "210385f10c4c18b34b4716dc690bb3592fe8ba958244f745aa7dd0098a96e334",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "7bc45ae8a4cc239549cf79524fd08a70746fa80552fc2c897860d3005e3cc30c5a191cc9587d8bf0e8591f11f7718b9710106907355b9c6ef57c99d7d1bd670e",
+    "97a446899feb556a390ba9fd489bbec4edb8589219eb6a1f956f83e93fe8dde2390d1f77fdf585896004fd3fb1dfc8cd2518acbe36dcc0075c81de83fb5acf08"
+  ]
+}
+== docs/evidence/phase7-visual-pass.txt
+{
+  "held": true,
+  "refusal": null,
+  "path": "F:\\Documents\\civilians\\docs\\evidence\\phase7-visual-pass.txt",
+  "bytes": 3144,
+  "digest": "blake3:ab8a945e6568178f23b0bc44de56c1ee7f141592e07d454960f03ff0f82508ae",
+  "ticket": "T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "agents": {
+    "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
+    "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
+  },
+  "receipt": {
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\docs\\\\evidence\\\\phase7-visual-pass.txt|blake3:ab8a945e6568178f23b0bc44de56c1ee7f141592e07d454960f03ff0f82508ae|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"f902cf21d72ecae9d3bd0b3c1cb22eec03f55ce75bc80ba21f2f37ee87f30cc0\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"39ae615582c8c75263446b10480008567dc588bab816b41cafb46fb0e6106ab331d6dd6dfa766bae5d43780a8307f294c2254ab0bf1ef39f43f279a3c0f7b804\",\"6a93e778a075f288cdc04b80a47b02a335bf5684af4c92770ec0c039809c0444d2874b0f9ee7cc5d9fa14f19e1e9fb77aadef2d37a3562db4d13cd36cb6baa0e\"]}",
+    "claim": "write|F:\\Documents\\civilians\\docs\\evidence\\phase7-visual-pass.txt|blake3:ab8a945e6568178f23b0bc44de56c1ee7f141592e07d454960f03ff0f82508ae|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "f902cf21d72ecae9d3bd0b3c1cb22eec03f55ce75bc80ba21f2f37ee87f30cc0 signed by 2 distinct keys",
+    "signers": 2
+  }
+}
+{
+  "claim": "write|F:\\Documents\\civilians\\docs\\evidence\\phase7-visual-pass.txt|blake3:ab8a945e6568178f23b0bc44de56c1ee7f141592e07d454960f03ff0f82508ae|T-CIVILIANS-0050 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "f902cf21d72ecae9d3bd0b3c1cb22eec03f55ce75bc80ba21f2f37ee87f30cc0",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "39ae615582c8c75263446b10480008567dc588bab816b41cafb46fb0e6106ab331d6dd6dfa766bae5d43780a8307f294c2254ab0bf1ef39f43f279a3c0f7b804",
+    "6a93e778a075f288cdc04b80a47b02a335bf5684af4c92770ec0c039809c0444d2874b0f9ee7cc5d9fa14f19e1e9fb77aadef2d37a3562db4d13cd36cb6baa0e"
+  ]
+}
