@@ -109,6 +109,19 @@ impl Entity {
 
     /// What the entity knows after looking. `:1422` a sight line is what gives it the civilian's
     /// place, so a civilian behind a wall is not known, and `:1426` nothing else tells it.
+    /// How near the entity has to be for the civilian to have been reached. It is a measurement of
+    /// the chase and not a game-over: the contract leaves the consequence of a capture unresolved
+    /// (`:1601` "Survival — Exact consequences of individual capture encounters"), so this is the
+    /// risk made a number and no ending is invented from it.
+    pub const REACH: f64 = 0.75;
+
+    /// Whether the entity is within reach of the civilian. `:1471` threat balance.
+    pub fn reaches(&self, civilian: [f64; 3]) -> bool {
+        let dx = civilian[0] - self.feet[0];
+        let dz = civilian[2] - self.feet[2];
+        (dx * dx + dz * dz).sqrt() < Self::REACH
+    }
+
     pub fn look(&mut self, world: &World, civilian: [f64; 3]) -> bool {
         let dx = civilian[0] - self.feet[0];
         let dz = civilian[2] - self.feet[2];

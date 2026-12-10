@@ -651,6 +651,312 @@ fn hiding_is_a_number_and_every_factor_moves_it() {
 }
 
 #[test]
+fn a_civilian_who_plays_well_gets_out_of_the_chase() {
+    // `:1471` threat balance: the entity walks at 1.15 m/s against the civilian's 4.317 m/s and
+    // 2.2 m/s crouch, so a civilian who puts distance and a corner between them is not reached.
+    use civilians_core::threat::ENTITY_SPEED;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    // The entity is in the corridor, looking up the hall at the civilian in the doorway.
+    w.entity.feet = [0.0, 0.0, 0.0];
+    w.entity.facing = std::f64::consts::FRAC_PI_2;
+    w.teleport(0.0, 0.0, 7.0, std::f32::consts::PI);
+    let mut t = 0.0;
+    // Play well: walk south out of sight and go deep into the ruined wing.
+    let mut go = |w: &mut World, target: [f64; 3]| {
+        let mut walked = 0.0;
+        while walked < 20.0 {
+            let feet = w.body.motion.feet;
+            let dx = target[0] - feet[0];
+            let dz = target[2] - feet[2];
+            if (dx * dx + dz * dz).sqrt() < 0.6 {
+                break;
+            }
+            w.yaw = (-dx).atan2(-dz) as f32;
+            w.step(dt as f32, 1.0, 0.0, false, false);
+            walked += dt;
+        }
+        walked
+    };
+    t += go(&mut w, [0.0, 0.0, 12.6]);
+    t += go(&mut w, [0.0, 0.0, 20.0]);
+    let seen_at = w.entity.last_known;
+    // Then stay out of sight for a minute while the entity searches.
+    let mut closest = f64::MAX;
+    let mut reached = false;
+    let mut seconds = 0.0;
+    while seconds < 60.0 {
+        let feet = w.body.motion.feet;
+        let dx = w.entity.feet[0] - feet[0];
+        let dz = w.entity.feet[2] - feet[2];
+        let gap = (dx * dx + dz * dz).sqrt();
+        if gap < closest {
+            closest = gap;
+        }
+        if w.entity.reaches(feet) {
+            reached = true;
+            break;
+        }
+        w.step(dt as f32, 0.0, 0.0, false, false);
+        seconds += dt;
+    }
+    println!(
+        "walked out in {:.1} s; last seen at {:?}; closest the entity came in 60 s: {:.2} m; reached {}; entity walk {:.2} m/s",
+        t, seen_at, closest, reached, ENTITY_SPEED
+    );
+    assert!(!reached, "a civilian who played well was reached");
+    assert!(closest > 2.0, "the entity came within {closest:.2} m of a civilian it lost");
+}
+
+#[test]
+fn a_civilian_who_stands_in_the_open_is_reached() {
+    // The other half of `:1471`: the same entity, a civilian who does not move out of its sight.
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    // Both in the corridor, five metres apart, with no door between them.
+    w.entity.feet = [0.0, 0.0, -3.0];
+    w.entity.facing = std::f64::consts::FRAC_PI_2;
+    w.teleport(0.0, 0.0, 2.0, std::f32::consts::PI);
+    let mut seconds = 0.0;
+    let mut reached_at = None;
+    while seconds < 30.0 {
+        let feet = w.body.motion.feet;
+        if w.entity.reaches(feet) {
+            reached_at = Some(seconds);
+            break;
+        }
+        w.step(dt as f32, 0.0, 0.0, false, false);
+        seconds += dt;
+    }
+    let gap = {
+        let feet = w.body.motion.feet;
+        let dx = w.entity.feet[0] - feet[0];
+        let dz = w.entity.feet[2] - feet[2];
+        (dx * dx + dz * dz).sqrt()
+    };
+    println!(
+        "stood still from 5.00 m: reached at {:?} s, entity at ({:.2}, {:.2}), gap {:.2} m",
+        reached_at, w.entity.feet[0], w.entity.feet[2], gap
+    );
+    assert!(reached_at.is_some(), "a civilian who stood in the open was never reached");
+    assert!(reached_at.unwrap() < 12.0);
+}
+
+#[test]
+fn a_relationship_survives_a_reload_and_changes_what_a_machine_does() {
+    // `:1375` relationships, `:1470` validated persistence: the relationship is in the save, and
+    // after the reload it costs the routine a pause where the player can see it.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    w.advance_unobserved(120.0);
+    let made = w.machines.list[0].knows.clone();
+    let blob = civilians_core::save::save(&w);
+    let mut fresh = world();
+    for d in &mut fresh.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    assert!(civilians_core::save::load(&mut fresh, &blob));
+    println!(
+        "porter knows {:?} before the save; after the reload {:?}",
+        made, fresh.machines.list[0].knows
+    );
+    assert_eq!(fresh.machines.list[0].knows, made, "the relationship was lost on reload");
+    fresh.advance_unobserved(90.0);
+    let kept = fresh.greetings();
+    println!("greetings after the reload: {kept}");
+    assert!(kept > 0, "a machine that knows another never stopped to look at it");
+    // The cause, one tick wide: a machine arriving where a machine it knows stands stops to
+    // look at it, and the same arrival with no relationship does not. The control is one tick,
+    // because ninety seconds is long enough for the machines to meet and become friends.
+    let mut owner = world();
+    let stop = owner.machines.list[0].destination();
+    let other = owner.machines.list[1].id;
+    let mut machines = std::mem::take(&mut owner.machines);
+    machines.list[0].feet = stop;
+    machines.list[0].wait = 0.0;
+    machines.list[0].knows = vec![(other, 3)];
+    machines.list[1].feet = stop;
+    machines.tick(&owner, 1.0 / 60.0);
+    let with_relationship = machines.list[0].greetings;
+    // The control gets its own world, because the taken world's machine list is empty.
+    let mut owner = world();
+    let stop = owner.machines.list[0].destination();
+    let mut machines = std::mem::take(&mut owner.machines);
+    machines.list[0].feet = stop;
+    machines.list[0].wait = 0.0;
+    machines.list[0].knows.clear();
+    machines.list[1].feet = stop;
+    machines.tick(&owner, 1.0 / 60.0);
+    let without = machines.list[0].greetings;
+    println!(
+        "one arrival at the same place: greetings with the relationship {with_relationship}, without it {without}"
+    );
+    assert_eq!(with_relationship, 1, "a machine did not stop for a machine it knows");
+    assert_eq!(without, 0, "a machine greeted a stranger");
+}
+
+#[test]
+fn a_complete_playthrough_reaches_the_ending() {
+    // `:1467` a complete playthrough demonstrates the intended narrative and gameplay identity.
+    // One run, from spawn to the ending, through the real systems: the walk, the discoveries, the
+    // machines, the entity and the save.
+    use civilians_core::story::DISCOVERIES;
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let start = w.body.motion.feet;
+    let mut t = 0.0;
+    let mut leg = |w: &mut World, target: [f64; 3]| -> f64 {
+        let mut spent = 0.0;
+        while spent < 25.0 {
+            let feet = w.body.motion.feet;
+            let dx = target[0] - feet[0];
+            let dz = target[2] - feet[2];
+            let d = (dx * dx + dz * dz).sqrt();
+            if d < 0.45 {
+                break;
+            }
+            w.yaw = (-dx).atan2(-dz) as f32;
+            w.step(dt as f32, 1.0, 0.0, false, false);
+            spent += dt;
+        }
+        let feet = w.body.motion.feet;
+        let gap = ((target[0] - feet[0]).powi(2) + (target[2] - feet[2]).powi(2)).sqrt();
+        if gap > 0.45 {
+            println!(
+                "  leg to ({:.1}, {:.1}) stopped {:.2} m short at ({:.2}, {:.2}) after {:.1} s",
+                target[0], target[2], gap, feet[0], feet[2], spent
+            );
+        }
+        spent
+    };
+    // A route that reaches every district in the order the story allows: the card in the intake
+    // hall, the fitter's tin in the pump house, the sweeper's tin in the foundry, the tally in the
+    // ruined wing.
+    // Every leg is walked, through the doorway lanes the navigation test proves.
+    for p in [[-4.4, 0.0, 6.3], [-6.4, 0.0, 5.8], [-7.6, 0.0, 5.4]] {
+        t += leg(&mut w, p);
+    }
+    // The card is low, under the bunk: fold, reach, stand again.
+    w.step(dt as f32, 0.0, 0.0, false, true);
+    let feet = w.body.motion.feet;
+    println!(
+        "  at the card: feet ({:.2}, {:.2}), crouched {}, gap {:.2} m",
+        feet[0],
+        feet[2],
+        w.crouched,
+        ((feet[0] + 8.05f64).powi(2) + (feet[2] - 5.35f64).powi(2)).sqrt()
+    );
+    let found_card = w.discover_at();
+    for p in [
+        [-6.0, 0.0, 5.8],
+        [-4.0, 0.0, 5.8],
+        [0.0, 0.0, 5.8],
+        [0.0, 0.0, 7.6],
+        [0.0, 0.0, 4.6],
+        [0.0, 0.0, 0.0],
+        [0.0, 0.0, -4.6],
+        [0.0, 0.0, -9.0],
+        [-6.2, 0.0, -9.0],
+        [-12.0, 0.0, -9.0],
+        [-12.0, 0.0, -13.0],
+        [-14.0, 0.0, -13.0],
+        [-14.0, 0.0, -14.6],
+        [-13.0, 0.0, -15.3],
+    ] {
+        t += leg(&mut w, p);
+    }
+    // The fitter's tin, in its alcove, walked to and not placed at.
+    let found_fitter = w.discover_at();
+    // Back out and east to the foundry.
+    for p in [
+        [-14.0, 0.0, -13.0],
+        [-12.0, 0.0, -13.0],
+        [-6.2, 0.0, -9.0],
+        [0.0, 0.0, -9.0],
+        [6.0, 0.0, -12.0],
+        [14.0, 0.0, -12.0],
+        [20.0, 0.0, -8.0],
+        [26.0, 0.0, -8.0],
+        [28.5, 0.0, -11.0],
+        [32.0, 0.0, -11.0],
+        [32.0, 0.0, -6.0],
+        [37.0, 0.0, -6.0],
+        [37.0, 0.0, -3.5],
+        [37.3, 0.0, -2.9],
+    ] {
+        t += leg(&mut w, p);
+    }
+    let found_sweeper = w.discover_at();
+    {
+        let feet = w.body.motion.feet;
+        println!(
+            "  at the sweeper's tin: feet ({:.2}, {:.2}), gap {:.2} m, found {:?}",
+            feet[0],
+            feet[2],
+            ((feet[0] - 37.85f64).powi(2) + (feet[2] + 2.35f64).powi(2)).sqrt(),
+            found_sweeper
+        );
+    }
+    // A save and a reload in the middle of the run, because a playthrough meets one.
+    let blob = civilians_core::save::save(&w);
+    let mut reloaded = world();
+    for d in &mut reloaded.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    let loaded = civilians_core::save::load(&mut reloaded, &blob);
+    w = reloaded;
+    let after_reload = w.story.order.clone();
+    // Out of the foundry and west to the ruined wing.
+    // Back out and west to the ruined wing, and up the rubble ramp.
+    for p in [
+        [37.0, 0.0, -3.2],
+        [37.0, 0.0, -6.0],
+        [32.0, 0.0, -6.0],
+        [28.5, 0.0, -11.0],
+        [26.0, 0.0, -8.0],
+        [20.0, 0.0, -8.0],
+        [14.0, 0.0, -12.0],
+        [6.0, 0.0, -12.0],
+        [0.0, 0.0, -9.0],
+        [0.0, 0.0, -4.6],
+        [0.0, 0.0, 0.0],
+        [0.0, 0.0, 4.6],
+        [0.0, 0.0, 7.6],
+        [0.0, 0.0, 12.6],
+        [0.0, 0.0, 19.0],
+        [4.2, 0.0, 20.6],
+    ] {
+        t += leg(&mut w, p);
+    }
+    let found_ruin = w.discover_at();
+    let ending = w.ending();
+    let entity: &Entity = &w.entity;
+    println!(
+        "playthrough {:.1} s from {:?}; discoveries {:?} (card {found_card:?}, fitter {found_fitter:?}, sweeper {found_sweeper:?}, ruin {found_ruin:?}); reload {} kept {:?}; ending {ending:?}; entity walk {} steps; greetings {}",
+        t,
+        start,
+        w.story.order,
+        loaded,
+        after_reload,
+        entity.walked.len(),
+        w.greetings()
+    );
+    assert_eq!(w.story.order.len(), DISCOVERIES.len(), "the playthrough did not find every discovery");
+    assert!(ending.central, "the central story does not stand at the end of the run");
+    assert!(after_reload.len() >= 2, "the reload lost the finds");
+}
+
+#[test]
 fn the_whole_world_can_be_walked_without_getting_stuck() {
     // Phase 7 `:1465` the full world can be explored without broken collision or navigation. The
     // body walks the real movement to each waypoint: no teleport between legs, and the doors are

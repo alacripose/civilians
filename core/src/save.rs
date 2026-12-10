@@ -31,7 +31,7 @@ use crate::world::World;
 /// `civilians_game_contract.md:1335` asks that it be persisted.
 /// `CIV5` adds the story: what was found and in what order. A `CIV4` blob is refused by the magic
 /// and changes nothing, so a save from before the story existed is never half-read. `:1436`.
-pub const MAGIC: &[u8; 4] = b"CIV5";
+pub const MAGIC: &[u8; 4] = b"CIV6";
 
 fn put_u32(out: &mut Vec<u8>, v: u32) {
     out.extend_from_slice(&v.to_le_bytes());
@@ -111,6 +111,13 @@ pub fn save(w: &World) -> Vec<u8> {
         put_u32(&mut out, machine.disagreements);
         put_u32(&mut out, machine.personal.map(|p| p.kept).unwrap_or(0));
         put_u32(&mut out, machine.ritual.map(|r| r.kept).unwrap_or(0));
+        // `CIV6` adds what each machine knows of the others: the relationships a session made are
+        // part of the save, so they still change the working day after a reload. `:1375`, `:1470`.
+        put_u32(&mut out, machine.knows.len() as u32);
+        for (id, affinity) in &machine.knows {
+            put_u32(&mut out, *id);
+            put_u32(&mut out, *affinity as u32);
+        }
     }
     // `CIV4` adds the discovery: the card is out of the tin, so the room reads differently and the
     // porter keeps the board stop on the next load. `:1399`, `:1401`.
@@ -191,7 +198,18 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
     if machine_count as usize != w.machines.list.len() {
         return false;
     }
-    type MachineState = ([f64; 3], usize, f64, u32, f64, Vec<[f64; 3]>, u32, u32, u32);
+    type MachineState = (
+        [f64; 3],
+        usize,
+        f64,
+        u32,
+        f64,
+        Vec<[f64; 3]>,
+        u32,
+        u32,
+        u32,
+        Vec<(u32, i32)>,
+    );
     let mut machine_states: Vec<MachineState> = Vec::with_capacity(machine_count as usize);
     for _ in 0..machine_count {
         let Some(feet) = take_triple(bytes, &mut at) else {
@@ -222,6 +240,17 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
         ) else {
             return false;
         };
+        let Some(knows_count) = take_u32(bytes, &mut at) else {
+            return false;
+        };
+        let mut knows: Vec<(u32, i32)> = Vec::with_capacity(knows_count as usize);
+        for _ in 0..knows_count {
+            let (Some(id), Some(affinity)) = (take_u32(bytes, &mut at), take_u32(bytes, &mut at))
+            else {
+                return false;
+            };
+            knows.push((id, affinity as i32));
+        }
         machine_states.push((
             feet,
             heading_for as usize,
@@ -232,6 +261,7 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
             disagreements,
             personal_kept,
             ritual_kept,
+            knows,
         ));
     }
     let Some(found_card) = bytes.get(at) else {
@@ -287,6 +317,7 @@ pub fn load(w: &mut World, bytes: &[u8]) -> bool {
         if let Some(entry) = machine.ritual.as_mut() {
             entry.kept = state.8;
         }
+        machine.knows = state.9;
     }
     w.story.order = found;
     w.found_card = *found_card != 0;

@@ -68,7 +68,7 @@ pub const DISCOVERIES: [Discovery; 4] = [
     Discovery {
         id: "sweeper-tin",
         district: District::Foundry,
-        at: [38.45, 0.0, -2.95],
+        at: [37.85, 0.0, -2.35],
         reach: 1.2,
         optional: true,
         low: false,

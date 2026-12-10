@@ -354,6 +354,41 @@ pub extern "C" fn civ_machine_name_len(i: u32) -> u32 {
         .unwrap_or(0)
 }
 
+/// The loudest sound in the world, for the page to play: 0 none, 1 a footstep, 2 a machine
+/// working, 3 a door that shut. `civilians_game_contract.md:1325` basic spatial audio, `:374`
+/// ambient sound, `:488` noise. The page places the source and the core says what it is.
+#[no_mangle]
+pub extern "C" fn civ_noise_kind() -> u32 {
+    match state().noise() {
+        None => 0,
+        Some(n) if n.at == state().body.motion.feet => 1,
+        Some(n) if n.loudness > 0.5 => 3,
+        Some(_) => 2,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn civ_noise_x() -> f32 {
+    state().noise().map(|n| n.at[0] as f32).unwrap_or(0.0)
+}
+
+#[no_mangle]
+pub extern "C" fn civ_noise_z() -> f32 {
+    state().noise().map(|n| n.at[2] as f32).unwrap_or(0.0)
+}
+
+#[no_mangle]
+pub extern "C" fn civ_noise_loudness() -> f32 {
+    state().noise().map(|n| n.loudness as f32).unwrap_or(0.0)
+}
+
+/// How many times a machine has stopped to look at a machine it knows: the relationship's visible
+/// cost in the routine. `:1375`, `:1470`.
+#[no_mangle]
+pub extern "C" fn civ_greetings() -> u32 {
+    state().machines.list.iter().map(|m| m.greetings).sum()
+}
+
 #[no_mangle]
 pub extern "C" fn civ_solid_at(x: f32, y: f32, z: f32) -> u32 {
     if state().solid_at(x, y, z) {

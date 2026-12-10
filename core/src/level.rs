@@ -693,7 +693,10 @@ pub fn test_facility() -> World {
     );
     slab(&mut l, [35.6, 0.0, -2.4], [35.8, 1.6, -2.2], MAT_PERSONAL_WOOD);
     slab(&mut l, [35.5, 0.0, -2.6], [35.9, 0.15, -2.0], MAT_PERSONAL_CLOTH);
-    slab(&mut l, [38.2, 0.0, -3.2], [38.7, 0.5, -2.7], MAT_PERSONAL_TIN);
+    // The tin stands clear of the alcove's walls, so a body can stand beside it: measured
+    // 2026-12-10 on the playthrough walk, a tin 0.3 m from the south wall had a lane narrower than
+    // the body and could not be reached at all.
+    slab(&mut l, [37.6, 0.0, -2.6], [38.1, 0.5, -2.1], MAT_PERSONAL_TIN);
     slab(&mut l, [37.0, 0.0, -1.2], [37.6, 0.12, -0.6], MAT_PERSONAL_CLOTH);
     slab(&mut l, [36.2, 0.0, -0.9], [36.6, 0.45, -0.5], MAT_PERSONAL_WOOD);
     lamp_with(&mut l, [37.0, 2.3, -1.6], MAT_LAMP_PERSONAL);

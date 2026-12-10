@@ -207,6 +207,10 @@ pub struct Machine {
     /// Times it has disagreed with another machine about the place they share, and carried on
     /// working, `:1376`.
     pub disagreements: u32,
+    /// Times it stopped to look at a machine it knows, at a place they share. The relationship has
+    /// a cost in the routine, and it is the cost the player sees: the machine stands still.
+    /// `:1375`, `:1470`.
+    pub greetings: u32,
 }
 
 impl Machine {
@@ -257,6 +261,7 @@ impl Machine {
             met: Vec::new(),
             knows: Vec::new(),
             disagreements: 0,
+            greetings: 0,
         }
     }
 
@@ -410,6 +415,9 @@ impl Machines {
     /// wall to keep its timetable.
     pub fn tick(&mut self, world: &crate::world::World, dt: f64) {
         self.clock += dt;
+        // Where every machine is, read before the walk so the loop below can see the others while
+        // it holds one machine mutably.
+        let places: Vec<(u32, [f64; 3])> = self.list.iter().map(|m| (m.id, m.feet)).collect();
         for machine in &mut self.list {
             machine.since_talk += dt;
             machine.since_civilian += dt;
@@ -455,6 +463,24 @@ impl Machines {
                             entry.kept += 1;
                         }
                         machine.wait += 1.5;
+                    }
+                }
+                // A machine that knows another one and shares the place with it stops to look at
+                // it: the relationship costs the routine time, and that is what the player sees.
+                // A relationship made in one session still does this after a reload, because the
+                // save carries it. `:1375`, `:1470`.
+                for (id, foot) in &places {
+                    if *id == machine.id {
+                        continue;
+                    }
+                    if !machine.knows.iter().any(|(k, a)| k == id && *a > 0) {
+                        continue;
+                    }
+                    let gap = ((foot[0] - place[0]).powi(2) + (foot[2] - place[2]).powi(2)).sqrt();
+                    if gap < 2.5 {
+                        machine.greetings = machine.greetings.saturating_add(1);
+                        machine.wait += 0.9;
+                        break;
                     }
                 }
                 // A place another machine named is done once: arriving clears it and the route

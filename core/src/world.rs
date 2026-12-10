@@ -477,6 +477,11 @@ impl World {
         None
     }
 
+    /// How many times a machine has stopped to look at a machine it knows. `:1375`, `:1470`.
+    pub fn greetings(&self) -> u32 {
+        self.machines.list.iter().map(|m| m.greetings).sum()
+    }
+
     /// What the world's state amounts to at the end: what was found, in how many districts, and
     /// who knows whom. It resolves nothing. `:1440`-`:1443`.
     pub fn ending(&self) -> crate::story::Ending {

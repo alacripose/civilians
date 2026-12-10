@@ -1,0 +1,66 @@
+Phase 7, items 3, 4 and 5.
+
+3. Threat balance (`:1458`, `:1471`). The numbers the rules already had:
+
+    entity: walk 1.15 m/s, sight 9.0 m inside a 1.05 rad half-cone, hearing 0.12 after a
+            4.0 m falloff; its body reaches the civilian at 0.75 m
+    civilian: walk 4.317 m/s, sneak 2.2 m/s, body 1.05 m folded
+
+Test `a_civilian_who_plays_well_gets_out_of_the_chase`: the entity in the corridor sees the
+civilian in the hall doorway and the civilian walks out of sight and goes deep into the ruined
+wing.
+
+    walked out in 2.9 s; last seen at (0.00, 0.00, 9.59); closest the entity came in 60 s: 16.04 m;
+    reached false; entity walk 1.15 m/s
+
+Test `a_civilian_who_stands_in_the_open_is_reached`: the same entity, five metres away, and a
+civilian who does not move.
+
+    stood still from 5.00 m: reached at 3.70 s, entity at (0.00, 1.26), gap 0.74 m
+
+So a civilian who breaks the sight line is 16 m clear after a minute, and one who stands in it is
+reached in under four seconds. Being reached is where this measurement stops: the contract leaves
+the consequence of a capture unresolved (`:1601` table, "Survival — Exact consequences of
+individual capture encounters"), so no game-over is invented here.
+
+4. Machine relationships persist and show (`:1375`, `:1470`). The save is `CIV6`: each machine
+carries the machines it knows and how well. A machine that knows another machine and arrives
+where that machine stands stops to look at it, which costs its routine 0.9 s.
+
+Test `a_relationship_survives_a_reload_and_changes_what_a_machine_does`:
+
+    porter knows [(2, 2)] before the save; after the reload [(2, 2)]
+    greetings after the reload: 3
+    one arrival at the same place: greetings with the relationship 1, without it 0
+
+The relationship is in the save. The cause is one tick wide: the same arrival greets one machine
+it knows and greets a stranger not at all. The observable consequence is the machine standing
+still where the player can see it.
+
+5. A complete playthrough (`:1467`). Test `a_complete_playthrough_reaches_the_ending`: one run
+from spawn to the ending, every leg walked with the real movement, the doors set open (which is a
+state a player reaches with the key), the save taken and reloaded in the middle, and the entity
+walking the whole time.
+
+    playthrough 46.0 s from (0.00, 0.00, 9.50);
+    discoveries ["card", "fitter-tin", "sweeper-tin", "ruin-tally"] (Some(0), Some(1), Some(2), Some(3));
+    reload true kept ["card", "fitter-tin", "sweeper-tin"];
+    ending Ending { found: 4, optional: 3, districts: 4, relationships: 2, central: true,
+                    identity: Unresolved, institution: Partial };
+    entity walk 575 steps; greetings 0
+
+What it touched: the walk and its collision, the four district routes, the four discoveries, the
+machines' relationships, the entity's pursuit, the save and the reload, and the ending. The
+greeting count is 0 in this run because 46 s is shorter than a routine's meeting cycle; the
+relationship test above is where that behaviour is measured.
+
+Two level faults were found by walking this route and are fixed, not worked around: the sweeper's
+tin stood 0.3 m from its alcove's south wall, so the lane beside it was narrower than a body and
+the tin could not be reached at all (it now stands clear of the walls), and one waypoint in the
+pump ruin was inside the fallen slab.
+
+Still: none. A chase, a relationship pause and a playthrough are all sequences, and a single frame
+would not show what the test measured. The ruined wing at the end of the route is
+docs/evidence/39-ruin-tally.png.
+
+Suite after this: 6 lib tests and 61 probe tests, all pass.
