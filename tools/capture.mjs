@@ -131,7 +131,9 @@ const SHOTS = [
   // The three shots are one run in this order: the take is a real E, and the save carries it.
   { name: 'card-taken', file: '29-card-taken.png', query: '?shot=discovery&press=KeyE', ready: SHOT_READY },
   { name: 'rack-filled', file: '30-rack-filled.png', query: '?shot=rack', ready: SHOT_READY },
-  { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity', ready: SHOT_READY },
+  // The entity mid-hall, under the intake lamp and partly behind the porter's alcove wall: a
+  // partial view and a shadow, which is what `:355` asks to show (`place` is the core's own).
+  { name: 'entity', file: '32-entity-in-the-hall.png', query: '?shot=entity&place=0.2,6.2', ready: SHOT_READY },
   { name: 'hatch', file: '33-entity-folded-in-the-hatch.png', query: '?shot=hatch&hold=340', ready: SHOT_READY },
   { name: 'hiding', file: '34-hidden-in-the-service-stub.png', query: '?shot=hiding&hold=420', ready: SHOT_READY },
   { name: 'swept', file: '35-helper-in-the-hiding-place.png', query: '?shot=swept&hold=600', ready: SHOT_READY },
@@ -158,6 +160,9 @@ const SHOTS = [
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;
 const shots = only ? SHOTS.filter((shot) => only.includes(shot.name)) : SHOTS;
+// A before/after pair is the same pose twice, so a run can prefix its files and keep both.
+const prefix = process.env.CIV_PREFIX ?? '';
+for (const shot of shots) shot.file = prefix + shot.file;
 
 mkdirSync(outDir, { recursive: true });
 

@@ -6,6 +6,28 @@
 
 import * as THREE from 'three';
 import { makeAudio } from './audio';
+// The material vocabulary, the palette, the models, the detail and the dust are the visual
+// production pass's (`src/visual.ts`); this file keeps the world, the camera and the input.
+import {
+  LAMP_TONE,
+  MAT_COLOR,
+  MAT_LAMP,
+  MAT_STEEL,
+  boxGeometry,
+  buildDetail,
+  doorMark,
+  ladderSurface,
+  makeDust,
+  makeEntity,
+  makeLampFixture,
+  makeMachine,
+  poseEntity,
+  surface,
+  type BrushRec,
+  type EntityRig,
+  type LampRig,
+  type MachineRig,
+} from './visual';
 
 type Wasm = {
   memory: WebAssembly.Memory;
@@ -77,69 +99,8 @@ const KIND_DOOR = 1;
 const KIND_LADDER = 2;
 const KIND_LAMP = 3;
 
-const MAT_CONCRETE = 0;
-const MAT_STEEL = 1;
-const MAT_GRATE = 2;
-const MAT_DOOR = 3;
-const MAT_LAMP = 4;
-// District vocabulary, `civilians_game_contract.md:1343`: walls, signage and lamp tone.
-const MAT_PUMP = 5;
-const MAT_FOUNDRY = 6;
-const MAT_RUINED = 7;
-const MAT_SIGN = 8;
-const MAT_MAP = 9;
-const MAT_LAMP_SODIUM = 10;
-const MAT_LAMP_COOL = 11;
-const MAT_LAMP_RED = 12;
-const MAT_DOOR_PUMP = 13;
-const MAT_DOOR_FOUNDRY = 14;
-// A personal space's belongings and its own low light. `:1386`.
-const MAT_PERSONAL_WOOD = 15;
-const MAT_PERSONAL_CLOTH = 16;
-const MAT_PERSONAL_TIN = 17;
-const MAT_LAMP_PERSONAL = 18;
-// Institutional traces. `:1387`.
-const MAT_TRACE_BOARD = 19;
-const MAT_TRACE_PEG = 20;
-const MAT_TRACE_CARD = 21;
-const MAT_TRACE_LOCKER = 22;
-
-const MAT_COLOR: Record<number, number> = {
-  [MAT_CONCRETE]: 0x5f666c,
-  [MAT_STEEL]: 0x8b949c,
-  [MAT_GRATE]: 0x7ea2b4,
-  [MAT_DOOR]: 0xcfae74,
-  [MAT_LAMP]: 0xffe7b8,
-  // `:322` the dominant palette is desaturated: the districts differ by material and light, not by
-  // hue, so these are pulled toward grey from the first pass.
-  [MAT_PUMP]: 0x50635f,
-  [MAT_FOUNDRY]: 0x6a554c,
-  [MAT_RUINED]: 0x4a473f,
-  [MAT_SIGN]: 0xe8e3d4,
-  [MAT_MAP]: 0x9cb4c6,
-  [MAT_DOOR_PUMP]: 0x6d9c95,
-  [MAT_DOOR_FOUNDRY]: 0xb98a58,
-  [MAT_PERSONAL_WOOD]: 0x8a6a45,
-  [MAT_PERSONAL_CLOTH]: 0x6f7c63,
-  [MAT_PERSONAL_TIN]: 0xb9b0a0,
-  [MAT_LAMP_PERSONAL]: 0xffd9a0,
-  [MAT_TRACE_BOARD]: 0x7d5a3a,
-  [MAT_TRACE_PEG]: 0xd9cfae,
-  [MAT_TRACE_CARD]: 0xe4dfd0,
-  [MAT_TRACE_LOCKER]: 0x6d7378,
-};
-
-/// What a district's light gives: the panel colour, the light colour, its power and its reach.
-/// A district's light identity is in the world, not in a label the page draws over it (`:285`).
-type LampTone = { bulb: number; light: number; power: number; range: number };
-const LAMP_TONE: Record<number, LampTone> = {
-  [MAT_LAMP]: { bulb: 0xffe7b8, light: 0xffdca8, power: 12, range: 20 },
-  [MAT_LAMP_SODIUM]: { bulb: 0xffc76b, light: 0xffb45a, power: 9, range: 16 },
-  [MAT_LAMP_COOL]: { bulb: 0xdfe9ff, light: 0xcfe0ff, power: 16, range: 24 },
-  [MAT_LAMP_RED]: { bulb: 0xff8a76, light: 0xff6a52, power: 7, range: 12 },
-  // A room somebody keeps for themselves is lit low and warm, not like a working hall.
-  [MAT_LAMP_PERSONAL]: { bulb: 0xffd9a0, light: 0xffc27a, power: 6, range: 9 },
-};
+// The materials, the palette and the light tones are `src/visual.ts`'s, so the numbers the world
+// is painted with live in one place.
 
 type DoorMesh = { brush: number; mesh: THREE.Mesh; axis: 'x' | 'z'; length: number; center: THREE.Vector3 };
 
@@ -160,7 +121,9 @@ type WalkSample = {
 // Evidence poses. Each one stands where the feature it shows is visible.
 const SHOTS: Record<string, Shot> = {
   'room-a': { pos: [-3.2, 0.0, 10.6], yaw: -0.72, pitch: -0.06, crouch: false },
-  'corridor': { pos: [0.0, 0.0, 2.6], yaw: 0.0, pitch: 0.0, crouch: false },
+  // Down the corridor towards the machine hall, with the corridor's own lamp in the frame: the
+  // still is of a lit service route, not of a wall.
+  'corridor': { pos: [0.0, 0.0, 3.4], yaw: 3.1416, pitch: 0.0, crouch: false },
   'vertical-link': { pos: [14.2, 0.0, -8.4], yaw: -0.852, pitch: 0.34, crouch: false },
   'duct': { pos: [8.3, 0.0, -9.175], yaw: -1.5708, pitch: 0.0, crouch: true },
   // Under the intake lamp: close enough to reach its switch, eyes up at it, so the still shows
@@ -270,6 +233,9 @@ let lampLights: THREE.PointLight[] = [];
 /// Each lamp's lit power and panel colour, so a switched lamp comes back to its district's own
 /// light and not to one warm value shared by every district.
 let lampTone: Array<{ power: number; bulb: number }> = [];
+/// The housings, halos and light shafts, in the same brush order, so a switched lamp takes its
+/// fixture's glow and shaft with it.
+let lampFixtures: LampRig[] = [];
 
 /// Everything the scene build put on screen, so a world that moved a brush can be redrawn.
 /// Measured 2026-12-10: the build ran before the save was loaded, so a card carried out of the tin
@@ -288,47 +254,16 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
   }
   const pack = new Float32Array(civ.memory.buffer, civ.civ_brush_ptr(), packLen).slice();
 
-  // The material vocabulary is the contract's own (`:307`): painted steel, cast iron, riveted
-  // metal, industrial concrete, institutional furnishings. A blockout reads by material shape, so
-  // each family answers the light in its own way: painted steel and cast metal take a low sheen,
-  // concrete and ruin stay matte, and the personal wood and cloth stay matte so a domestic object
-  // never reads as a machine. `:319` stylised, strong material shapes, not surface noise.
-  const METAL = new Set<number>([
-    MAT_STEEL,
-    MAT_GRATE,
-    MAT_DOOR,
-    MAT_TRACE_LOCKER,
-    MAT_DOOR_PUMP,
-    MAT_DOOR_FOUNDRY,
-  ]);
-  type Surface = THREE.MeshLambertMaterial | THREE.MeshPhongMaterial;
-  const materials = new Map<number, Surface>();
-  const material = (mat: number) => {
-    let m = materials.get(mat);
-    if (!m) {
-      const color = MAT_COLOR[mat] ?? 0x777777;
-      m = METAL.has(mat)
-        ? new THREE.MeshPhongMaterial({ color, shininess: 16, specular: 0x272e33 })
-        : new THREE.MeshLambertMaterial({ color });
-      materials.set(mat, m);
-    }
-    return m;
-  };
-
+  // The material vocabulary is the contract's own (`:307`) and the treatment is section 5's
+  // (`:319`): each brush is drawn with its family's map, and the maps are painted once and shared.
+  // The brush list is also kept as records, because the detail pass reads the world from the same
+  // numbers the collision does.
   const doors: DoorMesh[] = [];
   lampMeshes.length = 0;
   lampLights.length = 0;
   lampTone.length = 0;
-  const solidGeo = new Map<string, THREE.BoxGeometry>();
-  const boxGeo = (w: number, h: number, d: number) => {
-    const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}`;
-    let g = solidGeo.get(key);
-    if (!g) {
-      g = new THREE.BoxGeometry(w, h, d);
-      solidGeo.set(key, g);
-    }
-    return g;
-  };
+  lampFixtures.length = 0;
+  const recs: BrushRec[] = [];
 
   for (let i = 0; i < count; i++) {
     const o = i * FLOATS_PER_BRUSH;
@@ -338,13 +273,14 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
     const mat = pack[o + 8];
     const size: [number, number, number] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     if (size[0] <= 0 || size[1] <= 0 || size[2] <= 0) continue;
+    recs.push({ min, max, kind, mat });
 
     const center = new THREE.Vector3(
       (min[0] + max[0]) * 0.5,
       (min[1] + max[1]) * 0.5,
       (min[2] + max[2]) * 0.5,
     );
-    const geometry = boxGeo(size[0], size[1], size[2]);
+    const geometry = boxGeometry(size[0], size[1], size[2]);
 
     if (kind === KIND_LAMP) {
       const tone = LAMP_TONE[mat] ?? LAMP_TONE[MAT_LAMP];
@@ -357,23 +293,23 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
       const light = new THREE.PointLight(tone.light, tone.power, tone.range, 2);
       light.position.copy(center);
       add(light);
-      // The switch lives in the core. The page keeps the two drawn things per lamp, in brush
+      // The fixture is the lamp's: housing, guard, halo and the shaft of lit air. They go out with
+      // the bulb, so a switched lamp is a dark housing and not a lit housing over a dark room
+      // (`:326`, `:333`).
+      const fixture = makeLampFixture(tone, center);
+      add(fixture.group);
+      // The switch lives in the core. The page keeps the drawn things per lamp, in brush
       // order, so index i here is lamp i there: a lamp the civilian switches goes dark and the
       // save brings it back lit. `civilians_game_contract.md:1335`.
       lampMeshes.push(lamp);
       lampLights.push(light);
       lampTone.push({ power: tone.power, bulb: tone.bulb });
+      lampFixtures.push(fixture);
       continue;
     }
 
-    let materialForMesh = material(mat);
-    if (kind === KIND_LADDER) {
-      materialForMesh = new THREE.MeshLambertMaterial({
-        color: MAT_COLOR[MAT_GRATE],
-        transparent: true,
-        opacity: 0.45,
-      });
-    }
+    let materialForMesh = surface(mat);
+    if (kind === KIND_LADDER) materialForMesh = ladderSurface();
 
     const mesh = new THREE.Mesh(geometry, materialForMesh);
     mesh.position.copy(center);
@@ -381,6 +317,29 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
 
     if (kind === KIND_DOOR) {
       const axis: 'x' | 'z' = size[0] >= size[2] ? 'x' : 'z';
+      // The district's mark is painted on the leaf and slides with it. A mark and not a word:
+      // `:1584` forbids invented prose, so the sign says which district it is by shape.
+      const mark = doorMark(mat);
+      if (axis === 'x') mark.position.set(0, 0.12, size[2] / 2 + 0.006);
+      else {
+        mark.rotation.y = Math.PI / 2;
+        mark.position.set(size[0] / 2 + 0.006, 0.12, 0);
+      }
+      mesh.add(mark);
+      // A push band and a handle: the two things a hand tells about a door before it tells you
+      // which district it is (`:319` strong shapes over surface noise).
+      const face = axis === 'x' ? size[2] / 2 + 0.02 : size[0] / 2 + 0.02;
+      const band = new THREE.Mesh(
+        boxGeometry(axis === 'x' ? size[0] * 0.86 : 0.03, 0.1, axis === 'x' ? 0.03 : size[2] * 0.86, 0.5),
+        surface(MAT_STEEL),
+      );
+      if (axis === 'x') band.position.set(0, 0.1, face);
+      else band.position.set(face, 0.1, 0);
+      mesh.add(band);
+      const handle = new THREE.Mesh(boxGeometry(0.045, 0.28, 0.055, 0.5), surface(MAT_STEEL));
+      if (axis === 'x') handle.position.set(size[0] * 0.32, -0.05, face + 0.03);
+      else handle.position.set(face + 0.03, -0.05, size[2] * 0.32);
+      mesh.add(handle);
       doors.push({
         brush: i,
         mesh,
@@ -391,18 +350,17 @@ function buildScene(scene: THREE.Scene, civ: Wasm): DoorMesh[] {
     }
   }
 
+  // Pipes, cables, painted lanes, warning beacons, instrument panels and the foundry's gantry.
+  // Nothing here collides: it lies on or in a brush that does.
+  buildDetail(recs, add);
+
   return doors;
 }
 
-/// One box per machine, in brush order: the page draws the core's machine list and keeps no
-/// position of its own, so a drawn machine is where the core stepped it. `:1360`.
-type MachineMesh = { mesh: THREE.Mesh };
-
-const MACHINE_COLOR: Record<number, number> = {
-  0: 0x9aa7b3, // porter
-  1: 0xb0885a, // fitter
-  2: 0x7f9a7a, // sweeper
-};
+/// One model per machine, in brush order: the page draws the core's machine list and keeps no
+/// position of its own, so a drawn machine is where the core stepped it. `:1360`. The model is the
+/// role's (`:1227`), so a porter, a fitter and a sweeper are not one box in three colours.
+type MachineMesh = { mesh: THREE.Object3D; rig: MachineRig };
 
 function buildMachines(scene: THREE.Scene, civ: Wasm): MachineMesh[] {
   const count = civ.civ_machine_count();
@@ -415,47 +373,62 @@ function buildMachines(scene: THREE.Scene, civ: Wasm): MachineMesh[] {
   for (let i = 0; i < count; i++) {
     const o = i * 9;
     const role = Math.round(pack[o + 6]);
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(pack[o + 3] * 2, pack[o + 4] * 2, pack[o + 5] * 2),
-      new THREE.MeshLambertMaterial({ color: MACHINE_COLOR[role] ?? 0x8a8f94 }),
-    );
-    mesh.position.set(pack[o], pack[o + 1], pack[o + 2]);
-    scene.add(mesh);
-    out.push({ mesh });
+    const rig = makeMachine(role, [pack[o + 3], pack[o + 4], pack[o + 5]]);
+    // The pack gives the body's centre, so the model stands its feet on the floor.
+    rig.group.position.set(pack[o], pack[o + 1] - pack[o + 4], pack[o + 2]);
+    rig.group.rotation.y = -pack[o + 8];
+    scene.add(rig.group);
+    out.push({ mesh: rig.group, rig });
   }
   return out;
 }
 
-/// The entity that comes looking: one box, drawn where the core stepped it. `:1404` it has no
-/// position of its own on this side of the seam.
-const ENTITY_COLOR = 0x7b3230;
-
-function buildEntity(scene: THREE.Scene, civ: Wasm): THREE.Mesh {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.62, 1.9, 0.62),
-    new THREE.MeshLambertMaterial({ color: ENTITY_COLOR }),
-  );
-  mesh.position.set(civ.civ_entity_x(), civ.civ_entity_y() + 0.95, civ.civ_entity_z());
-  scene.add(mesh);
-  return mesh;
+/// The entity that comes looking: an anatomy and a pose, drawn where the core stepped it. `:1404`
+/// it has no position of its own on this side of the seam, and `:355` keeps it mostly a silhouette.
+function buildEntity(scene: THREE.Scene, civ: Wasm): EntityRig {
+  const rig = makeEntity();
+  rig.root.position.set(civ.civ_entity_x(), civ.civ_entity_y(), civ.civ_entity_z());
+  scene.add(rig.root);
+  return rig;
 }
 
-function updateEntity(civ: Wasm, mesh: THREE.Mesh): void {
+/// The walk phase of the entity: accumulated from the distance the core moved it, so the legs are
+/// tied to the body's own travel and not to the frame rate. A body that is not moving does not
+/// walk, and a body the core folded into a hatch folds with it.
+let entityWalk = 0;
+const entityPrev = new THREE.Vector3(1e9, 0, 0);
+
+function updateEntity(civ: Wasm, rig: EntityRig, dt: number): void {
+  const x = civ.civ_entity_x();
+  const y = civ.civ_entity_y();
+  const z = civ.civ_entity_z();
   const height = civ.civ_entity_height();
-  mesh.position.set(civ.civ_entity_x(), civ.civ_entity_y() + height / 2, civ.civ_entity_z());
-  mesh.scale.y = height / 1.9;
-  mesh.rotation.y = -civ.civ_entity_facing();
+  const step = Math.hypot(x - entityPrev.x, z - entityPrev.z);
+  // A placement is not a walk: a jump of more than a stride starts the phase again.
+  if (step > 2.0) entityWalk = 0;
+  else entityWalk += step * 3.4;
+  entityPrev.set(x, y, z);
+  rig.root.position.set(x, y, z);
+  rig.root.rotation.y = -civ.civ_entity_facing();
+  poseEntity(rig, height, entityWalk, dt > 0 ? step / dt : 0);
 }
 
-function updateMachines(civ: Wasm, machines: MachineMesh[]): void {
+function updateMachines(civ: Wasm, machines: MachineMesh[], last: THREE.Vector3[]): void {
   if (!machines.length) return;
   const count = machines.length;
   const pack = new Float32Array(civ.memory.buffer, civ.civ_machine_pack(), count * 9);
   for (let i = 0; i < count; i++) {
     const o = i * 9;
     const mesh = machines[i].mesh;
-    mesh.position.set(pack[o], pack[o + 1], pack[o + 2]);
+    const y = pack[o + 1] - pack[o + 4];
+    mesh.position.set(pack[o], y, pack[o + 2]);
     mesh.rotation.y = -pack[o + 8];
+    // A machine that is going somewhere turns its wheels and its broom; a machine standing at a
+    // stop does not. `:1359` a machine at work is a machine that moves.
+    const here = last[i];
+    const distance = Math.hypot(mesh.position.x - here.x, mesh.position.z - here.z);
+    if (distance < 2.0) machines[i].rig.spin(distance);
+    here.copy(mesh.position);
   }
 }
 
@@ -576,8 +549,8 @@ async function main() {
   // Enough fill that a district's own walls, doors and lamps read at a glance, without a bright
   // room look: the fill is the ambience, the district's own light is the difference. `:322` the
   // palette is desaturated, so the fill is cool and the lamps are the only saturated colour.
-  scene.add(new THREE.HemisphereLight(0x8b9aa8, 0x2b241d, 0.9));
-  scene.add(new THREE.AmbientLight(0x39424a, 0.55));
+  scene.add(new THREE.HemisphereLight(0x8b9aa8, 0x2b241d, 1.15));
+  scene.add(new THREE.AmbientLight(0x39424a, 0.72));
 
   // The family lens: 70 degrees vertical and a 0.1 m near plane (`Camera::standard`,
   // `shploingus-clean/crates/voxel-client/src/camera.rs:96-100`). The far plane stays this
@@ -589,7 +562,12 @@ async function main() {
   civ.civ_init();
   let doors = buildScene(scene, civ);
   const machines = buildMachines(scene, civ);
-  const entityMesh = buildEntity(scene, civ);
+  const entityRig = buildEntity(scene, civ);
+  // Where each machine stood last frame, so its wheels turn at the speed it actually travels.
+  const lastMachinePos = machines.map((m) => m.mesh.position.clone());
+  // Dust in the air, carried in a box around the viewer (`:1231`).
+  const dust = makeDust();
+  scene.add(dust.points);
   // A reload restores the world the last visit saved: the same lamps, the same doors. It comes
   // after the scene build because the lamp list is filled by the brush pack, and a save names the
   // lamps the world has.
@@ -597,11 +575,10 @@ async function main() {
   // A loading save can move a brush (the card out of the tin, `:1399`), so the drawn world is built
   // again from the pack the load left. The machines own their own positions and are not rebuilt.
   const rebuildWorld = () => {
-    for (const o of worldMeshes) {
-      scene.remove(o);
-      if (o instanceof THREE.Mesh) o.geometry.dispose();
-    }
+    for (const o of worldMeshes) scene.remove(o);
     worldMeshes.length = 0;
+    // The geometry and the materials are shared by size and by family, so they outlive a rebuild:
+    // disposing them here disposed the world's own boxes for the next build.
     doors = buildScene(scene, civ);
   };
   if (restored > 0) rebuildWorld();
@@ -755,7 +732,7 @@ async function main() {
 
     /// One frame of the world's sound: what the core says is loudest, and where every machine and
     /// the entity are.
-    const place = (machineMeshes: MachineMesh[], entityMesh: THREE.Mesh) => {
+    const place = (machineMeshes: MachineMesh[], where: THREE.Object3D) => {
       if (!ctx || !master) return;
       const now = ctx.currentTime;
       const eye = camera.position;
@@ -774,7 +751,7 @@ async function main() {
       }
       // The entity: audible only while it moves, and the walls take it down.
       if (entity) {
-        const p = entityMesh.position;
+        const p = where.position;
         entity.panner.positionX.value = p.x;
         entity.panner.positionY.value = p.y;
         entity.panner.positionZ.value = p.z;
@@ -800,7 +777,7 @@ async function main() {
     };
     /// What the page is actually playing, and the wall loss it used: a sound cannot be seen in a
     /// still and cannot be heard in a headless run, so the graph is measured instead of described.
-    const measure = (machineMeshes: MachineMesh[], entityMesh: THREE.Mesh) => {
+    const measure = (machineMeshes: MachineMesh[], where: THREE.Object3D) => {
       const eye = camera.position;
       return {
         started: !!ctx,
@@ -809,7 +786,7 @@ async function main() {
         entity_gain: entity ? Number(entity.gain.gain.value.toFixed(4)) : 0,
         entity_loss: Number(
           civ
-            .civ_sound_loss(eye.x, eye.y, eye.z, entityMesh.position.x, entityMesh.position.y, entityMesh.position.z)
+            .civ_sound_loss(eye.x, eye.y, eye.z, where.position.x, where.position.y, where.position.z)
             .toFixed(3),
         ),
         machine_loss: machineMeshes.map((m) =>
@@ -831,7 +808,7 @@ async function main() {
   const audio = makeAudio(civ, camera, fallback);
 
   (window as unknown as { __civAudio?: () => unknown }).__civAudio = () =>
-    audio.measure(machines, entityMesh);
+    audio.measure(machines, entityRig.root);
 
   // Probe hooks for the evidence run: the state a still cannot show, read from the page.
   const probe = window as unknown as { __civLamps?: () => number[]; __civSave?: () => number };
@@ -1005,6 +982,7 @@ async function main() {
       lampLights[i].intensity = on ? tone.power : 0;
       const material = lampMeshes[i].material as THREE.MeshBasicMaterial;
       material.color.set(on ? tone.bulb : 0x1c1f22);
+      lampFixtures[i]?.setOn(on);
     }
   };
 
@@ -1058,8 +1036,9 @@ async function main() {
       keepWorld(civ);
     }
     updateDoors(doors, civ);
-    updateMachines(civ, machines);
-    updateEntity(civ, entityMesh);
+    updateMachines(civ, machines, lastMachinePos);
+    updateEntity(civ, entityRig, 1 / 60);
+    dust.update(1 / 60, camera.position);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
     (window as unknown as { __civEntity: number[] }).__civEntity = [
@@ -1070,7 +1049,7 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps();
-    audio.place(machines, entityMesh);
+    audio.place(machines, entityRig.root);
     renderer.render(scene, camera);
     (window as unknown as { __civShotReady: boolean }).__civShotReady = true;
     return;
@@ -1096,8 +1075,9 @@ async function main() {
     const crouch = isDown('ShiftLeft', 'ShiftRight', 'KeyC');
     flags = civ.civ_tick(dt * 1000, fwd, strafe, jump ? 1 : 0, crouch ? 1 : 0);
     updateDoors(doors, civ);
-    updateMachines(civ, machines);
-    updateEntity(civ, entityMesh);
+    updateMachines(civ, machines, lastMachinePos);
+    updateEntity(civ, entityRig, dt);
+    dust.update(dt, camera.position);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
     (window as unknown as { __civEntity: number[] }).__civEntity = [
@@ -1108,7 +1088,7 @@ async function main() {
     placeCamera();
     paintHud(flags);
     applyLamps();
-    audio.place(machines, entityMesh);
+    audio.place(machines, entityRig.root);
     renderer.render(scene, camera);
     if (perfLeft > 0) {
       perfFrames.push(dt * 1000);

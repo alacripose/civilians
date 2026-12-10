@@ -15,7 +15,7 @@
 // No words. No music: `:419` music is rare and this build has none.
 import * as THREE from 'three';
 
-export type Machines = { mesh: THREE.Mesh }[];
+export type Machines = { mesh: THREE.Object3D }[];
 
 /** The core's own answers, as the page reads them. */
 export type SoundCore = {
@@ -47,7 +47,7 @@ type Voice = {
 
 /** The procedural graph the page had before the files existed. It is kept as the fallback for a
  *  page whose sound files do not load, and it is never started beside the files. */
-export type Fallback = { start(): void; place(machines: Machines, entity: THREE.Mesh): void };
+export type Fallback = { start(): void; place(machines: Machines, entity: THREE.Object3D): void };
 
 const NAMES = [
   'vent',
@@ -173,10 +173,10 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     void load();
   };
 
-  const place = (machineMeshes: Machines, entityMesh: THREE.Mesh) => {
+  const place = (machineMeshes: Machines, where: THREE.Object3D) => {
     if (!ctx || !master) return;
     if (!usingFiles) {
-      fallback.place(machineMeshes, entityMesh);
+      fallback.place(machineMeshes, where);
       return;
     }
     const now = ctx.currentTime;
@@ -191,7 +191,7 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
       v.gain.gain.setTargetAtTime(moved ? 0.5 / (1 + 1.8 * loss(p.x, p.y, p.z)) : 0, now, 0.06);
     }
     if (entity) {
-      const p = entityMesh.position;
+      const p = where.position;
       entity.panner.positionX.value = p.x;
       entity.panner.positionY.value = p.y;
       entity.panner.positionZ.value = p.z;
@@ -219,7 +219,7 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
 
   /// What the page is actually playing, and the wall loss each placed source was given. A sound
   /// cannot be seen in a still and cannot be heard in a headless run, so it is measured instead.
-  const measure = (machineMeshes: Machines, entityMesh: THREE.Mesh) => ({
+  const measure = (machineMeshes: Machines, where: THREE.Object3D) => ({
     started: !!ctx,
     authored: usingFiles,
     sources: usingFiles ? 5 + machines.length : 0,
@@ -227,9 +227,9 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     machine_gains: machines.map((v) => Number(v.gain.gain.value.toFixed(4))),
     entity_gain: entity ? Number(entity.gain.gain.value.toFixed(4)) : 0,
     entity_loss: Number(loss(
-      entityMesh.position.x,
-      entityMesh.position.y,
-      entityMesh.position.z,
+      where.position.x,
+      where.position.y,
+      where.position.z,
     ).toFixed(3)),
     machine_loss: machineMeshes.map((m) =>
       Number(
