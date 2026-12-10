@@ -1,0 +1,18 @@
+# Civilians materials, read from the .vmat files
+
+One row per `.vmat`; the columns are the settings the family reader reads (`alacripose-landing/tools/build_npr_materials.py`: its `CHANNEL_MAP`, `F_USE_NPR_LIGHTING`, and the tint vectors it copies into `params`). `TextureMetalness1` and `g_vSolidOutlineTint` are shown as r/g/b. Regenerate with `node tools/materials-table.mjs`.
+
+| surface | F_USE_NPR_LIGHTING | F_SOLID_COLOR_OUTLINE | g_vColorTint1 (sRGB) | TextureColor1 | TextureNormal1 | TextureRoughness1 | TextureMetalness1 | TextureAmbientOcclusion1 | TextureTintMask1 | TextureRimLightMask1 | TextureNprOutlineMask1 | g_vSolidOutlineTint | TextureSelfIllumMask1 | g_flSelfIllumScale1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cable-sheathing.vmat | 1 | 0 | 0.16/0.17/0.18 | cable-sheathing_color.png | cable-sheathing_normal.png | cable-sheathing_rough.png | 0.00/0.00/0.00 | cable-sheathing_ao.png | cable-sheathing_mask.png | cable-sheathing_mask.png | cable-sheathing_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| cast-iron.vmat | 1 | 1 | 0.20/0.19/0.18 | cast-iron_color.png | cast-iron_normal.png | cast-iron_rough.png | 0.15/0.15/0.15 | cast-iron_ao.png | cast-iron_mask.png | cast-iron_mask.png | cast-iron_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| entity.vmat | 1 | 1 | 0.12/0.11/0.10 | entity_color.png | entity_normal.png | entity_rough.png | 0.00/0.00/0.00 | entity_ao.png | entity_mask.png | entity_mask.png | entity_mask.png | 0.05/0.05/0.05 | default/default_mask.png | 0.000 |
+| floor.vmat | 1 | 0 | 0.34/0.36/0.36 | floor_color.png | floor_normal.png | floor_rough.png | 0.00/0.00/0.00 | floor_ao.png | floor_mask.png | floor_mask.png | floor_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| industrial-concrete.vmat | 1 | 0 | 0.37/0.40/0.42 | industrial-concrete_color.png | industrial-concrete_normal.png | industrial-concrete_rough.png | 0.00/0.00/0.00 | industrial-concrete_ao.png | industrial-concrete_mask.png | industrial-concrete_mask.png | industrial-concrete_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| institutional-furnishing.vmat | 1 | 1 | 0.48/0.45/0.38 | institutional-furnishing_color.png | institutional-furnishing_normal.png | institutional-furnishing_rough.png | 0.05/0.05/0.05 | institutional-furnishing_ao.png | institutional-furnishing_mask.png | institutional-furnishing_mask.png | institutional-furnishing_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| mechanical-assembly.vmat | 1 | 1 | 0.41/0.43/0.43 | mechanical-assembly_color.png | mechanical-assembly_normal.png | mechanical-assembly_rough.png | 0.20/0.20/0.20 | mechanical-assembly_ao.png | mechanical-assembly_mask.png | mechanical-assembly_mask.png | mechanical-assembly_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| painted-steel.vmat | 1 | 1 | 0.46/0.50/0.53 | painted-steel_color.png | painted-steel_normal.png | painted-steel_rough.png | 0.20/0.20/0.20 | painted-steel_ao.png | painted-steel_mask.png | painted-steel_mask.png | painted-steel_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| pipe.vmat | 1 | 1 | 0.36/0.39/0.38 | pipe_color.png | pipe_normal.png | pipe_rough.png | 0.20/0.20/0.20 | pipe_ao.png | pipe_mask.png | pipe_mask.png | pipe_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+| riveted-metal.vmat | 1 | 1 | 0.42/0.45/0.47 | riveted-metal_color.png | riveted-metal_normal.png | riveted-metal_rough.png | 0.25/0.25/0.25 | riveted-metal_ao.png | riveted-metal_mask.png | riveted-metal_mask.png | riveted-metal_mask.png | 0.09/0.09/0.10 | default/default_mask.png | 0.000 |
+
+Rows: 10.

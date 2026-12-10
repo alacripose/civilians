@@ -308,141 +308,35 @@
     "3e9d086e32e2a79c123a2aea6a1eb39f8e043489744735520a6e33d8bea872a27b965aa9e477083d8a07d0e97fbd942239aab261c71a3ae3c284018bc67b7705"
   ]
 }
-== materials/cable-sheathing_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cable-sheathing_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cable-sheathing_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cable-sheathing_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cable-sheathing_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cast-iron_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cast-iron_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cast-iron_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cast-iron_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/cast-iron_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/entity_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/entity_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/entity_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/entity_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/entity_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/floor_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/floor_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/floor_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/floor_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/floor_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/industrial-concrete_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/industrial-concrete_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/industrial-concrete_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/industrial-concrete_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/industrial-concrete_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/institutional-furnishing_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/institutional-furnishing_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/institutional-furnishing_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/institutional-furnishing_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/institutional-furnishing_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/mechanical-assembly_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/mechanical-assembly_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/mechanical-assembly_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/mechanical-assembly_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/mechanical-assembly_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/painted-steel_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/painted-steel_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/painted-steel_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/painted-steel_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/painted-steel_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/pipe_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/pipe_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/pipe_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/pipe_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/pipe_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/riveted-metal_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/riveted-metal_color.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/riveted-metal_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/riveted-metal_normal.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/riveted-metal_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/default/default_ao.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/default/default_mask.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
-== materials/default/default_rough.png
-REFUSED stdin-read-failed: stream did not contain valid UTF-8
 == src/vmat.ts
 {
   "held": true,
   "refusal": null,
   "path": "F:\\Documents\\civilians\\src\\vmat.ts",
-  "bytes": 13525,
-  "digest": "blake3:917ecc0fd2964a817caa8be7950fb558f6ab1740d17929cdc4b8d57d1f783361",
+  "bytes": 13987,
+  "digest": "blake3:bb733cab760838476b4a3e7e3c8a0249bf85efb54a04442efa72fb5e44cbc714",
   "ticket": "T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
   "agents": {
     "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
     "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
   },
   "receipt": {
-    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\src\\\\vmat.ts|blake3:917ecc0fd2964a817caa8be7950fb558f6ab1740d17929cdc4b8d57d1f783361|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"c7c281a71971de43f6eef7b1d254be56e758d82107abea0647d231d0a24b3797\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"c1a95cc3ad489dd4206eac2d735f3a0377dde1766613755ae1a83bd37e4eb6bb90fec0dde050a5284c2bfebb8ba8c7e81a112e0ad16dbc0603c3ffac4abe4304\",\"96013aac4c0a706947fe66982149fdfb5425c66da949a39698ed6d6bf09a116ebb494200d8c14ba0bc1a6c667f57619d667cd4b601a3f2c5cb5ddb6fff2d5205\"]}",
-    "claim": "write|F:\\Documents\\civilians\\src\\vmat.ts|blake3:917ecc0fd2964a817caa8be7950fb558f6ab1740d17929cdc4b8d57d1f783361|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
-    "verified": "c7c281a71971de43f6eef7b1d254be56e758d82107abea0647d231d0a24b3797 signed by 2 distinct keys",
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\src\\\\vmat.ts|blake3:bb733cab760838476b4a3e7e3c8a0249bf85efb54a04442efa72fb5e44cbc714|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"f40324b72d4e12e2474b3a914637f23c67cc7e4795f6908a0afb020ffd7b902f\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"647fcffff84aa1a217b843385c872e09df02ddb449cb106f14c6faea74b47d7a6be9bd38310733a596fe551effb39a6b6d755a60117f98fa3b72045614723505\",\"06051bd96989c353ae8885511bda6a11d48001a28184724eeb8cec0261a44450c361904d70e9e879836165ce87d9f51aa332cad01297ec3f0194d8adb17c5404\"]}",
+    "claim": "write|F:\\Documents\\civilians\\src\\vmat.ts|blake3:bb733cab760838476b4a3e7e3c8a0249bf85efb54a04442efa72fb5e44cbc714|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "f40324b72d4e12e2474b3a914637f23c67cc7e4795f6908a0afb020ffd7b902f signed by 2 distinct keys",
     "signers": 2
   }
 }
 {
-  "claim": "write|F:\\Documents\\civilians\\src\\vmat.ts|blake3:917ecc0fd2964a817caa8be7950fb558f6ab1740d17929cdc4b8d57d1f783361|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
-  "digest": "c7c281a71971de43f6eef7b1d254be56e758d82107abea0647d231d0a24b3797",
+  "claim": "write|F:\\Documents\\civilians\\src\\vmat.ts|blake3:bb733cab760838476b4a3e7e3c8a0249bf85efb54a04442efa72fb5e44cbc714|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "f40324b72d4e12e2474b3a914637f23c67cc7e4795f6908a0afb020ffd7b902f",
   "signers": [
     "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
     "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
   ],
   "signatures": [
-    "c1a95cc3ad489dd4206eac2d735f3a0377dde1766613755ae1a83bd37e4eb6bb90fec0dde050a5284c2bfebb8ba8c7e81a112e0ad16dbc0603c3ffac4abe4304",
-    "96013aac4c0a706947fe66982149fdfb5425c66da949a39698ed6d6bf09a116ebb494200d8c14ba0bc1a6c667f57619d667cd4b601a3f2c5cb5ddb6fff2d5205"
+    "647fcffff84aa1a217b843385c872e09df02ddb449cb106f14c6faea74b47d7a6be9bd38310733a596fe551effb39a6b6d755a60117f98fa3b72045614723505",
+    "06051bd96989c353ae8885511bda6a11d48001a28184724eeb8cec0261a44450c361904d70e9e879836165ce87d9f51aa332cad01297ec3f0194d8adb17c5404"
   ]
 }
 == src/visual.ts
@@ -481,30 +375,30 @@ REFUSED stdin-read-failed: stream did not contain valid UTF-8
   "held": true,
   "refusal": null,
   "path": "F:\\Documents\\civilians\\src\\main.ts",
-  "bytes": 51676,
-  "digest": "blake3:659273ac01d84707e3948ce0a22bb83ca29e73ed6b9b720da91604385f040124",
+  "bytes": 51846,
+  "digest": "blake3:4ef3de6422ef8a3df271b3e0b0be0e6f165b7067e08b1f285479100d52724b40",
   "ticket": "T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
   "agents": {
     "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
     "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
   },
   "receipt": {
-    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\src\\\\main.ts|blake3:659273ac01d84707e3948ce0a22bb83ca29e73ed6b9b720da91604385f040124|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"5fd12213aff5c7835b44566672bebf7daffed1fb51fdbe63dee32271fb8a9d6f\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"1ee84ba4fe394be569e876fd65bdbf2d12a8873d7f5dbc91f8b427be067e4deb5c59f9821fb9c5e7f419722294a9ef7b24de3964f2e3c1f487095990c45f2607\",\"9894175037e8dcee37b0b49b16ded3e9a3eab37aeb0e80eb8dfd0878668e726c02bf96f04d265ca1dbb3166f6e705b6c6014dd3e53cac3881e3a3e7976f26a05\"]}",
-    "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:659273ac01d84707e3948ce0a22bb83ca29e73ed6b9b720da91604385f040124|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
-    "verified": "5fd12213aff5c7835b44566672bebf7daffed1fb51fdbe63dee32271fb8a9d6f signed by 2 distinct keys",
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\src\\\\main.ts|blake3:4ef3de6422ef8a3df271b3e0b0be0e6f165b7067e08b1f285479100d52724b40|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"f466159d82af16614d0eb93897d1e4e57c57e3e2a97cdcb53e08312d15f98a15\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"8c3c73174cac0f3035cc8a86cf2cccc353786df64ff20170d3be2dad7e57ebc22fc8e1790db318c3735e11436892fe483aebadc53161c088820c52dc2a1c3709\",\"48713c8de0ba8a5ed7a3dfe2b97cb956e3eae889a0928bb59a5680c13613c62e867328e4a9e7ccee2db20bc6c72cf32173b5dad4110f8510c4a840f795a8a309\"]}",
+    "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:4ef3de6422ef8a3df271b3e0b0be0e6f165b7067e08b1f285479100d52724b40|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "f466159d82af16614d0eb93897d1e4e57c57e3e2a97cdcb53e08312d15f98a15 signed by 2 distinct keys",
     "signers": 2
   }
 }
 {
-  "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:659273ac01d84707e3948ce0a22bb83ca29e73ed6b9b720da91604385f040124|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
-  "digest": "5fd12213aff5c7835b44566672bebf7daffed1fb51fdbe63dee32271fb8a9d6f",
+  "claim": "write|F:\\Documents\\civilians\\src\\main.ts|blake3:4ef3de6422ef8a3df271b3e0b0be0e6f165b7067e08b1f285479100d52724b40|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "f466159d82af16614d0eb93897d1e4e57c57e3e2a97cdcb53e08312d15f98a15",
   "signers": [
     "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
     "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
   ],
   "signatures": [
-    "1ee84ba4fe394be569e876fd65bdbf2d12a8873d7f5dbc91f8b427be067e4deb5c59f9821fb9c5e7f419722294a9ef7b24de3964f2e3c1f487095990c45f2607",
-    "9894175037e8dcee37b0b49b16ded3e9a3eab37aeb0e80eb8dfd0878668e726c02bf96f04d265ca1dbb3166f6e705b6c6014dd3e53cac3881e3a3e7976f26a05"
+    "8c3c73174cac0f3035cc8a86cf2cccc353786df64ff20170d3be2dad7e57ebc22fc8e1790db318c3735e11436892fe483aebadc53161c088820c52dc2a1c3709",
+    "48713c8de0ba8a5ed7a3dfe2b97cb956e3eae889a0928bb59a5680c13613c62e867328e4a9e7ccee2db20bc6c72cf32173b5dad4110f8510c4a840f795a8a309"
   ]
 }
 == vite.config.ts
@@ -598,6 +492,37 @@ REFUSED stdin-read-failed: stream did not contain valid UTF-8
   "signatures": [
     "a837e8b6d0589bf1f4edab591b6f828e724f1d41d5ee9fffc848832c6ebbe2fd6a2297a26777040a5809c57af3a787b38b3d52375108b282b59dcd4ab3c6580f",
     "bdb71fd2516f2ab7b83b1d612922e569f6d4635466d27281dd60a09626bba5a06073510a08550cf244f10da73ff196b1cd8ffe421110fc36d258380eb0422f01"
+  ]
+}
+== tools/materials-table.mjs
+{
+  "held": true,
+  "refusal": null,
+  "path": "F:\\Documents\\civilians\\tools\\materials-table.mjs",
+  "bytes": 3254,
+  "digest": "blake3:1eb8aea5d22a7e745969e1d41a865b845bf13f9a2ea010b9e8b792f4f4da5e0e",
+  "ticket": "T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "agents": {
+    "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
+    "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
+  },
+  "receipt": {
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\tools\\\\materials-table.mjs|blake3:1eb8aea5d22a7e745969e1d41a865b845bf13f9a2ea010b9e8b792f4f4da5e0e|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"f69b30213478a2cfb5784e204ec35df1486ecc616971964b11e482889bfb2227\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"e3148b332988bfab6a6978d1ce2af89d71f6fb244ad8260d658d53ff5a894991d66723e51f824ceb2675acd49d78e0ca01231575a572f1ff46d260172a53f704\",\"8c68aff7ddcaa5cde305f8b78dc634e64387a39a2413e4acf142375321c8c3274bcd65c0e224eca539f5e24be10f45c30dcc125b436b4b5fe5777093a7ec640e\"]}",
+    "claim": "write|F:\\Documents\\civilians\\tools\\materials-table.mjs|blake3:1eb8aea5d22a7e745969e1d41a865b845bf13f9a2ea010b9e8b792f4f4da5e0e|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "f69b30213478a2cfb5784e204ec35df1486ecc616971964b11e482889bfb2227 signed by 2 distinct keys",
+    "signers": 2
+  }
+}
+{
+  "claim": "write|F:\\Documents\\civilians\\tools\\materials-table.mjs|blake3:1eb8aea5d22a7e745969e1d41a865b845bf13f9a2ea010b9e8b792f4f4da5e0e|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "f69b30213478a2cfb5784e204ec35df1486ecc616971964b11e482889bfb2227",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "e3148b332988bfab6a6978d1ce2af89d71f6fb244ad8260d658d53ff5a894991d66723e51f824ceb2675acd49d78e0ca01231575a572f1ff46d260172a53f704",
+    "8c68aff7ddcaa5cde305f8b78dc634e64387a39a2413e4acf142375321c8c3274bcd65c0e224eca539f5e24be10f45c30dcc125b436b4b5fe5777093a7ec640e"
   ]
 }
 == tools/probe-boot.mjs
