@@ -13,8 +13,13 @@ const SHOTS = [
   { name: 'corridor', file: '02-corridor.png', query: '?shot=corridor', ready: 'window.__civShotReady === true' },
   { name: 'vertical-link', file: '03-vertical-link.png', query: '?shot=vertical-link', ready: 'window.__civShotReady === true' },
   { name: 'duct', file: '04-duct-crouch.png', query: '?shot=duct', ready: 'window.__civShotReady === true' },
-  { name: 'load', file: '05-live-load.png', query: '', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
-  { name: 'key', file: '06-live-key-w.png', query: '?press=KeyW&hold=40', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
+  // The readouts are the developer instrument, so these two ask for them: a player's page
+  // carries none, and a probe that waited on one would hang on the page Ala sees.
+  { name: 'load', file: '05-live-load.png', query: '?debug', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
+  { name: 'key', file: '06-live-key-w.png', query: '?debug&press=KeyW&hold=40', ready: 'document.querySelector("#hud-pos")?.textContent.trim() !== "\u2014"' },
+  // What a player sees: the game, and nothing a player was not given.
+  { name: 'page', file: '07-player-page.png', query: '', wait: 1500 },
+  { name: 'game', file: '08-player-in-game.png', query: '?press=KeyW&hold=40', wait: 2200 },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;
@@ -44,7 +49,12 @@ try {
   for (const shot of shots) {
     const url = `${base}/${shot.query}`;
     await page.goto(url, { waitUntil: 'load' });
-    await page.waitForFunction(shot.ready, null, { timeout: 20000 });
+    if (shot.wait) {
+      await page.waitForFunction('!!document.querySelector("canvas#view")', null, { timeout: 20000 });
+      await page.waitForTimeout(shot.wait);
+    } else {
+      await page.waitForFunction(shot.ready, null, { timeout: 20000 });
+    }
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const hud = await page.evaluate(() => ({
       pos: document.querySelector('#hud-pos')?.textContent.trim() ?? '',
