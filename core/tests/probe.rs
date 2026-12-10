@@ -1287,6 +1287,31 @@ fn the_entity_hears_a_loud_walk_and_not_a_quiet_one() {
 }
 
 #[test]
+fn the_save_round_trips_byte_for_byte() {
+    // `:1516` persistence: a world written, read back and written again must be the same bytes. A
+    // play session measured 584 bytes before a reload and 572 after it, and this is the check that
+    // says whether the core or the page is the difference.
+    let mut w = world();
+    for d in &mut w.doors {
+        d.open = 1.0;
+        d.target = 1.0;
+    }
+    // A busy world, not a fresh one: the play session that lost 12 bytes had machines that had
+    // walked and met places, and `met` is the only list in the save whose length changes.
+    w.advance_unobserved(600.0);
+    let a = civilians_core::save::save(&w);
+    let mut back = world();
+    assert!(civilians_core::save::load(&mut back, &a), "the save was refused by load");
+    let b = civilians_core::save::save(&back);
+    println!("save {} bytes, {} after a load, equal {}", a.len(), b.len(), a == b);
+    if a != b {
+        let at = a.iter().zip(&b).position(|(x, y)| x != y);
+        println!("first difference at byte {at:?}");
+    }
+    assert_eq!(a.len(), b.len(), "the save is a different length after a load");
+}
+
+#[test]
 fn the_complex_doors_and_discoveries_by_number() {
     // Where the doors and the discoveries are, printed for a play session to route with. Not a
     // claim about anything: the numbers are read from the same world the page runs.

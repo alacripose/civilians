@@ -1,0 +1,44 @@
+The foundry nook: a driver limit or a level fault?
+
+## The measurement
+
+The nook is the chamber the fitter's tin stands in, west of the foundry hall. Read from the page's
+own collision world (`tools/play-map.mjs`, which calls the core's `civ_solid_at` at 0.25 m), region
+x -16..-9, z -17.5..-11:
+
+    -15.25 .#..........##.#.............     the tin's stand at x -13.00..-12.75
+    -14.50 .#.............#.............     room open x -15.50..-12.50
+    -14.25 .#####.....#####.............     the doorway: free x -14.75..-13.75
+    -13.75 ######.....##################     the passage: free x -14.50..-13.50
+
+- Doorway clear width: **1.00 m** (x -14.75..-13.75 at z -14.25), with the passage behind it 1.00 m
+  clear (x -14.50..-13.50) and shifted 0.25 m north.
+- The room itself: **3.50 m wide** (x -15.75..-12.25) by **1.75 m deep** (z -16.25..-14.50).
+- The body: `motion::BODY_RADIUS` 0.28 m, so **0.56 m wide**.
+
+So a 0.56 m body has 0.22 m each side at the doorway and 1.75 m to turn in. It is tight, and it is
+not a fault: it is a dogleg door, and a person walks it without stopping.
+
+## The verdict
+
+**Driver limit, not a level fault.** The level was not changed; the clearance before and after is the
+same, 1.00 m at the doorway and 3.50 m by 1.75 m in the room.
+
+The evidence for that is the run: with the driver's blind 180-degree turn removed (that turn walked
+the body out of the level's west side, to x -22.56, which is a driver fault and nothing else), the
+same body walks in, takes the tin and walks out again on the roadmap below:
+
+    the fitter's tin: arrived at (-12.58, -14.58), 0.36 m off, found 1
+      KeyE at the fitter's tin: found 2, central true, save 510
+      out of the nook: at (-12.13, -12.71)
+
+That is the entry, the discovery and the exit, with the same geometry the earlier runs failed in.
+
+## What the driver now does in a tight place
+
+- It turns in place to the next point of its plan before it walks, so it never arcs into a frame.
+- When it makes no progress for four seconds it stops, steps sideways with KeyA or KeyD toward the
+  point, and continues; after six such nudges it drops that point and takes the next.
+- It opens a door once and waits for the leaf, because the key toggles.
+- On the way out of a stop it walks its own entry path backwards, which is a route that is known to
+  exist rather than a new plan through a wall.

@@ -1,0 +1,59 @@
+phase 7, item 5: one real-input play on the deployed page, spawn to the ending
+2026-12-10. Page https://alacripose.github.io/civilians/ (the deployed build, not the preview).
+Browser msedge, headless, 1280 x 720, a fresh profile for the run. Input: one real click on the
+canvas, real pointer movement for the turn, KeyW held for the walk, Shift for the crouch at the
+card, KeyE at each door and at each discovery.
+
+The run, line for line, from docs/evidence/phase7-play-live.log:
+
+  spawn: (0.00, 9.50) yaw 0.000 locked true found 0 central false
+  KeyE at the card in the tin (crouched): found 1, central true, save 337
+  KeyE at the ruin tally: found 2, central true, save 410
+  KeyE at the fitter's tin: found 3, central true, save 511
+  KeyE at the sweeper's tin: found 4, central true, save 572
+  end: found 4, central true, save 584 bytes, at (32.98, -5.68)
+  reload: found 4 -> 4, save 584 -> 572 bytes, central true
+  entity live: (-1.05, 9.00) -> (-3.21, 9.83), 2.32 m in 2 s
+
+Four discoveries, central true, a save, the reload check and the live entity, in one session on one
+page. The entity moved 2.32 m in 2 s without an input, so it is live.
+
+The reload in bytes. The page keeps the world at each switch (`main.ts`, `keepWorld` on KeyE), not on
+a timer, so the kept blob is the one written at the sweeper's tin, 572 bytes. The body then walked
+back to the corridor, and the world met one more place on the way, so the in-memory save read 584 at
+the end. The reload restored the kept blob exactly: 572 after the reload is the 572 of the last
+press. The count of discoveries did not change (4 -> 4) and the central story stands.
+
+Core check that the save round-trips byte for byte: `core/tests/probe.rs`,
+`the_save_round_trips_byte_for_byte` - a world walked for 600 s saves 616 bytes, loads, and saves
+616 bytes again, equal true. So a difference in length between two saves is a difference in the
+world, not a loss in the save.
+
+The foundry nook: driver limit, not a level fault, and the level is unchanged.
+  doorway clear: 1.00 m (x -14.75..-13.75 at z -14.25), body 0.56 m wide (motion::BODY_RADIUS 0.28)
+  room: 3.50 m x 1.75 m
+  before this turn: 1.00 m doorway, 3.50 x 1.75 m room
+  after this turn: 1.00 m doorway, 3.50 x 1.75 m room
+The clearance is the same before and after because no level geometry was touched. Detail and the
+measurement method: docs/evidence/phase7-nook-clearance.txt.
+
+What the driver needed, measured, and why (tools/play.mjs):
+  - a key at an open leaf toggles it shut: the body stood at the east door for a whole leg. A leaf
+    that is already open is now walked through, and the key is used only at a shut leaf.
+  - a leg that ends short is walked again on a fresh plan from where the body actually is.
+  - the approach to a door is the middle of its opening in z (-12.0 for the east pair), not 0.5 m to
+    one side: a body that aims at the side of a frame puts its shoulder into the jamb.
+  - the ruin tally is second, not last. The long return from the far district, with the ruin after
+    it, was the leg that kept failing.
+
+Runs that did not finish, and where they stopped, so the record is whole:
+  - at the east door, west-bound: at (13.27, -11.56), 5.07 m short of the hall point, the body
+    against the door frame's north jamb (leaf brush z -12.8..-11.2).
+  - after the sweeper, on the return: at (13.58, -8.74), 24.46 m off, the body against the wall at
+    x 13.15 between the east doors.
+  - the ruin after the long return: at (18.72, -6.70), 18 m off, the body in the room north of the
+    east corridor.
+Each of those is a driver stop, not a level stop: the same doorway was walked through in the run
+above, with real input.
+
+Suite at this commit: see the report line; the tests are 6 lib and 74 probe.

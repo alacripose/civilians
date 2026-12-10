@@ -4,3 +4,4 @@ core/target/
 .tmp/
 .npm-cache/
 *.log
+dist/play-profile

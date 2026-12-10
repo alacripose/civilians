@@ -38,29 +38,32 @@ const DOORS = [
 // (`:477`), so the body crouches to reach it. The other three are at standing height.
 // Each stop is a list of corridor points and then the discovery itself. The corridor points are the
 // openings the collision map shows (`tools/play-map.mjs`), and A* fills in between them.
+// The ruin is second, not last: its leg is short and clean from the hall, and the leg that is long
+// is left at the end where the run stops. Measured 2026-12-10: the long return from the far
+// district, followed by the ruin, was the leg that kept failing.
 const STOPS = [
   ['the card in the tin', [[-5.6, 6.6], [-7.0, 5.9]], -7.9, 5.35, true],
+  [
+    'the ruin tally',
+    [[-5.6, 6.6], [-4.0, 6.6], [0.0, 8.0], [0.0, 11.6], [0.0, 14.5]],
+    4.2,
+    19.6,
+    false,
+  ],
   [
     "the fitter's tin",
     // The tin is reached from the corridor, not from inside its nook: the discovery's reach is
     // 1.2 m, and a body that walks into the nook cannot turn round in it.
-    [[-7.0, 6.6], [-4.0, 6.6], [0.0, 5.6], [0.0, 3.0], [0.0, -3.0], [0.0, -5.5], [-6.2, -9.0], [-8.8, -9.0], [-11.6, -11.2], [-12.3, -13.2]],
+    [[0.0, 14.5], [0.0, 11.6], [0.0, 8.0], [0.0, 5.6], [0.0, 3.0], [0.0, -3.0], [0.0, -5.5], [-6.2, -9.0], [-8.8, -9.0], [-11.6, -11.2], [-12.3, -13.2]],
     -12.3,
     -14.35,
     false,
   ],
   [
     "the sweeper's tin",
-    [[-12.3, -13.0], [-8.8, -9.0], [-5.5, -9.0], [6.0, -11.5], [8.2, -11.5], [12.5, -11.5], [14.8, -11.5], [19.4, -8.0], [20.2, -8.0], [22.5, -8.0], [26.4, -8.0], [28.5, -8.0], [33.0, -6.0]],
+    [[-12.3, -13.0], [-8.8, -9.0], [-5.5, -9.0], [6.2, -12.0], [8.4, -12.0], [12.6, -12.0], [14.6, -11.2], [16.8, -8.6], [19.4, -8.0], [20.2, -8.0], [22.5, -8.0], [26.4, -8.0], [28.5, -8.0], [33.0, -6.0]],
     37.85,
     -2.35,
-    false,
-  ],
-  [
-    'the ruin tally',
-    [[33.0, -6.0], [28.5, -8.0], [26.4, -8.0], [22.5, -8.0], [20.2, -8.0], [19.4, -8.0], [12.5, -11.5], [8.2, -11.5], [6.0, -11.5], [0.0, -5.5], [0.0, -3.0], [0.0, 3.0], [0.0, 5.6], [0.0, 11.6], [0.0, 14.5]],
-    4.2,
-    19.6,
     false,
   ],
 ];
@@ -207,24 +210,71 @@ async function press(code, ms = 80) {
   await sleep(150);
 }
 
-// Pursuit of a planned route: aim at a point two and a half metres along it, advance that point as
-// the body reaches it, and press KeyE whenever the page says the body stands at a door. One loop,
-// one deadline, so a long leg is not cut into short walks that each run out of time.
+// A tight place is escaped the way a player escapes it: back out, strafe, turn, and go again. The
+// body is 0.62 m wide and the foundry nook's doorway is 1.00 m clear, so there is 0.19 m each side
+// and a walk that only turns runs the shoulder into the frame.
+async function unstick(n) {
+  await page.keyboard.up('KeyW');
+  await page.keyboard.down('KeyS');
+  await sleep(1200);
+  await page.keyboard.up('KeyS');
+  const side = n % 2 === 0 ? 'KeyA' : 'KeyD';
+  await page.keyboard.down(side);
+  await sleep(700);
+  await page.keyboard.up(side);
+}
+
+// Pursuit of a planned route: aim at a point along it, advance that point as the body reaches it,
+// and press KeyE whenever the page says the body stands at a door. One loop, one deadline, so a long
+// leg is not cut into short walks that each run out of time.
 async function walkPath(path, deadlineMs = 200000) {
   const start = Date.now();
   let i = 0;
   let last = await state();
   let still = 0;
   let walking = false;
+  let wedges = 0;
   let aimSince = Date.now();
   while (Date.now() - start < deadlineMs) {
     const now = await state();
-    const aim = path[Math.min(path.length - 1, i)];
+    let aim = path[Math.min(path.length - 1, i)];
+    // In a doorway the body goes for the middle of the opening, not for the next plan point: a body
+    // that walks at a plan point from the side of a frame pushes its shoulder into the jamb and
+    // stays there. Measured 2026-12-10: the east door was open and the body stood at its south end
+    // for a whole leg.
+    if (now.near >= 0 && Date.now() - aimSince > 2500) {
+      const [x0, x1, z0, z1] = DOORS[now.near];
+      const cx = (x0 + x1) / 2;
+      const cz = (z0 + z1) / 2;
+      const acrossZ = x1 - x0 < z1 - z0;
+      const off = acrossZ ? now.z - cz : now.x - cx;
+      if (Math.abs(off) > 0.2) aim = acrossZ ? [now.x, cz] : [cx, now.z];
+    }
     if (Math.hypot(now.x - aim[0], now.z - aim[1]) < 0.34) {
       if (i >= path.length - 1) break;
       i = Math.min(path.length - 1, i + 1);
       aimSince = Date.now();
       continue;
+    }
+    // The leaf at the body's hand. Only a leaf that is not yet out of the way takes the key: a key
+    // at an open leaf toggles it shut, and a key at a moving leaf reverses it, so the body holds
+    // the frame for ever. Measured 2026-12-10: a body that took the key at an open east door never
+    // walked through it. An open leaf is walked through.
+    if (now.near >= 0) {
+      const leaf = now.doors[now.near] ?? 0;
+      if (leaf < 0.95) {
+        if (walking) {
+          await page.keyboard.up('KeyW');
+          walking = false;
+        }
+        if (leaf < 0.1) await press('KeyE');
+        for (let k = 0; k < 20; k++) {
+          await sleep(120);
+          if (((await state()).doors[now.near] ?? 0) >= 0.95) break;
+        }
+        aimSince = Date.now();
+        continue;
+      }
     }
     const error = wrap(want(now.x, now.z, aim[0], aim[1]) - now.yaw);
     // Turn in place before walking: a body that walks while it turns arcs into the wall it is
@@ -243,13 +293,6 @@ async function walkPath(path, deadlineMs = 200000) {
       await page.keyboard.down('KeyW');
       walking = true;
     }
-    // One press per approach: the key toggles, so a press every tick opens and shuts the leaf in
-    // the same second and the body never gets through.
-    if (now.near >= 0 && (now.doors[now.near] ?? 0) < 0.85) {
-      await press('KeyE');
-      await sleep(450);
-      continue;
-    }
     if (Date.now() - aimSince > 15000) {
       // This point is not being reached: take the next one in the plan.
       i = Math.min(path.length - 1, i + 6);
@@ -257,19 +300,15 @@ async function walkPath(path, deadlineMs = 200000) {
     }
     if (Math.hypot(now.x - last.x, now.z - last.z) < 0.02) {
       still++;
-      if (still === 20 || still === 60) {
-        // Wedged in a nook: back out the way it came, straight, without turning. A body that turns
-        // inside a dead end turns into the wall that caught it.
-        await page.keyboard.up('KeyW');
+      if (still === 15 && wedges < 4) {
+        wedges += 1;
         walking = false;
-        await page.keyboard.down('KeyS');
-        await sleep(1400);
-        await page.keyboard.up('KeyS');
+        await unstick(wedges);
         still = 0;
         aimSince = Date.now();
       }
-      if (still > 100) {
-        i = Math.min(path.length - 1, i + 8);
+      if (still > 60) {
+        i = Math.min(path.length - 1, i + 6);
         still = 0;
       }
     } else still = 0;
@@ -280,7 +319,9 @@ async function walkPath(path, deadlineMs = 200000) {
   return state();
 }
 
-for (const [name, vias, tx, tz, low] of STOPS) {
+// `CIV_PLAY_ONLY` runs one stop, so a leg is tuned in two minutes instead of ten.
+const only = process.env.CIV_PLAY_ONLY || '';
+for (const [name, vias, tx, tz, low] of only ? STOPS.filter((s) => s[0] === only) : STOPS) {
   for (const [vx, vz] of vias) {
     const here = await state();
     const path = astar([here.x, here.z], [vx, vz]);
@@ -288,9 +329,20 @@ for (const [name, vias, tx, tz, low] of STOPS) {
       say(`  no route to (${vx.toFixed(2)}, ${vz.toFixed(2)})`);
       continue;
     }
-    const got = await walkPath(path, 90000);
+    let got = await walkPath(path, 90000);
+    let off = Math.hypot(got.x - vx, got.z - vz);
+    if (off > 1.5) {
+      // A leg that ended short is walked again on a fresh plan from where the body actually is: the
+      // first plan set out from a place the body had not reached.
+      const again = astar([got.x, got.z], [vx, vz]);
+      if (again) {
+        got = await walkPath(again, 90000);
+        off = Math.hypot(got.x - vx, got.z - vz);
+        say(`  retried (${vx.toFixed(2)}, ${vz.toFixed(2)})`);
+      }
+    }
     say(
-      `  via (${vx.toFixed(2)}, ${vz.toFixed(2)}): at (${got.x.toFixed(2)}, ${got.z.toFixed(2)}), ${Math.hypot(got.x - vx, got.z - vz).toFixed(2)} m off`,
+      `  via (${vx.toFixed(2)}, ${vz.toFixed(2)}): at (${got.x.toFixed(2)}, ${got.z.toFixed(2)}), ${off.toFixed(2)} m off`,
     );
   }
   const here = await state();
@@ -326,5 +378,23 @@ for (const [name, vias, tx, tz, low] of STOPS) {
 
 const last = await state();
 say(`end: found ${last.found}, central ${last.central}, save ${last.save} bytes, at (${last.x.toFixed(2)}, ${last.z.toFixed(2)})`);
+
+// The save and the reload: the page keeps what the civilian changed, so a reload must show the same
+// discoveries. The click is the real gesture the page needs again after a load.
+await page.reload({ waitUntil: 'load' });
+await page.waitForFunction(() => typeof window.__civPlay === 'function', { timeout: 30000 });
+await page.evaluate(() => document.querySelector('#lock')?.classList.add('hidden'));
+await page.mouse.click(640, 360);
+await sleep(900);
+const after = await state();
+say(`reload: found ${last.found} -> ${after.found}, save ${last.save} -> ${after.save} bytes, central ${after.central}`);
+
+// The entity is live, not a still: two reads two seconds apart, and how far it walked between them.
+const e1 = (await state()).entity;
+await sleep(2000);
+const e2 = (await state()).entity;
+say(
+  `entity live: (${e1[0].toFixed(2)}, ${e1[1].toFixed(2)}) -> (${e2[0].toFixed(2)}, ${e2[1].toFixed(2)}), ${Math.hypot(e2[0] - e1[0], e2[1] - e1[1]).toFixed(2)} m in 2 s`,
+);
 await browser.close();
-process.exit(last.central && last.found >= 4 ? 0 : 1);
+process.exit(after.central && after.found >= 4 ? 0 : 1);
