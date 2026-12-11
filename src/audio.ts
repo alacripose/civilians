@@ -5,8 +5,10 @@
 //
 // Every sound is a file under `public/sound/`, made once by `tools/make-sound.mjs` and committed.
 // Nothing here synthesises a sound: this module places the files, and the placement is what the
-// contract asks for. A placed source is a panner whose level is divided by the core's own sight line
-// (`civ_sound_loss`), so the wall that hides a machine also muffles it.
+// contract asks for. A placed source is a stereo panner whose level is divided by the core's own
+// sight line (`civ_sound_loss`), so the wall that hides a machine also muffles it, and whose pan is
+// the camera's own right axis against the direction to the source, so a machine on the player's
+// left arrives in the left channel. `:1245` spatialised sound is a place, and a place has a side.
 //
 // The sound the player hears is the sound the entity hears: the core reports the loudest noise and
 // where it is (`civ_noise_kind/x/z/loudness`), and this module plays that one at that place. The
@@ -38,10 +40,25 @@ export type SoundCore = {
   civ_entity_z(): number;
 };
 
+/// One node's two channels, tapped where it leaves its panner: the numbers a read reports are the
+/// graph's own output and not a second derivation of where the source should be.
+type Side = {
+  split: ChannelSplitterNode;
+  left: AnalyserNode;
+  right: AnalyserNode;
+};
+
 type Voice = {
   source: AudioBufferSourceNode | null;
   gain: GainNode;
-  panner: PannerNode;
+  /// **The bearing.** One `StereoPannerNode` per placed source, panned from the camera's own right
+  /// axis, so a source on the player's left is louder in the left channel by a measured amount.
+  /// `:1245` spatialised machine sounds are a place, and a place has a side.
+  stereo: StereoPannerNode;
+  /// What this voice puts into each channel, read after its own panner.
+  side: Side;
+  /// Where the voice stands, in metres. The read reports the bearing from here.
+  at: THREE.Vector3;
   last: THREE.Vector3;
 };
 
@@ -89,6 +106,12 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
   /// master reads the samples that reach the output, so a run can say the room is audible and not
   /// only that a source exists.
   let analyser: AnalyserNode | null = null;
+  /// The master, split once: what the left channel carries and what the right one carries, so a
+  /// run can say the two differ and by how much.
+  let mixSide: Side | null = null;
+  /// The last placed one-shot and the pan it was given. A footstep and a shut door are placed
+  /// too, and a read that covered only the loops would leave them out.
+  let lastShot: { name: string; pan: number } | null = null;
   const buffers: Partial<Record<(typeof NAMES)[number], AudioBuffer>> = {};
   const machines: Voice[] = [];
   const idles: Voice[] = [];
@@ -101,13 +124,55 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
   let lastStep = 0;
   let lastDoor = 0;
 
-  const pannerFor = () => {
-    const p = ctx!.createPanner();
-    p.panningModel = 'HRTF';
-    p.distanceModel = 'inverse';
-    p.refDistance = 2;
+  /// One stereo panner, centred: nothing is panned until `place` says where the listener stands.
+  const stereoFor = () => {
+    const p = ctx!.createStereoPanner();
+    p.pan.value = 0;
     return p;
   };
+
+  /// A node's own two channels, tapped before the master. The splitter is what makes the channel
+  /// read possible at all: a mono analyser on the mix cannot say which side carried what.
+  const sideFor = (from: AudioNode): Side => {
+    const split = ctx!.createChannelSplitter(2);
+    const left = ctx!.createAnalyser();
+    const right = ctx!.createAnalyser();
+    left.fftSize = 1024;
+    right.fftSize = 1024;
+    from.connect(split);
+    split.connect(left, 0);
+    split.connect(right, 1);
+    return { split, left, right };
+  };
+
+  const rmsOf = (node: AnalyserNode): number => {
+    const samples = new Float32Array(node.fftSize);
+    node.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for (const s of samples) sum += s * s;
+    return Math.sqrt(sum / samples.length);
+  };
+
+  const rightAxis = new THREE.Vector3();
+  const toSource = new THREE.Vector3();
+
+  /// Where a source is, from where the camera looks: `+X` in the camera's own frame is the right of
+  /// the screen, so the dot product of that axis with the direction to the source is its bearing,
+  /// and the pan is that bearing. `-1` is the left channel, `+1` the right, and a source in front or
+  /// behind pans to the middle, which is what it should sound like.
+  const bearing = (x: number, y: number, z: number): { pan: number; distance: number } => {
+    toSource.set(x, y, z).sub(camera.position);
+    const distance = toSource.length();
+    if (distance < 1e-6) return { pan: 0, distance };
+    rightAxis.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    const side = rightAxis.dot(toSource) / distance;
+    return { pan: Math.max(-1, Math.min(1, side)), distance };
+  };
+
+  /// The distance term the old `PannerNode` supplied through its inverse model at `refDistance` 2,
+  /// kept explicit: the stereo panner is now the only stage that carries a bearing, because two
+  /// spatialisers in one chain disagree about which way is right. Levels are the same as before.
+  const distanceGain = (d: number) => 2 / Math.max(2, d);
 
   const loss = (x: number, y: number, z: number) => {
     const e = camera.position;
@@ -125,12 +190,16 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     const gain = ctx.createGain();
     gain.gain.value = level;
     if (at) {
-      const p = pannerFor();
-      p.positionX.value = at[0];
-      p.positionY.value = at[1];
-      p.positionZ.value = at[2];
-      source.connect(gain).connect(p).connect(master);
-      gain.gain.value = level / (1 + 2.2 * loss(at[0], at[1], at[2]));
+      const stereo = stereoFor();
+      const where = bearing(at[0], at[1], at[2]);
+      stereo.pan.value = where.pan;
+      lastShot = { name, pan: Number(where.pan.toFixed(3)) };
+      source
+        .connect(gain)
+        .connect(stereo)
+        .connect(master);
+      gain.gain.value =
+        (level / (1 + 2.2 * loss(at[0], at[1], at[2]))) * distanceGain(where.distance);
     } else {
       source.connect(gain).connect(master);
     }
@@ -139,18 +208,27 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
 
   // A placed loop: a machine's signature, the entity's movement. Silent until the thing moves.
   const loop = (name: (typeof NAMES)[number], level: number, at: [number, number, number]): Voice => {
-    const panner = pannerFor();
+    const stereo = stereoFor();
     const gain = ctx!.createGain();
     gain.gain.value = 0;
     const source = ctx!.createBufferSource();
     source.buffer = buffers[name] ?? null;
     source.loop = true;
-    source.connect(gain).connect(panner).connect(master!);
+    source
+      .connect(gain)
+      .connect(stereo)
+      .connect(master!);
     source.start();
-    panner.positionX.value = at[0];
-    panner.positionY.value = at[1];
-    panner.positionZ.value = at[2];
-    return { source, gain, panner, last: new THREE.Vector3(1e9, 0, 0) };
+    // The tap is after the panner and before the master: what this voice puts on each side.
+    const side = sideFor(stereo);
+    return {
+      source,
+      gain,
+      stereo,
+      side,
+      at: new THREE.Vector3(at[0], at[1], at[2]),
+      last: new THREE.Vector3(1e9, 0, 0),
+    };
   };
 
   const load = async () => {
@@ -219,6 +297,7 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     master.connect(analyser);
+    mixSide = sideFor(master);
     master.connect(ctx.destination);
     void load();
   };
@@ -233,38 +312,52 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
     for (let i = 0; i < machines.length && i < machineMeshes.length; i++) {
       const v = machines[i];
       const p = machineMeshes[i].mesh.position;
-      v.panner.positionX.value = p.x;
-      v.panner.positionY.value = p.y;
-      v.panner.positionZ.value = p.z;
+      v.at.copy(p);
+      const where = bearing(p.x, p.y, p.z);
+      v.stereo.pan.setTargetAtTime(where.pan, now, 0.05);
       const moved = v.last.distanceTo(p) > 0.002;
       v.last.copy(p);
       const lost = loss(p.x, p.y, p.z);
-      v.gain.gain.setTargetAtTime(moved ? 0.5 / (1 + 1.8 * lost) : 0, now, 0.06);
+      v.gain.gain.setTargetAtTime(
+        moved ? (0.5 / (1 + 1.8 * lost)) * distanceGain(where.distance) : 0,
+        now,
+        0.06,
+      );
       // **The same machine, stopped** (`:419`): a motor that is not turning ticks. The two loops are
       // placed at the same point and crossfade, so a machine at a stop is still that machine.
       const idle = idles[i];
       if (idle) {
-        idle.panner.positionX.value = p.x;
-        idle.panner.positionY.value = p.y;
-        idle.panner.positionZ.value = p.z;
-        idle.gain.gain.setTargetAtTime(moved ? 0 : 0.3 / (1 + 1.8 * lost), now, 0.25);
+        idle.at.copy(p);
+        idle.stereo.pan.setTargetAtTime(where.pan, now, 0.05);
+        idle.gain.gain.setTargetAtTime(
+          moved ? 0 : (0.3 / (1 + 1.8 * lost)) * distanceGain(where.distance),
+          now,
+          0.25,
+        );
       }
     }
     if (entity) {
       const p = where.position;
-      entity.panner.positionX.value = p.x;
-      entity.panner.positionY.value = p.y;
-      entity.panner.positionZ.value = p.z;
+      entity.at.copy(p);
+      const heard = bearing(p.x, p.y + 1.0, p.z);
+      entity.stereo.pan.setTargetAtTime(heard.pan, now, 0.05);
       const moved = entity.last.distanceTo(p) > 0.004;
       entity.last.copy(p);
       const lost = loss(p.x, p.y, p.z);
-      entity.gain.gain.setTargetAtTime(moved ? 0.7 / (1 + 2.2 * lost) : 0, now, 0.08);
+      entity.gain.gain.setTargetAtTime(
+        moved ? (0.7 / (1 + 2.2 * lost)) * distanceGain(heard.distance) : 0,
+        now,
+        0.08,
+      );
       // A body that has stopped is a body that is breathing, and it is placed where it stands.
       if (presence) {
-        presence.panner.positionX.value = p.x;
-        presence.panner.positionY.value = p.y + 1.0;
-        presence.panner.positionZ.value = p.z;
-        presence.gain.gain.setTargetAtTime(moved ? 0 : 0.45 / (1 + 2.2 * lost), now, 0.4);
+        presence.at.copy(p);
+        presence.stereo.pan.setTargetAtTime(heard.pan, now, 0.05);
+        presence.gain.gain.setTargetAtTime(
+          moved ? 0 : (0.45 / (1 + 2.2 * lost)) * distanceGain(heard.distance),
+          now,
+          0.4,
+        );
       }
     }
     // **A lit lamp hums** (`:374` the room's own sound). The nearest lit lamp gets the hum, placed
@@ -281,10 +374,14 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
         }
       }
       if (best) {
-        lampHum.panner.positionX.value = best.at.x;
-        lampHum.panner.positionY.value = best.at.y;
-        lampHum.panner.positionZ.value = best.at.z;
-        lampHum.gain.gain.setTargetAtTime(0.3 / (1 + 2.4 * bestD), now, 0.2);
+        lampHum.at.copy(best.at);
+        const heard = bearing(best.at.x, best.at.y, best.at.z);
+        lampHum.stereo.pan.setTargetAtTime(heard.pan, now, 0.05);
+        lampHum.gain.gain.setTargetAtTime(
+          (0.3 / (1 + 2.4 * bestD)) * distanceGain(heard.distance),
+          now,
+          0.2,
+        );
       } else {
         lampHum.gain.gain.setTargetAtTime(0, now, 0.2);
       }
@@ -333,10 +430,33 @@ export function makeAudio(civ: SoundCore, camera: THREE.PerspectiveCamera, fallb
       for (const s of samples) sum += s * s;
       rms = Math.sqrt(sum / samples.length);
     }
+    // Each placed voice's own two channels, as its panner left them: a source on the player's left
+    // shows a larger `left` than `right` with the same sound, and `pan` is the panner's own value
+    // rather than the bearing worked out a second time here.
+    const voiceRead = (name: string, v: Voice) => ({
+      name,
+      pan: Number(v.stereo.pan.value.toFixed(3)),
+      left: Number(rmsOf(v.side.left).toFixed(5)),
+      right: Number(rmsOf(v.side.right).toFixed(5)),
+    });
+    const roles = ['machine_porter', 'machine_fitter', 'machine_sweeper'];
+    const placed = [
+      ...machines.map((v, i) => voiceRead(roles[i] ?? `machine_${i}`, v)),
+      ...idles.map((v, i) => voiceRead(`machine_idle_${i}`, v)),
+      ...(entity ? [voiceRead('entity_move', entity)] : []),
+      ...(presence ? [voiceRead('entity_presence', presence)] : []),
+      ...(lampHum ? [voiceRead('lamp_hum', lampHum)] : []),
+    ];
     return {
     started: !!ctx,
     running: ctx ? ctx.state === 'running' : false,
     rms: Number(rms.toFixed(5)),
+    // **The mix, side by side.** The master is split once, so the two channel levels are what the
+    // output is carrying and not a description of what it should carry.
+    left_rms: mixSide ? Number(rmsOf(mixSide.left).toFixed(5)) : 0,
+    right_rms: mixSide ? Number(rmsOf(mixSide.right).toFixed(5)) : 0,
+    bearing: placed,
+    shot: lastShot,
     authored: usingFiles,
     sources: usingFiles ? 6 + machines.length * 2 : 0,
     // Every file the page decoded, with its length: the proof that a file loaded and can be
