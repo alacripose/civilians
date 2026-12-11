@@ -28,6 +28,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - run: npm ci
       - run: npm run wasm
+      - run: cargo test --release --manifest-path core/Cargo.toml
       - run: npm run build
       - run: ls -l dist
       - uses: actions/upload-pages-artifact@v3

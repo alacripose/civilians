@@ -102,6 +102,8 @@ $fgStart = Get-Foreground
 $stamp = [guid]::NewGuid().ToString('N')
 $exitFile = Join-Path $env:TEMP ("civ-cursor-" + $stamp + '.exit')
 $cmdFile = Join-Path $env:TEMP ("civ-cursor-" + $stamp + '.cmd')
+$exitFile = $exitFile.Replace([char]47, [char]92)
+$cmdFile = $cmdFile.Replace([char]47, [char]92)
 Remove-Item $exitFile -Force -ErrorAction SilentlyContinue
 $cmdLines = @('@echo off', $Command, 'echo %errorlevel% > "' + $exitFile + '"')
 $cmdLines | Set-Content -Path $cmdFile -Encoding ascii
