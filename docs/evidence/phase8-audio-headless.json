@@ -1,0 +1,175 @@
+{
+  "url": "http://127.0.0.1:4173/?perf=90&nolock",
+  "audio": {
+    "started": true,
+    "running": true,
+    "rms": 0.03246,
+    "left_rms": 0.02957,
+    "right_rms": 0.04338,
+    "bearing": [
+      {
+        "name": "machine_porter",
+        "pan": 0,
+        "left": 0,
+        "right": 0
+      },
+      {
+        "name": "machine_fitter",
+        "pan": 0.658,
+        "left": 0.00004,
+        "right": 0.00015
+      },
+      {
+        "name": "machine_sweeper",
+        "pan": 0.749,
+        "left": 0.00902,
+        "right": 0.0449
+      },
+      {
+        "name": "machine_idle_0",
+        "pan": 0,
+        "left": 0.0062,
+        "right": 0.0062
+      },
+      {
+        "name": "machine_idle_1",
+        "pan": 0.658,
+        "left": 0,
+        "right": 0
+      },
+      {
+        "name": "machine_idle_2",
+        "pan": 0.749,
+        "left": 0,
+        "right": 0
+      },
+      {
+        "name": "entity_move",
+        "pan": 0.973,
+        "left": 0.00002,
+        "right": 0.0009
+      },
+      {
+        "name": "entity_presence",
+        "pan": 0.973,
+        "left": 0,
+        "right": 0
+      },
+      {
+        "name": "lamp_hum",
+        "pan": 0,
+        "left": 0.00656,
+        "right": 0.00656
+      }
+    ],
+    "shot": null,
+    "authored": true,
+    "sources": 12,
+    "files": [
+      {
+        "name": "vent",
+        "seconds": 4
+      },
+      {
+        "name": "machine_porter",
+        "seconds": 2
+      },
+      {
+        "name": "machine_fitter",
+        "seconds": 2
+      },
+      {
+        "name": "machine_sweeper",
+        "seconds": 2
+      },
+      {
+        "name": "entity_move",
+        "seconds": 1.6
+      },
+      {
+        "name": "step_walk",
+        "seconds": 0.22
+      },
+      {
+        "name": "step_crouch",
+        "seconds": 0.2
+      },
+      {
+        "name": "door_shut",
+        "seconds": 0.75
+      },
+      {
+        "name": "step_concrete",
+        "seconds": 0.32
+      },
+      {
+        "name": "step_metal",
+        "seconds": 0.32
+      },
+      {
+        "name": "step_grate",
+        "seconds": 0.32
+      },
+      {
+        "name": "lamp_hum",
+        "seconds": 6
+      },
+      {
+        "name": "machine_idle",
+        "seconds": 2
+      },
+      {
+        "name": "ambient_foundry",
+        "seconds": 4
+      },
+      {
+        "name": "ambient_pit",
+        "seconds": 4
+      },
+      {
+        "name": "entity_presence",
+        "seconds": 3
+      }
+    ],
+    "vent": 0.22,
+    "machine_gains": [
+      0,
+      0.0012,
+      0.2442
+    ],
+    "machine_idle_gains": [
+      0.1367,
+      0,
+      0
+    ],
+    "entity_gain": 0.3165,
+    "presence_gain": 0,
+    "lamp_hum_gain": 0.0644,
+    "beds": {
+      "ambient_foundry": 0,
+      "ambient_pit": 0
+    },
+    "entity_loss": 0.209,
+    "machine_loss": [
+      0.193,
+      19.428,
+      0.186
+    ]
+  },
+  "perf": {
+    "frames": 90,
+    "steady_frames": 60,
+    "mean_ms": 4.23,
+    "p95_ms": 4.3,
+    "max_ms": 8.3,
+    "first_frame_ms": 0.5,
+    "fps": 236.41,
+    "gl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "url": "http://127.0.0.1:4173/?perf=90&nolock",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

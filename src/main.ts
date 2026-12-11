@@ -1147,6 +1147,11 @@ async function main() {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
+  // **The pointer lock is a guest, never a claim on the owner's mouse.** A tool may open the page
+  // with `?nolock`: a real click still starts the audio, and the canvas never asks for the lock. It
+  // is the root fix for the 2026-12-11 fault where a headed capture click clipped Ala's cursor; it
+  // is a query guard, not a hidden control. A page without the query behaves as before.
+  const noLock = new URLSearchParams(window.location.search).has('nolock');
   let looking = false;
   const setLock = (on: boolean) => {
     looking = on;
@@ -1157,7 +1162,7 @@ async function main() {
   };
   canvas.addEventListener('click', () => {
     audio.start();
-    if (!document.pointerLockElement) canvas.requestPointerLock();
+    if (!noLock && !document.pointerLockElement) canvas.requestPointerLock();
   });
   document.addEventListener('pointerlockchange', () => setLock(document.pointerLockElement === canvas));
   document.addEventListener('mousemove', (e) => {

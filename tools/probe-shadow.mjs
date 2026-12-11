@@ -10,8 +10,11 @@
 import { chromium } from 'playwright';
 
 const base = process.env.CIV_URL || 'http://127.0.0.1:4173';
+// Headless: the shadow is read from the page's own numbers, so no window is needed; a headed
+// window can take the pointer lock from a click. Measured 2026-12-11.
 const browser = await chromium.launch({
   channel: 'msedge',
+  headless: true,
   args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

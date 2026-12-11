@@ -16,8 +16,11 @@ const base = process.env.CIV_URL ?? 'http://127.0.0.1:5173';
 // has no output device, so nothing here claims the sound was heard; it reports what was built and
 // the wall loss each source was given. `:374`, `:402`, `:419`, `:1245`.
 if (process.env.CIV_AUDIO) {
+  // Headless: this run reads the audio graph and never needs a window. A headed window that
+  // clicks the canvas takes the pointer lock and clips Ala's cursor; measured 2026-12-11.
   const browser = await chromium.launch({
     channel: 'msedge',
+    headless: true,
     args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -57,8 +60,11 @@ if (process.env.CIV_PERF) {
   const [vw, vh] = (process.env.CIV_VIEW || '1280x720')
     .split('x')
     .map((v) => Number(v) || 0);
+  // Headless: a frame-time run does not need a visible window, and a visible one can take the
+  // pointer lock when a click lands on the canvas. Measured 2026-12-11.
   const browser = await chromium.launch({
     channel: 'msedge',
+    headless: true,
     args: [
       `--use-angle=${angle}`,
       '--enable-gpu',

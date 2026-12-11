@@ -20,7 +20,9 @@ const POINTS = {
   ruin: [0, 1.2, 16.0],
 };
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu'] });
+// Headless: a light reading needs no window, and a headed window can take the pointer lock from a
+// click. Measured 2026-12-11.
+const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu'] });
 
 const read = async (query) => {
   // A fresh context per run, so a lamp switched in one run is not already off in the next.

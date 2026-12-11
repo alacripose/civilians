@@ -1,0 +1,11 @@
+{
+  "mode": "nolock-headless",
+  "url": "http://127.0.0.1:4173/?nolock",
+  "search": "?nolock",
+  "locked": false,
+  "lockedTag": null,
+  "playing": false,
+  "expected_locked": false,
+  "ok": true,
+  "errors": []
+}
