@@ -105,7 +105,7 @@ $cmdFile = Join-Path $env:TEMP ("civ-cursor-" + $stamp + '.cmd')
 $exitFile = $exitFile.Replace([char]47, [char]92)
 $cmdFile = $cmdFile.Replace([char]47, [char]92)
 Remove-Item $exitFile -Force -ErrorAction SilentlyContinue
-$cmdLines = @('@echo off', $Command, 'set "code=%errorlevel%"', 'echo %code% > ""', 'exit /b %code%')
+$cmdLines = @('@echo off', $Command, 'set "code=%errorlevel%"', 'echo %code% > "' + $exitFile + '"', 'exit /b %code%')
 $cmdLines | Set-Content -Path $cmdFile -Encoding ascii
 
 $logPath = ''
