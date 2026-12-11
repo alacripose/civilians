@@ -752,6 +752,88 @@ fn a_civilian_who_stands_in_the_open_is_reached() {
 }
 
 #[test]
+fn a_lamp_that_is_off_takes_the_body_out_of_the_eyes() {
+    // `:334` the lights are physical and `:338` both the civilian and a threat may work them, so
+    // `:1471` the sight range is a range in the light. The same two bodies at the same distance:
+    // the only change is the switch.
+    use civilians_core::threat::Entity;
+    let mut w = world();
+    let mut e = Entity::new([0.0, 0.0, 5.6]);
+    e.facing = std::f64::consts::FRAC_PI_2; // toward the civilian in the hall
+    let civilian = [0.0, 0.0, 8.6];
+    assert!(w.lit(civilian), "the test point is not under the intake lamp");
+    assert!(e.look(&w, civilian), "the entity did not see a lit body 3 m in front of it");
+    for lamp in &mut w.lamps {
+        lamp.on = false;
+    }
+    assert!(!w.lit(civilian), "a point is lit with every lamp off");
+    assert!(!e.look(&w, civilian), "the entity saw a body in the dark");
+    println!("lit body seen; the same body with every lamp off not seen");
+}
+
+#[test]
+fn the_sight_range_is_nine_metres() {
+    // `:1471` the sight range is a number a run can measure. Two points in the intake hall, one
+    // inside the range and one outside it, with the body in the same open hall and no wall
+    // between; the lamp above the hall lights both.
+    use civilians_core::threat::{Entity, SIGHT};
+    let w = world();
+    let mut e = Entity::new([-4.5, 0.0, 4.5]);
+    let inside = [3.5, 0.0, 7.9];
+    let outside = [4.3, 0.0, 8.6];
+    let near = ((inside[0] + 4.5f64).powi(2) + (inside[2] - 4.5f64).powi(2)).sqrt();
+    let far = ((outside[0] + 4.5f64).powi(2) + (outside[2] - 4.5f64).powi(2)).sqrt();
+    assert!(near < SIGHT && far > SIGHT, "the two points do not straddle the range");
+    assert!(w.lit(inside) && w.lit(outside), "a test point is in the dark");
+    e.facing = (inside[2] - e.feet[2]).atan2(inside[0] - e.feet[0]);
+    assert!(e.look(&w, inside), "the entity did not see a body at {near:.2} m");
+    e.facing = (outside[2] - e.feet[2]).atan2(outside[0] - e.feet[0]);
+    assert!(!e.look(&w, outside), "the entity saw a body at {far:.2} m");
+    println!("seen at {near:.2} m; not seen at {far:.2} m; SIGHT {SIGHT} m");
+}
+
+#[test]
+fn a_catch_needs_a_sighting_and_a_body_at_arms_length() {
+    // `:1471` what "caught" means: the entity's body at arm's length of a body it saw a moment
+    // ago. Contact alone in the dark is not a catch, so the corpse in the room does not take the
+    // player at spawn. The control is the same two bodies after one turn of the head.
+    let mut w = world();
+    let dt = 1.0 / 60.0;
+    w.teleport(0.0, 0.0, 8.5, 0.0);
+    w.entity.feet = [0.0, 0.0, 7.7]; // 0.8 m: inside CATCH
+    w.entity.facing = 0.0; // east, away from the civilian to its north
+    w.step(dt, 0.0, 0.0, false, false);
+    println!(
+        "facing away: seen {}, caught {}, entity at ({:.2}, {:.2})",
+        w.entity.seeing, w.caught, w.entity.feet[0], w.entity.feet[2]
+    );
+    assert!(!w.entity.seeing);
+    assert!(!w.caught, "a body that was never seen was caught by contact alone");
+    w.entity.facing = std::f64::consts::FRAC_PI_2;
+    w.step(dt, 0.0, 0.0, false, false);
+    let feet = w.body.motion.feet;
+    let gap = ((w.entity.feet[0] - feet[0]).powi(2) + (w.entity.feet[2] - feet[2]).powi(2)).sqrt();
+    println!("turned: seen {}, caught {}, gap {gap:.2} m", w.entity.seeing, w.caught);
+    assert!(w.entity.seeing);
+    assert!(w.caught);
+    // The light goes out: the sight ends at once, the reach lasts `SIGHT_MEMORY`, then it is gone.
+    for lamp in &mut w.lamps {
+        lamp.on = false;
+    }
+    w.step(dt, 0.0, 0.0, false, false);
+    assert!(!w.entity.seeing);
+    assert!(w.caught, "the reach did not outlast the sighting for even one tick");
+    for _ in 0..180 {
+        if !w.entity.reaches(feet) {
+            break;
+        }
+        w.step(dt, 0.0, 0.0, false, false);
+    }
+    assert!(!w.caught, "a body in the dark stayed caught after the sighting's memory");
+    println!("the catch cleared {:.1} s after the light went out", 180.0 * dt);
+}
+
+#[test]
 fn a_relationship_survives_a_reload_and_changes_what_a_machine_does() {
     // `:1375` relationships, `:1470` validated persistence: the relationship is in the save, and
     // after the reload it costs the routine a pause where the player can see it.

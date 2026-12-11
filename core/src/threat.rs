@@ -23,6 +23,19 @@ pub const SIGHT: f64 = 9.0;
 pub const SIGHT_CONE: f64 = 1.05;
 /// Its walk. Slower than the civilian's 4.317 m/s, so being seen is not the end of the game.
 pub const ENTITY_SPEED: f64 = 1.15;
+/// How near its body has to be for the civilian to be caught: the reach of an arm. `:1471` threat
+/// balance, and the page draws the frame the player is in when it happens.
+pub const CATCH: f64 = 0.9;
+/// How long a sighting lasts after the body that made it has lost the light. A body it saw a
+/// moment ago is still a body it can reach, so a catch is the end of a chase and not a step in the
+/// dark. `:1471`.
+pub const SIGHT_MEMORY: f64 = 1.5;
+/// The radius within which the **nearest** lamp is the light a body stands in. If that lamp is off,
+/// the body is in the dark for these eyes even when a farther lamp down the room is on: the switch
+/// at the fixture the body is under is the light the player can take away. The lamp itself throws
+/// farther, so a pool is a place, not a point. `:334` the lights are physical, `:338` both the
+/// civilian and a threat work them.
+pub const LIT_REACH: f64 = 7.0;
 /// How near a stop counts as reached.
 pub const ARRIVE: f64 = 0.35;
 /// The quietest thing it can hear, after the distance has taken its share. `:488`.
@@ -89,6 +102,12 @@ pub struct Entity {
     /// It has reached the place it last saw the civilian and is sweeping the places it knows.
     /// `:1422` the last-known place comes first, `:1425` the sweep is a list of places and a walk.
     pub searching: bool,
+    /// Whether it sees the civilian this tick. The page reads this, and a catch needs it: a body
+    /// that was never seen cannot be caught, even when the two bodies touch. `:1471`.
+    pub seeing: bool,
+    /// Seconds since it last saw the civilian. A body it saw a moment ago is still a body it can
+    /// reach; the memory is `SIGHT_MEMORY`. `:1471`.
+    pub since_seen: f64,
 }
 
 impl Default for Entity {
@@ -113,6 +132,8 @@ impl Default for Entity {
             heard: None,
             moving: false,
             searching: false,
+            seeing: false,
+            since_seen: 1.0e9,
         }
     }
 }
@@ -128,17 +149,14 @@ impl Entity {
 
     /// What the entity knows after looking. `:1422` a sight line is what gives it the civilian's
     /// place, so a civilian behind a wall is not known, and `:1426` nothing else tells it.
-    /// How near the entity has to be for the civilian to have been reached. It is a measurement of
-    /// the chase and not a game-over: the contract leaves the consequence of a capture unresolved
-    /// (`:1601` "Survival — Exact consequences of individual capture encounters"), so this is the
-    /// risk made a number and no ending is invented from it.
-    pub const REACH: f64 = 0.75;
-
-    /// Whether the entity is within reach of the civilian. `:1471` threat balance.
+    /// Whether the entity is within reach of the civilian. It is a measurement of the chase and not
+    /// a game-over: the contract leaves the consequence of a capture unresolved (`:1601` "Survival —
+    /// Exact consequences of individual capture encounters"), so this is the risk made a number and
+    /// no ending is invented from it. `:1471` threat balance.
     pub fn reaches(&self, civilian: [f64; 3]) -> bool {
         let dx = civilian[0] - self.feet[0];
         let dz = civilian[2] - self.feet[2];
-        (dx * dx + dz * dz).sqrt() < Self::REACH
+        (dx * dx + dz * dz).sqrt() < CATCH
     }
 
     pub fn look(&mut self, world: &World, civilian: [f64; 3]) -> bool {
@@ -149,10 +167,15 @@ impl Entity {
         let ahead = ahead.min(std::f64::consts::TAU - ahead);
         let within = ahead < SIGHT_CONE;
         let near = flat < SIGHT;
+        // **A body it cannot see in the light is a body it cannot see.** The lamp within `LIT_REACH`
+        // of the civilian is the light the civilian is standing in; a switched lamp takes that body
+        // out of the entity's eyes without moving either body. `:334`, `:338`, `:1471`.
+        let lit = world.lit(civilian);
         // The sight line and the place the civilian is standing in: `hiding` holds both, so the
         // entity and a helper read the same place with the same rule and different bodies.
         // `:487`, `:492`, `:496`, `:498`.
-        let seen = near
+        let seen = lit
+            && near
             && within
             && crate::hiding::sees(
                 world,
@@ -161,7 +184,9 @@ impl Entity {
                 crate::hiding::Capability::StandsTall,
                 world.moving(),
             );
+        self.seeing = seen;
         if seen {
+            self.since_seen = 0.0;
             self.last_known = Some(civilian);
             self.searching = false;
             self.target = civilian;
@@ -407,6 +432,7 @@ impl Entity {
     /// about even while the civilian moves away.
     pub fn tick(&mut self, world: &World, civilian: [f64; 3], dt: f64) {
         self.moving = false;
+        self.since_seen += dt;
         let before = self.feet;
         let mut walked = false;
         let seen = self.look(world, civilian);

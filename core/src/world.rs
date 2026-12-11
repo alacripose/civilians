@@ -191,6 +191,10 @@ pub struct World {
     pub found_card: bool,
     /// The entity that comes looking. `:1404`.
     pub entity: crate::threat::Entity,
+    /// The civilian is caught: the entity is at arm's length and saw the body a moment ago. It is a
+    /// state the page reads, not a game-over; `:1601` leaves the consequence of a capture open.
+    /// `:1471` threat balance.
+    pub caught: bool,
     /// The hiding places and what has been looked into. `:481`-`:498`.
     pub hiding: crate::hiding::Hiding,
     /// The last door that shut: where it was and when. A shut door is a noise. `:488`.
@@ -216,6 +220,7 @@ impl Default for World {
             time: 0.0,
             found_card: false,
             entity: crate::threat::Entity::default(),
+            caught: false,
             hiding: crate::hiding::Hiding::default(),
             bang: None,
             story: crate::story::Story::default(),
@@ -406,6 +411,12 @@ impl World {
             }
         }
         self.entity = entity;
+        // The catch: at arm's length of a body it saw a moment ago. A sighting that the light has
+        // taken away lasts `SIGHT_MEMORY`, so the end of a chase is a catch and a step in the dark
+        // is not. `:1471` threat balance.
+        let feet = self.body.motion.feet;
+        self.caught = self.entity.reaches(feet)
+            && self.entity.since_seen < crate::threat::SIGHT_MEMORY;
         // A helper that walks within arm's length of a hiding place has looked into it, and what it
         // found stays found for the body that cannot reach it. `:1424`.
         let places: Vec<[f64; 3]> = self.machines.list.iter().map(|m| m.feet).collect();
@@ -414,6 +425,33 @@ impl World {
 
         self.near_door = self.find_near_door();
         self.near_lamp = self.find_near_lamp();
+    }
+
+    /// Whether a body at this place stands in a lamp's light. The light is the **nearest** lamp
+    /// within `threat::LIT_REACH`: the fixture the body is under. If that lamp is off, the body is
+    /// in the dark for the eyes that look along the sight line, even when a farther lamp down the
+    /// room is still on. This is the light the player can take away with one switch, and the switch
+    /// is `:334`'s light made physical; `:338` puts both bodies at the same lights. The renderer
+    /// draws the falloff; this is the game's reading of the fixture the body stands under. `:1471`.
+    pub fn lit(&self, at: [f64; 3]) -> bool {
+        let mut nearest: Option<(&Lamp, f64)> = None;
+        for lamp in &self.lamps {
+            let b = self.brushes[lamp.brush];
+            let cx = ((b.min[0] + b.max[0]) * 0.5) as f64;
+            let cz = ((b.min[2] + b.max[2]) * 0.5) as f64;
+            let dx = cx - at[0];
+            let dz = cz - at[2];
+            let d2 = dx * dx + dz * dz;
+            if d2 < crate::threat::LIT_REACH * crate::threat::LIT_REACH
+                && nearest.map(|(_, best)| d2 < best).unwrap_or(true)
+            {
+                nearest = Some((lamp, d2));
+            }
+        }
+        match nearest {
+            Some((lamp, _)) => lamp.on,
+            None => false,
+        }
     }
 
     /// The lamp within reach of the eye, or -1. Same reach and same rule as a door: the

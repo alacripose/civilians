@@ -145,6 +145,48 @@ pub extern "C" fn civ_entity_knows() -> u32 {
     u32::from(state().entity.last_known.is_some())
 }
 
+/// Whether the entity sees the civilian this tick. `:1471` threat balance: a body in the dark or
+/// behind cover is a body it cannot see, and the page can draw that difference.
+#[no_mangle]
+pub extern "C" fn civ_entity_seen() -> u32 {
+    u32::from(state().entity.seeing)
+}
+
+/// The civilian is caught: the entity is at arm's length of a body it saw a moment ago. `:1471`.
+/// It is a state and not an ending; the contract leaves the consequence of a capture open.
+#[no_mangle]
+pub extern "C" fn civ_caught() -> u32 {
+    u32::from(state().caught)
+}
+
+/// The pose that lets a body into a low place, and the place it is in, or -1. `:483`, `:490`.
+#[no_mangle]
+pub extern "C" fn civ_crouched() -> u32 {
+    u32::from(state().crouched)
+}
+
+#[no_mangle]
+pub extern "C" fn civ_hide_spot() -> i32 {
+    state().hide_spot().map(|i| i as i32).unwrap_or(-1)
+}
+
+/// The threat's numbers, so a run reports the intended values from the core instead of copying
+/// them into a tool. `:1471`.
+#[no_mangle]
+pub extern "C" fn civ_threat_sight() -> f32 {
+    crate::threat::SIGHT as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_threat_catch() -> f32 {
+    crate::threat::CATCH as f32
+}
+
+#[no_mangle]
+pub extern "C" fn civ_threat_speed() -> f32 {
+    crate::threat::ENTITY_SPEED as f32
+}
+
 /// Where the entity is walking to. A still harness sets it so a still can show a route the
 /// facility's own errand does not take; the walk itself is still the core's.
 #[no_mangle]

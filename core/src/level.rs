@@ -784,6 +784,7 @@ pub fn test_facility() -> World {
         machines: crate::machines::Machines::facility(),
         time: 0.0,
         found_card: false,
+        caught: false,
         hiding: crate::hiding::Hiding::default(),
         bang: None,
         story: crate::story::Story::default(),

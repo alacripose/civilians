@@ -57,6 +57,7 @@ type Wasm = {
   civ_entity_z(): number;
   civ_entity_facing(): number;
   civ_entity_height(): number;
+  civ_entity_seen(): number;
   civ_entity_go(x: number, z: number): void;
   civ_entity_place(x: number, z: number): void;
   civ_lamp_count(): number;
@@ -97,6 +98,12 @@ type Wasm = {
   civ_greetings(): number;
   civ_found(): number;
   civ_central(): number;
+  civ_caught(): number;
+  civ_crouched(): number;
+  civ_hide_spot(): number;
+  civ_threat_sight(): number;
+  civ_threat_catch(): number;
+  civ_threat_speed(): number;
   civ_solid_at(x: number, y: number, z: number): number;
   civ_door_count(): number;
   civ_door_brush(i: number): number;
@@ -225,6 +232,12 @@ const SHOTS: Record<string, Shot> = {
   'hoist': { pos: [33.5, 0.0, -9.0], yaw: 2.28, pitch: -0.02, crouch: false },
   // The porter's rounds bring it to the board once the card is out (`:1401`).
   'board-watch': { pos: [0.2, 0.0, 9.6], yaw: 1.5708, pitch: -0.02, crouch: false },
+  // **The cause and its consequence in one frame.** The fifth card out of the tin fills the rack,
+  // and the porter's route gains the board stop; this pose holds the rack (the state) and the
+  // board with the porter at it (the behaviour) together. `:1401`, `:1468`, `:1470`.
+  'board-card': { pos: [1.7, 0.0, 9.0], yaw: 1.5708, pitch: -0.03, crouch: false },
+  // The pump house's sump from its lip: the shaft, the ladder and the floor below. `:1455`.
+  'pit-shaft': { pos: [-17.0, 0.0, -9.0], yaw: -1.5708, pitch: -0.52, crouch: false },
 };
 
 const SAVE_KEY = "civilians.save";
@@ -547,6 +560,16 @@ function updateEntity(civ: Wasm, rig: EntityRig, dt: number): void {
   (window as unknown as { __civEntityShadow: number[] }).__civEntityShadow = rig.ahead.visible
     ? [1, rig.ahead.position.x, rig.ahead.position.y, rig.ahead.position.z, hit!.distance]
     : [0, 0, 0, 0, hit ? hit.distance : -1];
+}
+
+/// What the player sees of the threat: a thin red edge while it has the body in sight, and the
+/// full frame when it is caught. The state is the core's; the page does not keep a second copy.
+/// No words: `:285` keeps the page bare, and `:1471` asks for the balance, not a counter.
+function paintThreat(civ: Wasm): void {
+  const seen = civ.civ_entity_seen() === 1;
+  const caught = civ.civ_caught() === 1;
+  document.body.classList.toggle('is-seen', seen && !caught);
+  document.body.classList.toggle('is-caught', caught);
 }
 
 function updateMachines(civ: Wasm, machines: MachineMesh[], last: THREE.Vector3[]): void {
@@ -1030,6 +1053,10 @@ async function main() {
     central: civ.civ_central() === 1,
     save: civ.civ_save(),
     locked: document.pointerLockElement !== null,
+    // The pose and the place: a hiding run reports the place it is in and the posture that lets
+    // it in, not a claim that a place is safe. `:483`, `:490`.
+    crouched: civ.civ_crouched() === 1,
+    hide: civ.civ_hide_spot(),
     entity: [civ.civ_entity_x(), civ.civ_entity_z()],
     // How far each door is open, so a play session knows whether the leaf at its hand is already
     // out of the way instead of pressing the key that toggles it back.
@@ -1043,6 +1070,30 @@ async function main() {
     civ.civ_player_x(),
     civ.civ_player_z(),
   ];
+  // The threat's own readout: what it sees, what it has caught, the gap, and the numbers the core
+  // holds. `:1471` names the balance, so a run reports these and not a description of them.
+  (probe as unknown as { __civThreat?: () => unknown }).__civThreat = () => {
+    const px = civ.civ_player_x();
+    const pz = civ.civ_player_z();
+    const ex = civ.civ_entity_x();
+    const ez = civ.civ_entity_z();
+    return {
+      caught: civ.civ_caught() === 1,
+      seen: civ.civ_entity_seen() === 1,
+      gap: Number(Math.hypot(ex - px, ez - pz).toFixed(3)),
+      sight: civ.civ_threat_sight(),
+      catch: civ.civ_threat_catch(),
+      speed: civ.civ_threat_speed(),
+      entity: [Number(ex.toFixed(3)), Number(ez.toFixed(3))],
+      player: [Number(px.toFixed(3)), Number(pz.toFixed(3))],
+    };
+  };
+  // Where a threat run starts the body it is measuring. The player is never placed: every metre of
+  // the run is walked with the keys. A still or a probe uses these, and the evidence says so.
+  (probe as unknown as { __civEntityPlace?: (x: number, z: number) => void }).__civEntityPlace = (x, z) =>
+    civ.civ_entity_place(x, z);
+  (probe as unknown as { __civEntityGo?: (x: number, z: number) => void }).__civEntityGo = (x, z) =>
+    civ.civ_entity_go(x, z);
   // The walk measurement: one real W key held for a stated time, sampled every frame, so the
   // delta, the position step and the velocity are read as numbers and not guessed from a still.
   // `legacy` draws from the step eye, which is what the page did before the port, so one build
@@ -1322,6 +1373,7 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines, lastMachinePos);
     updateEntity(civ, entityRig, 1 / 60);
+    paintThreat(civ);
     stepAtmosphere(1 / 60);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
@@ -1367,6 +1419,7 @@ async function main() {
     updateDoors(doors, civ);
     updateMachines(civ, machines, lastMachinePos);
     updateEntity(civ, entityRig, dt);
+    paintThreat(civ);
     stepAtmosphere(dt);
     // Where the entity is, for a still to report: a still that cannot see it can then say where
     // it was instead of implying it was in frame.
