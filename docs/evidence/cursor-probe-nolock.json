@@ -10,249 +10,16 @@
                      {
                          "attempt":  1,
                          "pointer_before":  [
-                                                218,
-                                                233
+                                                109,
+                                                60
                                             ],
                          "pointer_after":  [
-                                               232,
-                                               316
+                                               1317,
+                                               728
                                            ],
                          "pointer_equal":  false,
-                         "pointer_max_jump":  448.8,
-                         "disturbances":  13,
-                         "foreign_window_ids":  [
-                                                    12520840
-                                                ],
-                         "classifier":  "disturbed-by-owner",
-                         "clip_before":  "0,0,1920,1080",
-                         "clip_after":  "0,0,1920,1080",
-                         "clip_distinct":  [
-                                               "0,0,1920,1080"
-                                           ],
-                         "clip_changes":  0,
-                         "clip_stayed_full":  true,
-                         "clip_owner":  {
-                                            "hwnd":  12520840,
-                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                            "pid":  26312,
-                                            "process":  "blender"
-                                        },
-                         "clip_owner_at_ms":  0,
-                         "clip_fault":  false,
-                         "foreground_start":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "foreground_after":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "samples":  [
-                                         {
-                                             "at_ms":  1003,
-                                             "pointer":  [
-                                                             252,
-                                                             337
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  2032,
-                                             "pointer":  [
-                                                             252,
-                                                             337
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  3044,
-                                             "pointer":  [
-                                                             551,
-                                                             148
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  4044,
-                                             "pointer":  [
-                                                             414,
-                                                             151
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  5130,
-                                             "pointer":  [
-                                                             363,
-                                                             286
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  6139,
-                                             "pointer":  [
-                                                             450,
-                                                             280
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  7170,
-                                             "pointer":  [
-                                                             107,
-                                                             76
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  8191,
-                                             "pointer":  [
-                                                             244,
-                                                             224
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  9196,
-                                             "pointer":  [
-                                                             103,
-                                                             179
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  10227,
-                                             "pointer":  [
-                                                             375,
-                                                             428
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  11249,
-                                             "pointer":  [
-                                                             383,
-                                                             433
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  12286,
-                                             "pointer":  [
-                                                             357,
-                                                             421
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  13196,
-                                             "pointer":  [
-                                                             232,
-                                                             316
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         }
-                                     ],
-                         "exit_code":  0,
-                         "exit_source":  "process",
-                         "log":  "docs/evidence/probe-nolock.json",
-                         "log_error":  ""
-                     },
-                     {
-                         "attempt":  2,
-                         "pointer_before":  [
-                                                249,
-                                                334
-                                            ],
-                         "pointer_after":  [
-                                               337,
-                                               406
-                                           ],
-                         "pointer_equal":  false,
-                         "pointer_max_jump":  1617.4,
-                         "disturbances":  11,
+                         "pointer_max_jump":  1848,
+                         "disturbances":  12,
                          "foreign_window_ids":  [
                                                     12520840,
                                                     14879786,
@@ -262,216 +29,23 @@
                          "clip_before":  "0,0,1920,1080",
                          "clip_after":  "0,0,1920,1080",
                          "clip_distinct":  [
-                                               "0,0,1920,1080",
-                                               "0,0,1920,1032"
-                                           ],
-                         "clip_changes":  1,
-                         "clip_stayed_full":  false,
-                         "clip_owner":  {
-                                            "hwnd":  1840410,
-                                            "title":  "ModelDoc :: familiar_wip",
-                                            "pid":  14152,
-                                            "process":  "deadlock"
-                                        },
-                         "clip_owner_at_ms":  4999,
-                         "clip_fault":  false,
-                         "foreground_start":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "foreground_after":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "samples":  [
-                                         {
-                                             "at_ms":  1022,
-                                             "pointer":  [
-                                                             1551,
-                                                             709
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  2036,
-                                             "pointer":  [
-                                                             1813,
-                                                             745
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  3058,
-                                             "pointer":  [
-                                                             1493,
-                                                             752
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  4083,
-                                             "pointer":  [
-                                                             1260,
-                                                             521
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  5108,
-                                             "pointer":  [
-                                                             1157,
-                                                             17
-                                                         ],
-                                             "clip":  "0,0,1920,1032",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  6137,
-                                             "pointer":  [
-                                                             1069,
-                                                             17
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  7158,
-                                             "pointer":  [
-                                                             1234,
-                                                             701
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  8174,
-                                             "pointer":  [
-                                                             233,
-                                                             428
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  9191,
-                                             "pointer":  [
-                                                             104,
-                                                             86
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  10197,
-                                             "pointer":  [
-                                                             142,
-                                                             104
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  10814,
-                                             "pointer":  [
-                                                             337,
-                                                             406
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         }
-                                     ],
-                         "exit_code":  0,
-                         "exit_source":  "process",
-                         "log":  "docs/evidence/probe-nolock.json",
-                         "log_error":  ""
-                     },
-                     {
-                         "attempt":  3,
-                         "pointer_before":  [
-                                                341,
-                                                407
-                                            ],
-                         "pointer_after":  [
-                                               288,
-                                               320
-                                           ],
-                         "pointer_equal":  false,
-                         "pointer_max_jump":  412.4,
-                         "disturbances":  12,
-                         "foreign_window_ids":  [
-                                                    12520840
-                                                ],
-                         "classifier":  "disturbed-by-owner",
-                         "clip_before":  "0,0,1920,1080",
-                         "clip_after":  "0,0,1920,1080",
-                         "clip_distinct":  [
                                                "0,0,1920,1080"
                                            ],
                          "clip_changes":  0,
                          "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  12520840,
+                                                                    "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                    "pid":  26312,
+                                                                    "process":  "blender"
+                                                                }
+                                             }
+                                         ],
                          "clip_owner":  {
                                             "hwnd":  12520840,
                                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
@@ -483,432 +57,6 @@
                          "foreground_start":  {
                                                   "hwnd":  12520840,
                                                   "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "foreground_after":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "samples":  [
-                                         {
-                                             "at_ms":  1040,
-                                             "pointer":  [
-                                                             229,
-                                                             328
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  2050,
-                                             "pointer":  [
-                                                             347,
-                                                             397
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  3070,
-                                             "pointer":  [
-                                                             323,
-                                                             378
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  4086,
-                                             "pointer":  [
-                                                             329,
-                                                             351
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  5101,
-                                             "pointer":  [
-                                                             349,
-                                                             271
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  6121,
-                                             "pointer":  [
-                                                             423,
-                                                             59
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  7131,
-                                             "pointer":  [
-                                                             384,
-                                                             159
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  8145,
-                                             "pointer":  [
-                                                             377,
-                                                             185
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  9146,
-                                             "pointer":  [
-                                                             375,
-                                                             174
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  10178,
-                                             "pointer":  [
-                                                             370,
-                                                             417
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  11457,
-                                             "pointer":  [
-                                                             361,
-                                                             417
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  12315,
-                                             "pointer":  [
-                                                             288,
-                                                             320
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         }
-                                     ],
-                         "exit_code":  0,
-                         "exit_source":  "process",
-                         "log":  "docs/evidence/probe-nolock.json",
-                         "log_error":  ""
-                     },
-                     {
-                         "attempt":  4,
-                         "pointer_before":  [
-                                                288,
-                                                320
-                                            ],
-                         "pointer_after":  [
-                                               1267,
-                                               670
-                                           ],
-                         "pointer_equal":  false,
-                         "pointer_max_jump":  1631.6,
-                         "disturbances":  11,
-                         "foreign_window_ids":  [
-                                                    12520840,
-                                                    1578526,
-                                                    14879786
-                                                ],
-                         "classifier":  "disturbed-by-owner",
-                         "clip_before":  "0,0,1920,1080",
-                         "clip_after":  "0,0,1920,1080",
-                         "clip_distinct":  [
-                                               "0,0,1920,1080"
-                                           ],
-                         "clip_changes":  0,
-                         "clip_stayed_full":  true,
-                         "clip_owner":  {
-                                            "hwnd":  12520840,
-                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                            "pid":  26312,
-                                            "process":  "blender"
-                                        },
-                         "clip_owner_at_ms":  0,
-                         "clip_fault":  false,
-                         "foreground_start":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "foreground_after":  {
-                                                  "hwnd":  14879786,
-                                                  "title":  "Properties",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
-                                              },
-                         "samples":  [
-                                         {
-                                             "at_ms":  1005,
-                                             "pointer":  [
-                                                             1919,
-                                                             365
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  2019,
-                                             "pointer":  [
-                                                             272,
-                                                             383
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1578526,
-                                                                "title":  "Outliner",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  3037,
-                                             "pointer":  [
-                                                             354,
-                                                             411
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  4060,
-                                             "pointer":  [
-                                                             363,
-                                                             404
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  5099,
-                                             "pointer":  [
-                                                             252,
-                                                             343
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  6129,
-                                             "pointer":  [
-                                                             361,
-                                                             398
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  7139,
-                                             "pointer":  [
-                                                             291,
-                                                             365
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  8139,
-                                             "pointer":  [
-                                                             1072,
-                                                             687
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  9296,
-                                             "pointer":  [
-                                                             1810,
-                                                             756
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  10343,
-                                             "pointer":  [
-                                                             1668,
-                                                             724
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  11300,
-                                             "pointer":  [
-                                                             1267,
-                                                             670
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  14879786,
-                                                                "title":  "Properties",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
-                                                            }
-                                         }
-                                     ],
-                         "exit_code":  0,
-                         "exit_source":  "process",
-                         "log":  "docs/evidence/probe-nolock.json",
-                         "log_error":  ""
-                     },
-                     {
-                         "attempt":  5,
-                         "pointer_before":  [
-                                                1267,
-                                                670
-                                            ],
-                         "pointer_after":  [
-                                               1255,
-                                               670
-                                           ],
-                         "pointer_equal":  false,
-                         "pointer_max_jump":  17,
-                         "disturbances":  8,
-                         "foreign_window_ids":  [
-                                                    1840410
-                                                ],
-                         "classifier":  "disturbed-by-owner",
-                         "clip_before":  "0,0,1920,1080",
-                         "clip_after":  "0,0,1920,1080",
-                         "clip_distinct":  [
-                                               "0,0,1920,1080"
-                                           ],
-                         "clip_changes":  0,
-                         "clip_stayed_full":  true,
-                         "clip_owner":  {
-                                            "hwnd":  14879786,
-                                            "title":  "Properties",
-                                            "pid":  26312,
-                                            "process":  "blender"
-                                        },
-                         "clip_owner_at_ms":  0,
-                         "clip_fault":  false,
-                         "foreground_start":  {
-                                                  "hwnd":  14879786,
-                                                  "title":  "Properties",
                                                   "pid":  26312,
                                                   "process":  "blender"
                                               },
@@ -920,10 +68,24 @@
                                               },
                          "samples":  [
                                          {
-                                             "at_ms":  1018,
+                                             "at_ms":  1002,
                                              "pointer":  [
-                                                             1267,
-                                                             670
+                                                             1722,
+                                                             681
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  2026,
+                                             "pointer":  [
+                                                             1824,
+                                                             744
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -934,10 +96,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  2030,
+                                             "at_ms":  3033,
                                              "pointer":  [
-                                                             1267,
-                                                             670
+                                                             1322,
+                                                             717
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -948,10 +110,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  3051,
+                                             "at_ms":  4058,
                                              "pointer":  [
-                                                             1267,
-                                                             670
+                                                             1322,
+                                                             709
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -962,10 +124,24 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  4068,
+                                             "at_ms":  5081,
                                              "pointer":  [
-                                                             1267,
-                                                             670
+                                                             1322,
+                                                             725
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  6147,
+                                             "pointer":  [
+                                                             1322,
+                                                             725
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -976,10 +152,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  5130,
+                                             "at_ms":  7175,
                                              "pointer":  [
-                                                             1255,
-                                                             670
+                                                             1322,
+                                                             725
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -990,10 +166,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  6166,
+                                             "at_ms":  8203,
                                              "pointer":  [
-                                                             1255,
-                                                             670
+                                                             1318,
+                                                             722
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -1004,10 +180,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  7167,
+                                             "at_ms":  9219,
                                              "pointer":  [
-                                                             1257,
-                                                             670
+                                                             1318,
+                                                             722
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -1018,10 +194,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  8170,
+                                             "at_ms":  10228,
                                              "pointer":  [
-                                                             1256,
-                                                             670
+                                                             1318,
+                                                             722
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -1032,10 +208,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  9185,
+                                             "at_ms":  11265,
                                              "pointer":  [
-                                                             1255,
-                                                             670
+                                                             1318,
+                                                             722
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -1046,38 +222,10 @@
                                                             }
                                          },
                                          {
-                                             "at_ms":  10244,
+                                             "at_ms":  12309,
                                              "pointer":  [
-                                                             1255,
-                                                             670
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  11247,
-                                             "pointer":  [
-                                                             1255,
-                                                             670
-                                                         ],
-                                             "clip":  "0,0,1920,1080",
-                                             "foreground":  {
-                                                                "hwnd":  1840410,
-                                                                "title":  "ModelDoc :: familiar_wip",
-                                                                "pid":  14152,
-                                                                "process":  "deadlock"
-                                                            }
-                                         },
-                                         {
-                                             "at_ms":  12068,
-                                             "pointer":  [
-                                                             1255,
-                                                             670
+                                                             1317,
+                                                             728
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
@@ -1091,23 +239,944 @@
                          "exit_code":  0,
                          "exit_source":  "process",
                          "log":  "docs/evidence/probe-nolock.json",
-                         "log_error":  ""
+                         "log_error_path":  ""
+                     },
+                     {
+                         "attempt":  2,
+                         "pointer_before":  [
+                                                1305,
+                                                722
+                                            ],
+                         "pointer_after":  [
+                                               380,
+                                               72
+                                           ],
+                         "pointer_equal":  false,
+                         "pointer_max_jump":  1341.5,
+                         "disturbances":  12,
+                         "foreign_window_ids":  [
+                                                    12520840,
+                                                    14879786,
+                                                    1840410
+                                                ],
+                         "classifier":  "disturbed-by-owner",
+                         "clip_before":  "0,0,1920,1080",
+                         "clip_after":  "0,0,1920,1080",
+                         "clip_distinct":  [
+                                               "0,0,1920,1080"
+                                           ],
+                         "clip_changes":  0,
+                         "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  1840410,
+                                                                    "title":  "ModelDoc :: familiar_wip",
+                                                                    "pid":  14152,
+                                                                    "process":  "deadlock"
+                                                                }
+                                             }
+                                         ],
+                         "clip_owner":  {
+                                            "hwnd":  1840410,
+                                            "title":  "ModelDoc :: familiar_wip",
+                                            "pid":  14152,
+                                            "process":  "deadlock"
+                                        },
+                         "clip_owner_at_ms":  0,
+                         "clip_fault":  false,
+                         "foreground_start":  {
+                                                  "hwnd":  1840410,
+                                                  "title":  "ModelDoc :: familiar_wip",
+                                                  "pid":  14152,
+                                                  "process":  "deadlock"
+                                              },
+                         "foreground_after":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "samples":  [
+                                         {
+                                             "at_ms":  1010,
+                                             "pointer":  [
+                                                             1718,
+                                                             669
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  2030,
+                                             "pointer":  [
+                                                             1743,
+                                                             618
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  3045,
+                                             "pointer":  [
+                                                             1821,
+                                                             638
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  4062,
+                                             "pointer":  [
+                                                             1727,
+                                                             647
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  5072,
+                                             "pointer":  [
+                                                             1399,
+                                                             616
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  6076,
+                                             "pointer":  [
+                                                             1224,
+                                                             694
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  7107,
+                                             "pointer":  [
+                                                             372,
+                                                             463
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  8137,
+                                             "pointer":  [
+                                                             442,
+                                                             466
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  9169,
+                                             "pointer":  [
+                                                             139,
+                                                             68
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  10239,
+                                             "pointer":  [
+                                                             318,
+                                                             91
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  11256,
+                                             "pointer":  [
+                                                             201,
+                                                             148
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  12371,
+                                             "pointer":  [
+                                                             380,
+                                                             72
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         }
+                                     ],
+                         "exit_code":  0,
+                         "exit_source":  "process",
+                         "log":  "docs/evidence/probe-nolock.json",
+                         "log_error_path":  ""
+                     },
+                     {
+                         "attempt":  3,
+                         "pointer_before":  [
+                                                380,
+                                                72
+                                            ],
+                         "pointer_after":  [
+                                               368,
+                                               146
+                                           ],
+                         "pointer_equal":  false,
+                         "pointer_max_jump":  111,
+                         "disturbances":  12,
+                         "foreign_window_ids":  [
+                                                    12520840,
+                                                    8064368
+                                                ],
+                         "classifier":  "disturbed-by-owner",
+                         "clip_before":  "0,0,1920,1080",
+                         "clip_after":  "0,0,1920,1080",
+                         "clip_distinct":  [
+                                               "0,0,1920,1080"
+                                           ],
+                         "clip_changes":  0,
+                         "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  12520840,
+                                                                    "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                    "pid":  26312,
+                                                                    "process":  "blender"
+                                                                }
+                                             }
+                                         ],
+                         "clip_owner":  {
+                                            "hwnd":  12520840,
+                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                            "pid":  26312,
+                                            "process":  "blender"
+                                        },
+                         "clip_owner_at_ms":  0,
+                         "clip_fault":  false,
+                         "foreground_start":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "foreground_after":  {
+                                                  "hwnd":  8064368,
+                                                  "title":  "Snipping Tool Overlay",
+                                                  "pid":  20644,
+                                                  "process":  "SnippingTool"
+                                              },
+                         "samples":  [
+                                         {
+                                             "at_ms":  1008,
+                                             "pointer":  [
+                                                             433,
+                                                             70
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  2024,
+                                             "pointer":  [
+                                                             457,
+                                                             91
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  3040,
+                                             "pointer":  [
+                                                             480,
+                                                             101
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  4042,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  5057,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  6078,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  7080,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  8081,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  9084,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  10154,
+                                             "pointer":  [
+                                                             373,
+                                                             123
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  11163,
+                                             "pointer":  [
+                                                             373,
+                                                             120
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  8064368,
+                                                                "title":  "Snipping Tool Overlay",
+                                                                "pid":  20644,
+                                                                "process":  "SnippingTool"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  11993,
+                                             "pointer":  [
+                                                             368,
+                                                             146
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  8064368,
+                                                                "title":  "Snipping Tool Overlay",
+                                                                "pid":  20644,
+                                                                "process":  "SnippingTool"
+                                                            }
+                                         }
+                                     ],
+                         "exit_code":  0,
+                         "exit_source":  "process",
+                         "log":  "docs/evidence/probe-nolock.json",
+                         "log_error_path":  ""
+                     },
+                     {
+                         "attempt":  4,
+                         "pointer_before":  [
+                                                368,
+                                                146
+                                            ],
+                         "pointer_after":  [
+                                               390,
+                                               530
+                                           ],
+                         "pointer_equal":  false,
+                         "pointer_max_jump":  383.6,
+                         "disturbances":  11,
+                         "foreign_window_ids":  [
+                                                    12520840
+                                                ],
+                         "classifier":  "disturbed-by-owner",
+                         "clip_before":  "0,0,1920,1080",
+                         "clip_after":  "0,0,1920,1080",
+                         "clip_distinct":  [
+                                               "0,0,1920,1080"
+                                           ],
+                         "clip_changes":  0,
+                         "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  8064368,
+                                                                    "title":  "Snipping Tool Overlay",
+                                                                    "pid":  20644,
+                                                                    "process":  "SnippingTool"
+                                                                }
+                                             }
+                                         ],
+                         "clip_owner":  {
+                                            "hwnd":  8064368,
+                                            "title":  "Snipping Tool Overlay",
+                                            "pid":  20644,
+                                            "process":  "SnippingTool"
+                                        },
+                         "clip_owner_at_ms":  0,
+                         "clip_fault":  false,
+                         "foreground_start":  {
+                                                  "hwnd":  8064368,
+                                                  "title":  "Snipping Tool Overlay",
+                                                  "pid":  20644,
+                                                  "process":  "SnippingTool"
+                                              },
+                         "foreground_after":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "samples":  [
+                                         {
+                                             "at_ms":  1010,
+                                             "pointer":  [
+                                                             360,
+                                                             148
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  2020,
+                                             "pointer":  [
+                                                             360,
+                                                             148
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  3038,
+                                             "pointer":  [
+                                                             320,
+                                                             130
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  4052,
+                                             "pointer":  [
+                                                             323,
+                                                             140
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  5073,
+                                             "pointer":  [
+                                                             323,
+                                                             140
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  6095,
+                                             "pointer":  [
+                                                             323,
+                                                             140
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  7123,
+                                             "pointer":  [
+                                                             323,
+                                                             140
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  8142,
+                                             "pointer":  [
+                                                             302,
+                                                             167
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  9147,
+                                             "pointer":  [
+                                                             399,
+                                                             203
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  10167,
+                                             "pointer":  [
+                                                             390,
+                                                             518
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  10625,
+                                             "pointer":  [
+                                                             390,
+                                                             530
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         }
+                                     ],
+                         "exit_code":  0,
+                         "exit_source":  "process",
+                         "log":  "docs/evidence/probe-nolock.json",
+                         "log_error_path":  ""
+                     },
+                     {
+                         "attempt":  5,
+                         "pointer_before":  [
+                                                390,
+                                                530
+                                            ],
+                         "pointer_after":  [
+                                               1243,
+                                               737
+                                           ],
+                         "pointer_equal":  false,
+                         "pointer_max_jump":  1499.6,
+                         "disturbances":  12,
+                         "foreign_window_ids":  [
+                                                    12520840,
+                                                    14879786,
+                                                    1840410
+                                                ],
+                         "classifier":  "disturbed-by-owner",
+                         "clip_before":  "0,0,1920,1080",
+                         "clip_after":  "0,0,1920,1080",
+                         "clip_distinct":  [
+                                               "0,0,1920,1080"
+                                           ],
+                         "clip_changes":  0,
+                         "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  12520840,
+                                                                    "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                    "pid":  26312,
+                                                                    "process":  "blender"
+                                                                }
+                                             }
+                                         ],
+                         "clip_owner":  {
+                                            "hwnd":  12520840,
+                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                            "pid":  26312,
+                                            "process":  "blender"
+                                        },
+                         "clip_owner_at_ms":  0,
+                         "clip_fault":  false,
+                         "foreground_start":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "foreground_after":  {
+                                                  "hwnd":  1840410,
+                                                  "title":  "ModelDoc :: familiar_wip",
+                                                  "pid":  14152,
+                                                  "process":  "deadlock"
+                                              },
+                         "samples":  [
+                                         {
+                                             "at_ms":  1024,
+                                             "pointer":  [
+                                                             130,
+                                                             54
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  2053,
+                                             "pointer":  [
+                                                             1661,
+                                                             674
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  3066,
+                                             "pointer":  [
+                                                             1674,
+                                                             787
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  4085,
+                                             "pointer":  [
+                                                             1786,
+                                                             791
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  5095,
+                                             "pointer":  [
+                                                             1858,
+                                                             715
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  6115,
+                                             "pointer":  [
+                                                             1858,
+                                                             715
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  14879786,
+                                                                "title":  "Properties",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  7133,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  8144,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  9148,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  10168,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  11184,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         },
+                                         {
+                                             "at_ms":  11644,
+                                             "pointer":  [
+                                                             1243,
+                                                             737
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
+                                                            }
+                                         }
+                                     ],
+                         "exit_code":  0,
+                         "exit_source":  "process",
+                         "log":  "docs/evidence/probe-nolock.json",
+                         "log_error_path":  ""
                      }
                  ],
     "chosen":  0,
     "classifier":  "disturbed-by-owner",
     "pointer_before":  [
-                           1267,
-                           670
+                           390,
+                           530
                        ],
     "pointer_after":  [
-                          1255,
-                          670
+                          1243,
+                          737
                       ],
     "pointer_equal":  false,
-    "pointer_max_jump":  17,
-    "disturbances":  8,
+    "pointer_max_jump":  1499.6,
+    "disturbances":  12,
     "foreign_window_ids":  [
+                               12520840,
+                               14879786,
                                1840410
                            ],
     "clip_before":  "0,0,1920,1080",
@@ -1117,18 +1186,22 @@
                       ],
     "clip_changes":  0,
     "clip_stayed_full":  true,
+    "clip_unchanged":  true,
     "clip_owner":  {
-                       "hwnd":  14879786,
-                       "title":  "Properties",
+                       "hwnd":  12520840,
+                       "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
                        "pid":  26312,
                        "process":  "blender"
                    },
     "clip_owner_at_ms":  0,
+    "clip_events":  [
+
+                    ],
     "clip_fault":  false,
     "clip_fault_any":  false,
     "foreground_start":  {
-                             "hwnd":  14879786,
-                             "title":  "Properties",
+                             "hwnd":  12520840,
+                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
                              "pid":  26312,
                              "process":  "blender"
                          },
@@ -1142,6 +1215,6 @@
     "exit_code":  0,
     "exit_source":  "process",
     "log":  "docs/evidence/probe-nolock.json",
-    "log_error":  "",
+    "log_error_path":  "",
     "restored_cursor":  false
 }

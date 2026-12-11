@@ -1,6 +1,5 @@
 ﻿// The Windows cursor readings the nolock probe uses: where the pointer is, what rectangle the
-// system has clipped it to, and which window is in front. A pointer lock sets a clip rectangle; a
-// hand cannot.
+// system has clipped it to, which window is in front, and which console window is ours.
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -29,6 +28,8 @@ public static class CursorApi
     [DllImport("user32.dll")]
     public static extern bool GetClipCursor(out RECT rect);
 
+    [DllImport("kernel32.dll")]
+    public static extern IntPtr GetConsoleWindow();
 
     [DllImport("user32.dll")]
     public static extern int GetSystemMetrics(int index);

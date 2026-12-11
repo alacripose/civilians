@@ -58,7 +58,6 @@ function Get-Foreground {
 
 $width = [CursorApi]::GetSystemMetrics(0)
 $height = [CursorApi]::GetSystemMetrics(1)
-$full = "0,0,$width,$height"
 
 if ($Env) {
     foreach ($pair in $Env.Split(';')) {
@@ -69,7 +68,10 @@ if ($Env) {
 }
 
 $ourWindow = 0
-try { $ourWindow = (Get-Process -Id $PID -ErrorAction Stop).MainWindowHandle.ToInt64() } catch { $ourWindow = 0 }
+try { $ourWindow = [CursorApi]::GetConsoleWindow().ToInt64() } catch { $ourWindow = 0 }
+if ($ourWindow -eq 0) {
+    try { $ourWindow = (Get-Process -Id $PID -ErrorAction Stop).MainWindowHandle.ToInt64() } catch { $ourWindow = 0 }
+}
 
 $all = New-Object System.Collections.Generic.List[object]
 $chosen = $null
@@ -80,8 +82,7 @@ $lastAttempt = $null
 
 for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
     $before = Get-Pointer
-    $clipBefore = Get-Clip
-    $beforeKey = Get-ClipKey $clipBefore
+    $beforeKey = Get-ClipKey (Get-Clip)
     $fgStart = Get-Foreground
 
     $samples = New-Object System.Collections.Generic.List[object]
@@ -117,7 +118,6 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
     $stderrTask = $proc.StandardError.ReadToEndAsync()
 
     $maxJump = 0.0
-    $polls = 0
     $lastSampleAt = 0
     $started = Get-Date
     while (-not $proc.HasExited) {
@@ -136,7 +136,6 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
         $dy = $p.Y - $before.Y
         $jump = [Math]::Sqrt($dx * $dx + $dy * $dy)
         if ($jump -gt $maxJump) { $maxJump = $jump }
-        $polls += 1
         $ms = [int]((Get-Date) - $started).TotalMilliseconds
         if ($ms - $lastSampleAt -ge $PollMs) {
             $samples.Add([ordered]@{
@@ -190,10 +189,10 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
     $clipFault = $false
     $clipOwner = $fgStart
     $clipOwnerAt = 0
+    $ownerSeen = $false
     foreach ($e in $clipEvents) {
         if ($e.at_ms -eq 0) { continue }
-        $clipOwner = $e.foreground
-        $clipOwnerAt = $e.at_ms
+        if (-not $ownerSeen) { $clipOwner = $e.foreground; $clipOwnerAt = $e.at_ms; $ownerSeen = $true }
         $h = [long]$e.foreground.hwnd
         if ($h -eq 0 -or ($ourWindow -ne 0 -and $h -eq $ourWindow)) { $clipFault = $true }
     }
@@ -218,6 +217,8 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
     $attempt['clip_distinct'] = $clips.ToArray()
     $attempt['clip_changes'] = $clips.Count - 1
     $attempt['clip_stayed_full'] = ($clips.Count -eq 1)
+    $attempt['clip_unchanged'] = ($clips.Count -eq 1)
+    $attempt['clip_events'] = $clipEvents.ToArray()
     $attempt['clip_owner'] = $clipOwner
     $attempt['clip_owner_at_ms'] = $clipOwnerAt
     $attempt['clip_fault'] = $clipFault
@@ -227,9 +228,9 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
     $attempt['exit_code'] = $exitCode
     $attempt['exit_source'] = 'process'
     $attempt['log'] = $Log
-    $attempt['log_error'] = ''
+    $attempt['log_error_path'] = ''
     if ($Log -and $errPath -and (Test-Path $errPath) -and ((Get-Item $errPath).Length -gt 0)) {
-        $attempt['log_error'] = $Log + '.err.txt'
+        $attempt['log_error_path'] = $Log + '.err.txt'
     }
 
     $all.Add($attempt) | Out-Null
@@ -241,6 +242,28 @@ for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
 }
 
 $winner = if ($null -ne $chosen) { $chosen } else { $lastAttempt }
+$clipChanges = 0
+$allClipEvents = New-Object System.Collections.Generic.List[object]
+$firstClipOwner = $null
+$firstClipAt = 0
+$allClips = New-Object System.Collections.Generic.List[string]
+foreach ($a in $all) {
+    $clipChanges += [int]$a['clip_changes']
+    foreach ($c in $a['clip_distinct']) {
+        if (-not $allClips.Contains([string]$c)) { $allClips.Add([string]$c) | Out-Null }
+    }
+    foreach ($e in $a['clip_events']) {
+        if ($e['at_ms'] -eq 0) { continue }
+        $allClipEvents.Add([ordered]@{
+            attempt = $a['attempt']
+            at_ms = $e['at_ms']
+            clip = $e['clip']
+            foreground = $e['foreground']
+        }) | Out-Null
+        if ($null -eq $firstClipOwner) { $firstClipOwner = $e['foreground']; $firstClipAt = $e['at_ms'] }
+    }
+}
+if ($null -eq $firstClipOwner) { $firstClipOwner = $all[0]['foreground_start']; $firstClipAt = 0 }
 $out = [ordered]@{}
 $out['name'] = $Name
 $out['command'] = $Command
@@ -255,14 +278,16 @@ $out['pointer_equal'] = $winner.pointer_equal
 $out['pointer_max_jump'] = $winner.pointer_max_jump
 $out['disturbances'] = $winner.disturbances
 $out['foreign_window_ids'] = $winner.foreign_window_ids
-$out['clip_before'] = $winner.clip_before
-$out['clip_after'] = $winner.clip_after
-$out['clip_distinct'] = $winner.clip_distinct
-$out['clip_changes'] = $winner.clip_changes
-$out['clip_stayed_full'] = $winner.clip_stayed_full
-$out['clip_owner'] = $winner.clip_owner
-$out['clip_owner_at_ms'] = $winner.clip_owner_at_ms
-$out['clip_fault'] = $winner.clip_fault
+$out['clip_before'] = $all[0]['clip_before']
+$out['clip_after'] = $lastAttempt['clip_after']
+$out['clip_distinct'] = $allClips.ToArray()
+$out['clip_changes'] = $clipChanges
+$out['clip_stayed_full'] = ($clipChanges -eq 0)
+$out['clip_unchanged'] = ($clipChanges -eq 0)
+$out['clip_owner'] = $firstClipOwner
+$out['clip_owner_at_ms'] = $firstClipAt
+$out['clip_events'] = $allClipEvents.ToArray()
+$out['clip_fault'] = $clipFaultAny
 $out['clip_fault_any'] = $clipFaultAny
 $out['foreground_start'] = $winner.foreground_start
 $out['foreground_after'] = $winner.foreground_after
@@ -270,7 +295,7 @@ $out['our_window_id'] = $ourWindow
 $out['exit_code'] = $winner.exit_code
 $out['exit_source'] = 'process'
 $out['log'] = $Log
-$out['log_error'] = $winner.log_error
+$out['log_error_path'] = $winner['log_error_path']
 $out['restored_cursor'] = $false
 $outPath = Join-Path $root ("docs/evidence/cursor-" + $Name + '.json')
 $json = $out | ConvertTo-Json -Depth 12
@@ -278,6 +303,6 @@ $json = $out | ConvertTo-Json -Depth 12
 $json
 
 if ($null -ne $failureCode -and $failureCode -ne 0) { exit $failureCode }
-if ($null -ne $chosen) { exit 0 }
 if ($clipFaultAny) { exit 1 }
+if ($null -ne $chosen) { exit 0 }
 exit 0

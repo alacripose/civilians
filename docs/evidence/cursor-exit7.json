@@ -10,20 +10,20 @@
                      {
                          "attempt":  1,
                          "pointer_before":  [
-                                                393,
-                                                437
+                                                1243,
+                                                737
                                             ],
                          "pointer_after":  [
-                                               233,
-                                               373
+                                               1243,
+                                               737
                                            ],
-                         "pointer_equal":  false,
-                         "pointer_max_jump":  110.9,
-                         "disturbances":  1,
+                         "pointer_equal":  true,
+                         "pointer_max_jump":  0,
+                         "disturbances":  0,
                          "foreign_window_ids":  [
-                                                    12520840
+
                                                 ],
-                         "classifier":  "disturbed-by-owner",
+                         "classifier":  "undisturbed",
                          "clip_before":  "0,0,1920,1080",
                          "clip_after":  "0,0,1920,1080",
                          "clip_distinct":  [
@@ -31,63 +31,76 @@
                                            ],
                          "clip_changes":  0,
                          "clip_stayed_full":  true,
+                         "clip_unchanged":  true,
+                         "clip_events":  [
+                                             {
+                                                 "at_ms":  0,
+                                                 "clip":  "0,0,1920,1080",
+                                                 "foreground":  {
+                                                                    "hwnd":  1840410,
+                                                                    "title":  "ModelDoc :: familiar_wip",
+                                                                    "pid":  14152,
+                                                                    "process":  "deadlock"
+                                                                }
+                                             }
+                                         ],
                          "clip_owner":  {
-                                            "hwnd":  12520840,
-                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                            "pid":  26312,
-                                            "process":  "blender"
+                                            "hwnd":  1840410,
+                                            "title":  "ModelDoc :: familiar_wip",
+                                            "pid":  14152,
+                                            "process":  "deadlock"
                                         },
                          "clip_owner_at_ms":  0,
                          "clip_fault":  false,
                          "foreground_start":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
+                                                  "hwnd":  1840410,
+                                                  "title":  "ModelDoc :: familiar_wip",
+                                                  "pid":  14152,
+                                                  "process":  "deadlock"
                                               },
                          "foreground_after":  {
-                                                  "hwnd":  12520840,
-                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                  "pid":  26312,
-                                                  "process":  "blender"
+                                                  "hwnd":  1840410,
+                                                  "title":  "ModelDoc :: familiar_wip",
+                                                  "pid":  14152,
+                                                  "process":  "deadlock"
                                               },
                          "samples":  [
                                          {
-                                             "at_ms":  257,
+                                             "at_ms":  251,
                                              "pointer":  [
-                                                             233,
-                                                             373
+                                                             1243,
+                                                             737
                                                          ],
                                              "clip":  "0,0,1920,1080",
                                              "foreground":  {
-                                                                "hwnd":  12520840,
-                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                                                                "pid":  26312,
-                                                                "process":  "blender"
+                                                                "hwnd":  1840410,
+                                                                "title":  "ModelDoc :: familiar_wip",
+                                                                "pid":  14152,
+                                                                "process":  "deadlock"
                                                             }
                                          }
                                      ],
                          "exit_code":  7,
                          "exit_source":  "process",
                          "log":  "docs/evidence/cursor-exit7.log",
-                         "log_error":  ""
+                         "log_error_path":  ""
                      }
                  ],
     "chosen":  0,
-    "classifier":  "disturbed-by-owner",
+    "classifier":  "undisturbed",
     "pointer_before":  [
-                           393,
-                           437
+                           1243,
+                           737
                        ],
     "pointer_after":  [
-                          233,
-                          373
+                          1243,
+                          737
                       ],
-    "pointer_equal":  false,
-    "pointer_max_jump":  110.9,
-    "disturbances":  1,
+    "pointer_equal":  true,
+    "pointer_max_jump":  0,
+    "disturbances":  0,
     "foreign_window_ids":  [
-                               12520840
+
                            ],
     "clip_before":  "0,0,1920,1080",
     "clip_after":  "0,0,1920,1080",
@@ -96,31 +109,35 @@
                       ],
     "clip_changes":  0,
     "clip_stayed_full":  true,
+    "clip_unchanged":  true,
     "clip_owner":  {
-                       "hwnd":  12520840,
-                       "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                       "pid":  26312,
-                       "process":  "blender"
+                       "hwnd":  1840410,
+                       "title":  "ModelDoc :: familiar_wip",
+                       "pid":  14152,
+                       "process":  "deadlock"
                    },
     "clip_owner_at_ms":  0,
+    "clip_events":  [
+
+                    ],
     "clip_fault":  false,
     "clip_fault_any":  false,
     "foreground_start":  {
-                             "hwnd":  12520840,
-                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                             "pid":  26312,
-                             "process":  "blender"
+                             "hwnd":  1840410,
+                             "title":  "ModelDoc :: familiar_wip",
+                             "pid":  14152,
+                             "process":  "deadlock"
                          },
     "foreground_after":  {
-                             "hwnd":  12520840,
-                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
-                             "pid":  26312,
-                             "process":  "blender"
+                             "hwnd":  1840410,
+                             "title":  "ModelDoc :: familiar_wip",
+                             "pid":  14152,
+                             "process":  "deadlock"
                          },
     "our_window_id":  0,
     "exit_code":  7,
     "exit_source":  "process",
     "log":  "docs/evidence/cursor-exit7.log",
-    "log_error":  "",
+    "log_error_path":  "",
     "restored_cursor":  false
 }
