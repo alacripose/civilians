@@ -1,0 +1,98 @@
+// CIVILIANS — ruin floor: the broken slab the ruin stands on. `:1347` the ruin is part of a
+// district that still walks, so its floor is a floor: cracked, stained and duller than the intake
+// hall's, never a hole. The maps are the floor's; the tint is ash and old water.
+Layer0
+{
+	shader "pbr.vfx"
+
+	//---- NPR ----
+	F_SOLID_COLOR_OUTLINE 0
+	F_USE_NPR_LIGHTING 1
+	F_SELF_ILLUM 0
+	F_DETAIL 0
+	F_USE_STATUS_EFFECTS_PROXY 1
+
+	//---- Alt Textures ----
+	g_flAltTextureAmount "0.000"
+	TextureAltColor1 "materials/default/default_mask.png"
+
+	//---- Color ----
+	g_bMaskColorTint1 "1"
+	g_vColorTint1 "[0.360000 0.338000 0.312000 1.000000]"
+	TextureColor1 "materials/floor_color.png"
+	TextureTintMask1 "materials/floor_mask.png"
+
+	//---- Metalness ----
+	TextureMetalness1 "[0.000000 0.000000 0.000000 0.000000]"
+
+	//---- Normal and Roughness ----
+	g_vNormalAndRoughnessScrollSpeed1 "[0.000 0.000]"
+	// The concrete's normal map, not the floor's: the floor's fine grain at a grazing angle drew a
+	// mirror streak across the ruin's near floor.
+	TextureNormal1 "materials/industrial-concrete_normal.png"
+	// The rough map is the concrete's, not the floor's: a broken slab is coarse and does not hold a
+	// specular the way a swept floor does. Measured 2026-12-10: the floor's own rough map made the
+	// ruin a mirror under its red lamps.
+	TextureRoughness1 "materials/industrial-concrete_rough.png"
+
+	//---- NPR ----
+	g_fSolidOutlineVertexColorTint "0.000"
+	g_vSolidOutlineTint "[0.070588 0.066667 0.062745 1.000000]"
+	g_vSolidOutlineAdditive "[0.000000 0.000000 0.000000 1.000000]"
+	TextureNprOutlineMask1 "materials/floor_mask.png"
+	TextureRimLightMask1 "materials/floor_mask.png"
+
+	//---- Occlusion ----
+	g_bAcceptSsao "1"
+	TextureAmbientOcclusion1 "materials/floor_ao.png"
+
+	//---- Self Illum ----
+	g_flSelfIllumScale1 "0.000"
+	g_vSelfIllumTint1 "[1.000000 1.000000 1.000000 0.000000]"
+	TextureSelfIllumMask1 "materials/default/default_mask.png"
+
+	VariableState
+	{
+		"Alt Textures"
+		{
+		}
+		"Color"
+		{
+			"Uvs" 0
+		}
+		"Detail"
+		{
+		}
+		"Fog"
+		{
+		}
+		"Metalness"
+		{
+		}
+		"Normal and Roughness"
+		{
+			"UVs" 0
+		}
+		"NPR"
+		{
+			"NPR Outline" 0
+			"NPR Rim Light" 1
+			"NPR Transmissive" 0
+		}
+		"Occlusion"
+		{
+		}
+		"Rendering"
+		{
+		}
+		"Self Illum"
+		{
+			"Fresnel Mask" 0
+			"UVs" 0
+		}
+		"Texture Coordinates"
+		{
+			"Scale" 0
+		}
+	}
+}

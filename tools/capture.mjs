@@ -181,6 +181,16 @@ const SHOTS = [
     ready: SHOT_READY,
   },
   { name: 'board-watch', file: '31-porter-at-the-board.png', query: '?shot=board-watch&hold=1800', ready: SHOT_READY },
+  // **The cause and its consequence in one frame.** The card out of the tin fills the rack (the
+  // state) and the porter's route gains the board stop (the behaviour). Run it after `card-taken`
+  // in the same browser so the save carries the find. `:1401`, `:1468`, `:1470`.
+  // The entity is placed in the ruined wing for this still: at its spawn it stands 1.8 m in front of
+  // this pose, sees the player and turns the frame into a caught frame. The card and the porter are
+  // the subject; the entity is not in this relationship.
+  { name: 'board-card', file: '49-board-card.png', query: '?shot=board-card&hold=430&place=-8,16', ready: SHOT_READY },
+  // The pit from its own lip: the shaft, the ladder and the sump floor below, with the sodium
+  // bulkhead and the plant's own parts. `:1455` the pit at the intake hall's level.
+  { name: 'pit-shaft', file: '50-pit-shaft.png', query: '?shot=pit-shaft', ready: SHOT_READY },
 ];
 
 const only = process.env.CIV_ONLY ? process.env.CIV_ONLY.split(',') : null;

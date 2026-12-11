@@ -61,7 +61,9 @@ export const SURFACE: Record<number, string> = {
   [MAT_LAMP]: 'cast-iron',
   [MAT_PUMP]: 'cast-iron',
   [MAT_FOUNDRY]: 'riveted-metal',
-  [MAT_RUINED]: 'industrial-concrete',
+  // The ruined wing's own render (`:1347` a ruin that still walks): soot over the same concrete
+  // maps, so the ruin is a surface of its own and not the intake hall's wall painted red.
+  [MAT_RUINED]: 'ruin-render',
   [MAT_SIGN]: 'institutional-furnishing',
   [MAT_MAP]: 'institutional-furnishing',
   [MAT_LAMP_SODIUM]: 'cast-iron',
@@ -88,6 +90,11 @@ export const SURFACES: string[] = [
   'entity',
   'pipe',
   'mechanical-assembly',
+  // The ruin's broken slab and the pit's wet iron, which are drawn over brushes the core gives a
+  // shared material: a surface is still its own `.vmat` (`:310`-`:312`).
+  'ruin-floor',
+  'pit-iron',
+  'pit-wet',
 ];
 
 /// What a district's light gives: the panel colour, the light colour, its power and its reach.
@@ -644,6 +651,107 @@ const MAP_DRAW: Record<string, () => THREE.Texture> = {
   // **The shadow of a body, from the body's shape.** A round glow on a wall reads as a smudge on
   // the paint; this is a head, shoulders, a narrow waist and two legs, drawn dark with a soft edge,
   // so what a room shows is the shadow of someone standing between the light and the wall.
+  // **A fire's mark.** Soot thrown up a wall, darkest at the centre and feathered at the edge, with
+  // streaks where the heat ran: a wall that burned, not a wall with a dark shape on it.
+  scorch: () =>
+    paint(160, 269, (c, s, r) => {
+      c.clearRect(0, 0, s, s);
+      const g = c.createRadialGradient(s * 0.5, s * 0.62, s * 0.04, s * 0.5, s * 0.58, s * 0.5);
+      g.addColorStop(0, 'rgba(8,9,10,0.92)');
+      g.addColorStop(0.45, 'rgba(12,13,14,0.6)');
+      g.addColorStop(1, 'rgba(16,17,18,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, s, s);
+      // The streaks: soot is carried upward and left where the draw was.
+      for (let i = 0; i < 26; i++) {
+        const x = s * (0.2 + r() * 0.6);
+        const h = s * (0.1 + r() * 0.42);
+        c.fillStyle = `rgba(9,10,11,${0.05 + r() * 0.14})`;
+        c.fillRect(x, s * 0.5 - h, 1 + r() * 3, h);
+      }
+    }),
+
+  // **Water that dried and came back.** A tide line with a dark wet band below it and a pale salt
+  // rim above, because a cellar wall records where the water stood.
+  wet: () =>
+    paint(128, 271, (c, s, r) => {
+      c.clearRect(0, 0, s, s);
+      const g = c.createLinearGradient(0, s, 0, 0);
+      g.addColorStop(0, 'rgba(9,12,13,0.8)');
+      g.addColorStop(0.55, 'rgba(12,15,16,0.42)');
+      g.addColorStop(0.72, 'rgba(196,200,196,0.16)');
+      g.addColorStop(1, 'rgba(18,20,21,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, s, s);
+      for (let i = 0; i < 30; i++) {
+        c.fillStyle = `rgba(8,11,12,${0.08 + r() * 0.2})`;
+        c.fillRect(r() * s, s * (0.5 + r() * 0.5), 2 + r() * 12, 1 + r() * 4);
+      }
+    }),
+
+  // **A circle with a bar through it.** A place is closed. A shape and no word (`:1584`).
+  bars: () =>
+    paint(128, 273, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.strokeStyle = 'rgba(238,120,96,0.85)';
+      c.lineWidth = 9;
+      c.beginPath();
+      c.arc(s * 0.5, s * 0.5, s * 0.36, 0, Math.PI * 2);
+      c.stroke();
+      c.lineWidth = 11;
+      c.beginPath();
+      c.moveTo(s * 0.26, s * 0.74);
+      c.lineTo(s * 0.74, s * 0.26);
+      c.stroke();
+      // Paint on a working wall is worn through.
+      for (let i = 0; i < 24; i++) c.clearRect((i * 43) % s, (i * 71) % s, 4, 4);
+    }),
+
+  // **A pointer with no number on it.** A chevron and a tail: the way through, in paint.
+  arrow: () =>
+    paint(96, 277, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.fillStyle = 'rgba(232,227,212,0.8)';
+      c.beginPath();
+      c.moveTo(s * 0.12, s * 0.42);
+      c.lineTo(s * 0.58, s * 0.42);
+      c.lineTo(s * 0.58, s * 0.24);
+      c.lineTo(s * 0.9, s * 0.5);
+      c.lineTo(s * 0.58, s * 0.76);
+      c.lineTo(s * 0.58, s * 0.58);
+      c.lineTo(s * 0.12, s * 0.58);
+      c.closePath();
+      c.fill();
+      for (let i = 0; i < 26; i++) c.clearRect((i * 37) % s, (i * 61) % s, 3, 3);
+    }),
+
+  // **A hand, pressed on the wall and stencilled.** Not a symbol and not a word: the mark a person
+  // leaves when they put a hand on wet paint and walk on.
+  hand: () =>
+    paint(128, 281, (c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.fillStyle = 'rgba(22,24,24,0.85)';
+      // Palm.
+      c.beginPath();
+      c.ellipse(s * 0.5, s * 0.66, s * 0.17, s * 0.15, 0, 0, Math.PI * 2);
+      c.fill();
+      // Four fingers and a thumb, splayed.
+      for (let i = 0; i < 4; i++) {
+        const x = s * (0.37 + i * 0.09);
+        c.save();
+        c.translate(x, s * 0.55);
+        c.rotate((i - 1.5) * 0.12);
+        c.fillRect(-s * 0.022, -s * 0.28, s * 0.044, s * 0.28);
+        c.restore();
+      }
+      c.save();
+      c.translate(s * 0.3, s * 0.68);
+      c.rotate(-0.8);
+      c.fillRect(-s * 0.02, -s * 0.16, s * 0.04, s * 0.16);
+      c.restore();
+      for (let i = 0; i < 18; i++) c.clearRect((i * 29) % s, (i * 47) % s, 2, 2);
+    }),
+
   silhouette: () =>
     paint(256, 3, (c, s) => {
       c.clearRect(0, 0, s, s);
@@ -999,6 +1107,85 @@ function fixtures(add: Adder): void {
   // Instrument panels: one inside the machine hall's west wall, one in the pump house.
   instrument(-6.97, 1.5, -7.2, Math.PI / 2, [0x8fe08a, 0x8fe08a, 0x1e2a1e, 0xe0a04a, 0x1e2a1e, 0xe0d05a]);
   instrument(-7.33, 1.5, -10.2, -Math.PI / 2, [0x8fe08a, 0xe0a04a, 0x1e2a1e, 0x8fe08a, 0xe0d05a, 0x1e2a1e]);
+
+  // **A caged emergency box**, the kind a ruin keeps because the power is not coming back: a red
+  // case on the wall, its lens behind bars, and the light it gives is its own. `:332` a district's
+  // light is the district's kind, so the ruin's red is a box and not a lamp shade.
+  const emergencyBox = (x: number, y: number, z: number, facing: number) => {
+    const g = new THREE.Group();
+    const case_ = new THREE.Mesh(boxGeometry(0.36, 0.46, 0.16, 0.5), housing);
+    g.add(case_);
+    const lens = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.22, 0.28),
+      new THREE.MeshBasicMaterial({ color: 0xff3a22 }),
+    );
+    lens.position.set(0, 0.01, 0.085);
+    g.add(lens);
+    for (const dx of [-0.075, 0, 0.075]) {
+      const bar = new THREE.Mesh(boxGeometry(0.014, 0.34, 0.014, 0.5), cage);
+      bar.position.set(dx, 0.01, 0.1);
+      g.add(bar);
+    }
+    for (const dy of [-0.14, 0.14]) {
+      const bar = new THREE.Mesh(boxGeometry(0.24, 0.014, 0.014, 0.5), cage);
+      bar.position.set(0, dy, 0.1);
+      g.add(bar);
+    }
+    const light = new THREE.PointLight(0xff3a22, 0.8, 3.2, 2);
+    light.position.set(0, 0, 0.22);
+    g.add(light);
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: map('glow'),
+        color: 0xff5a3a,
+        transparent: true,
+        opacity: 0.3,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    glow.scale.setScalar(0.5);
+    glow.position.set(0, 0.01, 0.18);
+    g.add(glow);
+    g.position.set(x, y, z);
+    g.rotation.y = facing;
+    add(g);
+  };
+  // Two of them, one each side of the ruin's broken way in, so the room is the red room.
+  emergencyBox(-5.66, 2.15, 15.2, Math.PI / 2);
+  emergencyBox(-4.62, 2.15, 22.66, Math.PI);
+
+  // **A sodium bulkhead with its guard**, under the pit's sodium lamp: a body, a wire hoop and a
+  // gutter lip. The lamp brush gives the light; this is the fitting the light comes out of.
+  const sodiumGuard = (x: number, y: number, z: number, facing: number) => {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(boxGeometry(0.54, 0.26, 0.24, 0.5), housing);
+    g.add(body);
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.44, 0.16),
+      new THREE.MeshBasicMaterial({ color: 0xffc76b }),
+    );
+    face.position.set(0, -0.02, 0.125);
+    face.rotation.x = -0.35;
+    g.add(face);
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 4, 16), cage);
+    hoop.rotation.x = Math.PI / 2;
+    hoop.position.set(0, -0.16, 0.02);
+    g.add(hoop);
+    for (const dx of [-0.24, 0.24]) {
+      const bracket = new THREE.Mesh(boxGeometry(0.04, 0.08, 0.3, 0.5), cage);
+      bracket.position.set(dx, 0.06, -0.12);
+      g.add(bracket);
+    }
+    const gutter = new THREE.Mesh(boxGeometry(0.56, 0.03, 0.1, 0.5), cage);
+    gutter.position.set(0, -0.14, 0.16);
+    gutter.rotation.x = 0.3;
+    g.add(gutter);
+    g.position.set(x, y, z);
+    g.rotation.y = facing;
+    add(g);
+  };
+  sodiumGuard(-20.96, -0.62, -9.0, 0);
 }
 
 /// Mechanical assemblies the facility is made of, at the places a still stands: a ceiling pipe run
@@ -1244,6 +1431,282 @@ function markings(recs: BrushRec[], add: Adder): void {
   add(ring);
 }
 
+/// **The ruin and the pit, brought up to the intake hall's level.** `:1455` complete visual
+/// production, and these were the two spaces the hole was in: they had a brush, a lamp colour and
+/// nothing that a still could read. Five things, the same five the hall has: a surface of its own
+/// (`ruin-render`, `ruin-floor`, `pit-iron`, `pit-wet`), a fitting of its light's own kind, machine
+/// parts that read by function, marks that are shapes and not words, and air where the light falls.
+/// Nothing here collides: every part is drawn beside a brush, never instead of one, so the route
+/// the tally is reached by is the route the core already walks (`:1347`).
+function ruinAndPit(recs: BrushRec[], add: Adder): void {
+  const ruinFloor = vmatSurface('ruin-floor');
+  const pitIron = vmatSurface('pit-iron');
+  const pitWet = vmatSurface('pit-wet');
+  const iron = vmatSurface('cast-iron');
+  const plate = vmatSurface('riveted-metal');
+  const pipeMat = vmatSurface('pipe');
+
+  const mark = (name: string, opacity: number) =>
+    new THREE.MeshBasicMaterial({
+      map: map(name),
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+    });
+  const scorch = mark('scorch', 0.65);
+  const wet = mark('wet', 0.45);
+  const barred = mark('bars', 0.8);
+  const handMark = mark('hand', 0.75);
+  const arrowMark = mark('arrow', 0.7);
+  const hazard = new THREE.MeshBasicMaterial({
+    map: map('chevron'),
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
+
+  /// A quad standing on a wall face at `at`, `yaw` radians about the world's up.
+  const panel = (w: number, h: number, m: THREE.Material, x: number, y: number, z: number, yaw: number) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.position.set(x, y, z);
+    p.rotation.y = yaw;
+    add(p);
+  };
+  /// A quad lying on a floor, turned by `turn` radians about the world's up.
+  const flat = (w: number, h: number, m: THREE.Material, x: number, y: number, z: number, turn = 0) => {
+    const g = new THREE.Group();
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.rotation.x = -Math.PI / 2;
+    g.add(p);
+    g.position.set(x, y, z);
+    g.rotation.y = turn;
+    add(g);
+  };
+
+  const inPit = (x: number, z: number) => x > -25.4 && x < -16.6 && z > -13.4 && z < -4.6;
+  const inRuin = (x: number, z: number) => x > -6.4 && x < 6.4 && z > 11.6 && z < 23.4;
+
+  // ---- The surfaces ----------------------------------------------------------------
+  // The pit is a wet iron box: every tall brush in it wears a 1.3 m plate skirt on the face that
+  // looks into the room, with the water line above the skirt. The ruin's own walls take their
+  // `ruin-render` from the material the core gives them; this pass adds its floor, which the core
+  // gives the shared concrete, and the stains that floor has.
+  for (const b of recs) {
+    if (b.kind !== 0) continue;
+    const sx = b.max[0] - b.min[0];
+    const sy = b.max[1] - b.min[1];
+    const sz = b.max[2] - b.min[2];
+    const cx = (b.min[0] + b.max[0]) * 0.5;
+    const cz = (b.min[2] + b.max[2]) * 0.5;
+
+    if (inPit(cx, cz) && sy >= 2.0 && Math.min(sx, sz) <= 0.7) {
+      const alongX = sx >= sz;
+      const run = alongX ? sx : sz;
+      const side = alongX ? (cz > -9 ? -1 : 1) : cx > -21 ? -1 : 1;
+      const face = alongX ? (side < 0 ? b.min[2] : b.max[2]) : side < 0 ? b.min[0] : b.max[0];
+      const yaw = alongX ? (side < 0 ? Math.PI : 0) : side > 0 ? Math.PI / 2 : -Math.PI / 2;
+      const at = face + side * 0.014;
+      panel(
+        run - 0.4,
+        1.3,
+        pitIron,
+        alongX ? cx : at,
+        b.min[1] + 0.65,
+        alongX ? at : cz,
+        yaw,
+      );
+      panel(
+        run - 0.4,
+        0.9,
+        wet,
+        alongX ? cx : at + side * 0.002,
+        b.min[1] + 1.95,
+        alongX ? at + side * 0.002 : cz,
+        yaw,
+      );
+    }
+
+    // A floor inside either space, laid with the space's own slab.
+    if (sy <= 0.4 && Math.min(sx, sz) >= 3.0 && b.min[1] < 0.1) {
+      // The skin runs to the wall's foot: an inset skin leaves a seam of the old surface round the
+      // room, and a floor with a border is a floor with a mat on it.
+      if (inPit(cx, cz) && b.min[1] <= -3.0) {
+        flat(sx - 0.06, sz - 0.06, pitWet, cx, b.max[1] + 0.008, cz);
+      } else if (inRuin(cx, cz) && b.max[1] <= 0.05) {
+        flat(sx - 0.06, sz - 0.06, ruinFloor, cx, b.max[1] + 0.008, cz);
+      }
+    }
+  }
+
+  // ---- Machine parts that read by function -------------------------------------------
+  // The pit's risers get flanges and a valve wheel: a pipe is a pipe because it is bolted and can
+  // be shut off, and the wheel is what a hand turns.
+  const flange = (x: number, y: number, z: number) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 14), plate);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(x, y, z);
+    add(ring);
+  };
+  for (const z of [-12.4, -11.6, -10.8]) {
+    for (const y of [-3.0, -1.6]) flange(-25.53, y, z);
+  }
+  // The valve sits on the pump's own rising stem, not on the wall run: measured 2026-12-10, the
+  // pit's structural column at (-20.6, -9.2) hid a wall valve from every place a body can stand.
+  const valve = new THREE.Group();
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 6, 18), iron);
+  wheel.rotation.x = Math.PI / 2;
+  valve.add(wheel);
+  for (let i = 0; i < 3; i++) {
+    const spoke = new THREE.Mesh(boxGeometry(0.44, 0.03, 0.03, 0.5), iron);
+    spoke.rotation.y = (i * Math.PI) / 3;
+    valve.add(spoke);
+  }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), plate);
+  valve.add(hub);
+  // On the top of the pump's discharge stub, which is where the stem comes out: the barrel's own
+  // top is at y -2.19 and a wheel at -2.5 would be inside the casting.
+  valve.position.set(-22.54, -1.26, -11.4);
+  add(valve);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 8), plate);
+  stem.position.set(-22.54, -1.62, -11.4);
+  add(stem);
+  for (const y of [-1.9, -1.36]) flange(-22.54, y, -11.4);
+
+  // A sump strainer: the plate the water goes through, so the pit has a floor that is working and
+  // not only a floor that is wet.
+  const strainer = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), plate);
+  strainer.rotation.x = -Math.PI / 2;
+  strainer.position.set(-21.4, -3.388, -9.6);
+  add(strainer);
+  for (let i = 0; i < 7; i++) {
+    const slot = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9, 0.035),
+      new THREE.MeshBasicMaterial({ color: 0x0a0d0e, transparent: true, opacity: 0.8, depthWrite: false }),
+    );
+    slot.rotation.x = -Math.PI / 2;
+    slot.position.set(-21.4, -3.385, -9.6 - 0.24 + i * 0.08);
+    add(slot);
+  }
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.03, 4, 22), iron);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(-21.4, -3.386, -9.6);
+  add(rim);
+
+  // The ruin's fallen gantry: a beam on rubble, the two things it fell between still bolted to it.
+  const beam = new THREE.Group();
+  const span = new THREE.Mesh(boxGeometry(3.6, 0.24, 0.3, 1), pipeMat);
+  span.position.y = 0.12;
+  beam.add(span);
+  for (const dx of [-1.5, 1.5]) {
+    const end = new THREE.Mesh(boxGeometry(0.26, 0.3, 0.34, 0.5), iron);
+    end.position.set(dx, 0.12, 0);
+    beam.add(end);
+  }
+  beam.position.set(-3.2, 0.3, 13.7);
+  beam.rotation.y = 0.28;
+  beam.rotation.z = 0.05;
+  add(beam);
+
+  // Rubble: no two pieces alike, because a box is a crate and rubble is what a wall leaves. It is
+  // the wall's own material — what fell is what stood — so it reads as broken render and not as
+  // dark iron pebbles on the floor.
+  const broken = vmatSurface('ruin-render');
+  const rubble = (x: number, z: number, size: number, seed: number, m: THREE.Material = broken) => {
+    const r = seeded(seed);
+    const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), m);
+    rock.scale.set(1 + r() * 0.5, 0.5 + r() * 0.6, 1 + r() * 0.6);
+    rock.rotation.set(r() * 1.2, r() * Math.PI * 2, r() * 1.2);
+    rock.position.set(x, size * 0.42, z);
+    add(rock);
+  };
+  // The beam's bed, then the drift at the ruin's west wall and the fall by the south.
+  rubble(-4.5, 13.5, 0.48, 11);
+  rubble(-3.9, 14.1, 0.36, 12);
+  rubble(-2.2, 13.4, 0.42, 13);
+  rubble(-1.6, 14.0, 0.3, 14);
+  rubble(-5.3, 18.4, 0.46, 15);
+  rubble(-5.0, 19.0, 0.34, 16);
+  rubble(-5.35, 20.2, 0.4, 17);
+  rubble(-4.3, 22.3, 0.36, 18);
+  rubble(-1.2, 22.5, 0.44, 19);
+  rubble(1.1, 22.2, 0.32, 20);
+  // A few pieces of the fallen gantry among the wall: iron, and smaller, because a beam breaks.
+  rubble(-2.9, 14.6, 0.2, 21, iron);
+  rubble(-4.0, 13.0, 0.17, 22, pipeMat);
+  rubble(-5.6, 17.6, 0.19, 23, iron);
+
+  // **The roof that fell in.** The shaft over the ruin is a light well, and it is drawn with a
+  // buckled lip and two torn stubs of the run that used to cross it, so the hole reads as a
+  // collapse and not as a black rectangle in the ceiling (`:1347`).
+  const lip = new THREE.Group();
+  for (const [w, d, x, z] of [
+    [4.4, 0.16, -1.0, 16.92],
+    [4.4, 0.16, -1.0, 20.58],
+    [0.16, 3.8, -3.08, 18.75],
+    [0.16, 3.8, 1.08, 18.75],
+  ] as const) {
+    const bar = new THREE.Mesh(boxGeometry(w, 0.14, d, 0.5), plate);
+    bar.position.set(x, 3.28, z);
+    bar.rotation.z = 0.03;
+    lip.add(bar);
+  }
+  add(lip);
+  for (const [x, z, yaw] of [
+    [-3.3, 18.2, 0.2],
+    [1.3, 19.4, -0.35],
+  ] as const) {
+    const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.7, 10), pipeMat);
+    stub.position.set(x, 2.95, z);
+    stub.rotation.z = yaw;
+    add(stub);
+  }
+
+  // A buckled rail: three lengths of it, each on a different line, because a rail that is straight
+  // is a rail that is in use.
+  for (const [z, turn] of [
+    [16.7, 0.06],
+    [17.5, -0.14],
+    [18.2, 0.22],
+  ] as const) {
+    const rail = new THREE.Mesh(boxGeometry(1.3, 0.09, 0.08, 0.5), plate);
+    rail.position.set(-1.6, 0.06, z as number);
+    rail.rotation.y = turn;
+    add(rail);
+  }
+
+  // ---- Marks that are shapes, not words ----------------------------------------------
+  // A hand pressed on the partition, the way through marked on the floor, a place shut and barred,
+  // where the fire was, and where the water stood.
+  panel(0.42, 0.42, handMark, -3.4, 1.5, 15.78, Math.PI);
+  panel(0.42, 0.42, handMark, -2.6, 1.32, 15.78, Math.PI);
+  flat(1.1, 0.5, arrowMark, 1.4, 0.014, 14.2, -Math.PI / 2);
+  panel(0.9, 0.9, barred, -5.684, 1.55, 21.0, Math.PI / 2);
+  panel(1.8, 1.8, scorch, -5.682, 1.8, 18.2, Math.PI / 2);
+  panel(1.7, 1.7, scorch, 1.4, 1.7, 22.68, Math.PI);
+  panel(0.9, 0.9, barred, 5.684, 1.6, 16.9, -Math.PI / 2);
+  flat(2.6, 1.6, wet, -4.2, 0.014, 17.2, 0.2);
+  flat(2.2, 1.2, wet, 2.0, 0.014, 21.0, -0.5);
+  flat(1.0, 0.32, hazard, 3.4, 0.014, 18.7, Math.PI / 2);
+  flat(0.9, 0.9, scorch, -1.0, 0.014, 20.6, 0.4);
+
+  // The pit: hazard paint round the sump, and the water line where it stands.
+  for (const [w, d, x, z, turn] of [
+    [1.8, 0.3, -21.4, -8.7, 0],
+    [1.8, 0.3, -21.4, -10.5, 0],
+    [0.3, 2.1, -22.3, -9.6, 0],
+    [0.3, 2.1, -20.5, -9.6, 0],
+  ] as const) {
+    flat(w as number, d as number, hazard, x as number, -3.386, z as number, turn as number);
+  }
+  flat(3.4, 2.0, wet, -22.6, -3.386, -6.4, 0.1);
+  panel(0.9, 0.9, barred, -18.684, -1.7, -8.2, -Math.PI / 2);
+}
+
 /// Everything this file draws that is not a brush: the wall runs, the paint, the fixtures, the
 /// facility's machines and the markings. Called once per world build, so a rebuild (a card leaving
 /// a tin) redraws it too.
@@ -1254,6 +1717,7 @@ export function buildDetail(recs: BrushRec[], add: Adder): void {
   props(add);
   plantProps(add);
   markings(recs, add);
+  ruinAndPit(recs, add);
 }
 
 // ---- Machines ------------------------------------------------------------------------------
@@ -1697,7 +2161,9 @@ export function makeLampFixture(
   // **Dust in the beam, and only in the beam** (`civilians_game_contract.md:1221`). The particles
   // are born inside the cone and die at its foot, so a lamp is a volume with air moving in it and
   // not a coloured wedge. The room's own float is `makeDust`; this is the part the light catches.
-  const moteCount = kind === 'cool' ? 130 : kind === 'red' ? 18 : 96;
+  // The ruin's red guards are small and few, so each one carries enough motes for a still of the
+  // ruin to show air in its beam and not a bare bulb (`:1221` the light catches the air).
+  const moteCount = kind === 'cool' ? 130 : kind === 'red' ? 40 : 96;
   const motePos = new Float32Array(moteCount * 3);
   const moteDrift = new Float32Array(moteCount * 3);
   const mr = seeded(90210 + Math.round(Math.abs(centre.x) * 31 + Math.abs(centre.z) * 17));
