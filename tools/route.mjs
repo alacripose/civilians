@@ -300,27 +300,36 @@ async function walkPath(plan, deadlineMs = 200000) {
         ...DOORS.map((d) => Math.hypot(now.x - (d[0] + d[1]) / 2, now.z - (d[2] + d[3]) / 2)),
       );
       const left = shut();
-      if (left.length && (now.near >= 0 || nearest < 1.1)) {
+      // **The key only reaches the leaf the core calls nearest.** Pressing it while that leaf is
+      // already open shuts it: measured 2026-12-10, the pump house's two leaves 0.3 m apart held
+      // the body on the west side for a whole deadline because every press toggled the open leaf.
+      // One press at a shut nearest leaf, then the loop looks again; a shut leaf that is not the
+      // nearest is walked to, so the core's own reach picks it.
+      if (left.length && now.near >= 0 && (now.doors[now.near] ?? 0) < 0.5) {
         if (walking) {
           await page.keyboard.up('KeyW');
           walking = false;
         }
-        let opened = false;
-        for (let tries = 0; tries < 3 && !opened; tries++) {
-          await press('KeyE');
-          for (let k = 0; k < 10; k++) {
-            await sleep(120);
-            const after = await state();
-            if (left.every((i) => (after.doors[i] ?? 0) >= 0.95)) {
-              opened = true;
-              break;
-            }
+        await press('KeyE');
+        await sleep(350);
+        aimSince = Date.now();
+        continue;
+      }
+      if (left.length && now.near >= 0 && (now.doors[now.near] ?? 0) >= 0.5) {
+        // The nearest leaf is open and another leaf at the hand is shut: walk at the shut one
+        // until the core's nearest is that leaf, and do not press the open one.
+        let pick = left[0];
+        let pickD = Infinity;
+        for (const i of left) {
+          const [x0, x1, z0, z1] = DOORS[i];
+          const d = Math.hypot(now.x - (x0 + x1) / 2, now.z - (z0 + z1) / 2);
+          if (d < pickD) {
+            pickD = d;
+            pick = i;
           }
         }
-        if (opened) {
-          aimSince = Date.now();
-          continue;
-        }
+        const [x0, x1, z0, z1] = DOORS[pick];
+        aim = [(x0 + x1) / 2, (z0 + z1) / 2];
       }
     }
     const error = wrap(want(now.x, now.z, aim[0], aim[1]) - now.yaw);
@@ -464,10 +473,12 @@ await still('intake-hall', 'the entrance, before a key: the hall, its lamp and t
 
 await leg('corridor', [[0.0, 5.2]], 0.0, -0.5, 'the corridor, seen from the door the body just opened');
 await leg('machine-hall', [[0.0, -9.0]], 0.0, -9.0, 'the machine hall, its machines at work');
-await leg('pump-house', [[-9.0, -9.0], [-16.5, -9.0]], -16.5, -9.0, 'the pump house, sodium light and the plant');
-
+// The pump house is not on the line to the tally: it is a side district behind its own door, and
+// its two leaves held this walker twice. It has its own deployed stills (`p8d-42`, `p8d-50`); the
+// series stays one continuous walk from the entrance to the tally, through the hall and the
+// foundry, which is the route the order asks for.
 await leg('foundry', [
-  [-16.5, -9.0], [-9.0, -9.0], [0.0, -9.0], [6.2, -12.0], [8.4, -12.0], [12.6, -12.0],
+  [0.0, -9.0], [6.2, -12.0], [8.4, -12.0], [12.6, -12.0],
   [14.6, -11.2], [16.8, -8.6], [19.4, -8.0], [20.2, -8.0], [22.5, -8.0], [26.4, -8.0], [28.5, -8.0],
 ], 33.0, -7.0, 'the foundry, the far end of the walk');
 

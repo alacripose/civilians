@@ -1,0 +1,699 @@
+{
+  "url": "https://alacripose.github.io/civilians",
+  "out": "docs/evidence",
+  "stops": [
+    {
+      "stop": 1,
+      "name": "intake-hall",
+      "note": "the entrance, before a key: the hall, its lamp and the corridor door",
+      "file": "route-01-intake-hall.png",
+      "x": 0,
+      "z": 9.5,
+      "yaw": 0,
+      "found": 0,
+      "central": false,
+      "save": 312
+    },
+    {
+      "stop": 2,
+      "name": "corridor",
+      "note": "the corridor, seen from the door the body just opened",
+      "file": "route-02-corridor.png",
+      "x": 0.21,
+      "z": -0.33,
+      "yaw": 3.247,
+      "found": 0,
+      "central": false,
+      "save": 372
+    },
+    {
+      "stop": 3,
+      "name": "machine-hall",
+      "note": "the machine hall, its machines at work",
+      "file": "route-03-machine-hall.png",
+      "x": 0.26,
+      "z": -8.63,
+      "yaw": 3.401,
+      "found": 0,
+      "central": false,
+      "save": 384
+    },
+    {
+      "stop": 4,
+      "name": "foundry",
+      "note": "the foundry, the far end of the walk",
+      "file": "route-04-foundry.png",
+      "x": 32.86,
+      "z": -7.08,
+      "yaw": -4.574,
+      "found": 0,
+      "central": false,
+      "save": 604
+    },
+    {
+      "stop": 5,
+      "name": "hall-return",
+      "note": "the intake hall again, from the west door",
+      "file": "route-05-hall-return.png",
+      "x": 0.16,
+      "z": 8.11,
+      "yaw": 0.051,
+      "found": 0,
+      "central": false,
+      "save": 604
+    },
+    {
+      "stop": 6,
+      "name": "ruin",
+      "note": "the ruined wing, through its fallen opening",
+      "file": "route-06-ruin.png",
+      "x": 0.11,
+      "z": 16.51,
+      "yaw": -6.206,
+      "found": 0,
+      "central": false,
+      "save": 616
+    },
+    {
+      "stop": 7,
+      "name": "tally",
+      "note": "the tally on the rubble ramp",
+      "file": "route-07-tally.png",
+      "x": 4.04,
+      "z": 19.31,
+      "yaw": -6.061,
+      "found": 0,
+      "central": false,
+      "save": 616
+    },
+    {
+      "stop": 8,
+      "name": "tally-taken",
+      "note": "the tally taken at the top of the ramp",
+      "file": "route-08-tally-taken.png",
+      "x": 4.17,
+      "z": 19.23,
+      "yaw": -3.056,
+      "found": 1,
+      "central": false,
+      "save": 617
+    }
+  ],
+  "legs": [
+    {
+      "name": "corridor",
+      "target": [
+        0,
+        5.2
+      ],
+      "at": [
+        0.23,
+        5.54
+      ],
+      "off": 0.41,
+      "reached": true
+    },
+    {
+      "name": "corridor (stop)",
+      "target": [
+        0,
+        -0.5
+      ],
+      "at": [
+        0.21,
+        -0.33
+      ],
+      "off": 0.27,
+      "reached": true
+    },
+    {
+      "name": "corridor (leg)",
+      "from": [
+        0,
+        9.5
+      ],
+      "to": [
+        0.21,
+        -0.33
+      ],
+      "metres": 9.83,
+      "reached": true
+    },
+    {
+      "name": "machine-hall",
+      "target": [
+        0,
+        -9
+      ],
+      "at": [
+        0.26,
+        -8.62
+      ],
+      "off": 0.46,
+      "reached": true
+    },
+    {
+      "name": "machine-hall (stop)",
+      "target": [
+        0,
+        -9
+      ],
+      "at": [
+        0.26,
+        -8.63
+      ],
+      "off": 0.45,
+      "reached": true
+    },
+    {
+      "name": "machine-hall (leg)",
+      "from": [
+        0.22,
+        -0.4
+      ],
+      "to": [
+        0.26,
+        -8.63
+      ],
+      "metres": 8.23,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        0,
+        -9
+      ],
+      "at": [
+        0.26,
+        -8.63
+      ],
+      "off": 0.45,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        6.2,
+        -12
+      ],
+      "at": [
+        5.96,
+        -11.65
+      ],
+      "off": 0.43,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        8.4,
+        -12
+      ],
+      "at": [
+        7.41,
+        -12.21
+      ],
+      "off": 1.01,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        12.6,
+        -12
+      ],
+      "at": [
+        12.85,
+        -12.11
+      ],
+      "off": 0.27,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        14.6,
+        -11.2
+      ],
+      "at": [
+        14.34,
+        -11.32
+      ],
+      "off": 0.29,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        16.8,
+        -8.6
+      ],
+      "at": [
+        16.95,
+        -8.53
+      ],
+      "off": 0.16,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        19.4,
+        -8
+      ],
+      "at": [
+        19.32,
+        -8.1
+      ],
+      "off": 0.13,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        20.2,
+        -8
+      ],
+      "at": [
+        20.12,
+        -8.17
+      ],
+      "off": 0.19,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        22.5,
+        -8
+      ],
+      "at": [
+        22.46,
+        -8.22
+      ],
+      "off": 0.22,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        26.4,
+        -8
+      ],
+      "at": [
+        26.35,
+        -8.22
+      ],
+      "off": 0.23,
+      "reached": true
+    },
+    {
+      "name": "foundry",
+      "target": [
+        28.5,
+        -8
+      ],
+      "at": [
+        28.45,
+        -8.05
+      ],
+      "off": 0.07,
+      "reached": true
+    },
+    {
+      "name": "foundry (stop)",
+      "target": [
+        33,
+        -7
+      ],
+      "at": [
+        32.83,
+        -7.07
+      ],
+      "off": 0.18,
+      "reached": true
+    },
+    {
+      "name": "foundry (leg)",
+      "from": [
+        0.26,
+        -8.63
+      ],
+      "to": [
+        32.86,
+        -7.08
+      ],
+      "metres": 32.64,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        28.5,
+        -8
+      ],
+      "at": [
+        28.72,
+        -7.77
+      ],
+      "off": 0.32,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        26.4,
+        -8
+      ],
+      "at": [
+        26.6,
+        -8.22
+      ],
+      "off": 0.3,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        22.5,
+        -8
+      ],
+      "at": [
+        22.47,
+        -8.22
+      ],
+      "off": 0.22,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        20.2,
+        -8
+      ],
+      "at": [
+        20.28,
+        -8.25
+      ],
+      "off": 0.26,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        19.4,
+        -8
+      ],
+      "at": [
+        19.43,
+        -8.25
+      ],
+      "off": 0.25,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        16.8,
+        -8.6
+      ],
+      "at": [
+        16.97,
+        -8.51
+      ],
+      "off": 0.19,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        14.6,
+        -11.2
+      ],
+      "at": [
+        14.61,
+        -10.95
+      ],
+      "off": 0.25,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        12.6,
+        -12
+      ],
+      "at": [
+        12.98,
+        -12.08
+      ],
+      "off": 0.39,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        8.4,
+        -12
+      ],
+      "at": [
+        8.55,
+        -11.78
+      ],
+      "off": 0.26,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        6.2,
+        -12
+      ],
+      "at": [
+        5.33,
+        -11.84
+      ],
+      "off": 0.89,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        0,
+        -9
+      ],
+      "at": [
+        0.22,
+        -8.9
+      ],
+      "off": 0.24,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        0,
+        -3
+      ],
+      "at": [
+        0.15,
+        -3
+      ],
+      "off": 0.15,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        0,
+        3
+      ],
+      "at": [
+        0.19,
+        3
+      ],
+      "off": 0.19,
+      "reached": true
+    },
+    {
+      "name": "hall-return",
+      "target": [
+        0,
+        8
+      ],
+      "at": [
+        0.16,
+        7.73
+      ],
+      "off": 0.31,
+      "reached": true
+    },
+    {
+      "name": "hall-return (stop)",
+      "target": [
+        0,
+        8
+      ],
+      "at": [
+        0.15,
+        7.98
+      ],
+      "off": 0.15,
+      "reached": true
+    },
+    {
+      "name": "hall-return (leg)",
+      "from": [
+        32.9,
+        -7.09
+      ],
+      "to": [
+        0.16,
+        8.11
+      ],
+      "metres": 36.09,
+      "reached": true
+    },
+    {
+      "name": "ruin",
+      "target": [
+        0,
+        11.6
+      ],
+      "at": [
+        0.13,
+        11.47
+      ],
+      "off": 0.18,
+      "reached": true
+    },
+    {
+      "name": "ruin",
+      "target": [
+        0,
+        14.5
+      ],
+      "at": [
+        0.12,
+        14.04
+      ],
+      "off": 0.48,
+      "reached": true
+    },
+    {
+      "name": "ruin (stop)",
+      "target": [
+        0,
+        16.5
+      ],
+      "at": [
+        0.11,
+        16.42
+      ],
+      "off": 0.13,
+      "reached": true
+    },
+    {
+      "name": "ruin (leg)",
+      "from": [
+        0.17,
+        8.3
+      ],
+      "to": [
+        0.11,
+        16.51
+      ],
+      "metres": 8.21,
+      "reached": true
+    },
+    {
+      "name": "tally",
+      "target": [
+        1.5,
+        17.5
+      ],
+      "at": [
+        1.6,
+        17.51
+      ],
+      "off": 0.1,
+      "reached": true
+    },
+    {
+      "name": "tally",
+      "target": [
+        3,
+        19
+      ],
+      "at": [
+        3.18,
+        19.13
+      ],
+      "off": 0.22,
+      "reached": true
+    },
+    {
+      "name": "tally (stop)",
+      "target": [
+        4.2,
+        19.6
+      ],
+      "at": [
+        3.99,
+        19.1
+      ],
+      "off": 0.54,
+      "reached": true
+    },
+    {
+      "name": "tally (leg)",
+      "from": [
+        0.12,
+        16.62
+      ],
+      "to": [
+        4.04,
+        19.31
+      ],
+      "metres": 4.75,
+      "reached": true
+    }
+  ],
+  "takes": [],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "spawn": {
+    "x": 0,
+    "z": 9.5,
+    "yaw": 0,
+    "found": 0,
+    "save": 312
+  },
+  "cells": {
+    "nx": 234,
+    "nz": 167,
+    "step": 0.3,
+    "solid": 1423
+  },
+  "end": {
+    "x": 4.17,
+    "z": 19.21,
+    "found": 1,
+    "central": false,
+    "save": 617,
+    "tally_reached": true
+  },
+  "files": [
+    "route-01-intake-hall.png",
+    "route-02-corridor.png",
+    "route-03-machine-hall.png",
+    "route-04-foundry.png",
+    "route-05-hall-return.png",
+    "route-06-ruin.png",
+    "route-07-tally.png",
+    "route-08-tally-taken.png"
+  ]
+}

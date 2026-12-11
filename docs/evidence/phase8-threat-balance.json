@@ -1,0 +1,264 @@
+{
+  "url": "https://alacripose.github.io/civilians",
+  "tool": "tools/threat.mjs",
+  "takes": {
+    "sight": {
+      "entity_start": [
+        0,
+        -15
+      ],
+      "player_stand": [
+        0.03,
+        -4.51
+      ],
+      "first_seen": {
+        "gap": 8.965,
+        "entity": [
+          0.001,
+          -13.794
+        ],
+        "player": [
+          0.031,
+          -4.829
+        ]
+      },
+      "last_unseen": {
+        "gap": 9.003,
+        "seen": false
+      },
+      "caught": {
+        "gap": 0.882,
+        "entity": [
+          0.028,
+          -5.711
+        ],
+        "player": [
+          0.031,
+          -4.829
+        ]
+      },
+      "seconds_from_first_sight_to_catch": 7.017,
+      "overlay_at_catch": "playing is-caught",
+      "outrun": {
+        "seconds": 2.5,
+        "gap_before": 0.882,
+        "gap_after": 8.292,
+        "metres_per_second": 2.964,
+        "caught_after": false,
+        "seen_after": true
+      },
+      "safe_lit_gap": 9.081,
+      "gap_after": 9.038,
+      "samples": 275
+    },
+    "light": {
+      "lamp_index_changed": [
+        0
+      ],
+      "lamp_before": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "lamp_off": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "lamp_on": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "near": [
+        0,
+        -1,
+        0,
+        9.76567554473877
+      ],
+      "seen_in_light": {
+        "gap": 4.108,
+        "seen": true
+      },
+      "seen_in_dark": {
+        "gap": 3.43,
+        "seen": false
+      },
+      "seen_with_light_back": {
+        "gap": 2.372,
+        "seen": true
+      }
+    },
+    "hide": {
+      "entity_start": [
+        -1.8,
+        10.6
+      ],
+      "seen_in_the_open": {
+        "gap": 2.605
+      },
+      "hidden_at": [
+        -6.84,
+        10.63
+      ],
+      "hide_spot": 1,
+      "crouched": true,
+      "seen_hidden": false,
+      "gap_hidden": 4.76
+    }
+  },
+  "rows": [
+    {
+      "quantity": "sight range, lit and in front",
+      "intended": "9 m",
+      "measured": "8.965 m"
+    },
+    {
+      "quantity": "distance at which a lit body is safe",
+      "intended": "9 m",
+      "measured": "9.081 m"
+    },
+    {
+      "quantity": "time from first sight to catch (standing still)",
+      "intended": "7.04 s",
+      "measured": "7.017 s"
+    },
+    {
+      "quantity": "catch distance",
+      "intended": "0.8999999761581421 m",
+      "measured": "0.882 m"
+    },
+    {
+      "quantity": "catch, what the player sees",
+      "intended": "the body at arm's length, the page frame closes in",
+      "measured": "body.is-caught; threat-caught.png"
+    },
+    {
+      "quantity": "move: the gap opens (player walk - entity walk)",
+      "intended": "3.167 m/s",
+      "measured": "2.964 m/s over 2.5 s"
+    },
+    {
+      "quantity": "take the light away, at 4 m",
+      "intended": "not seen, because the lamp is off",
+      "measured": "seen false at 3.43 m"
+    },
+    {
+      "quantity": "hide in the service stub, lit",
+      "intended": "not seen, because the place covers the body",
+      "measured": "spot 1, crouched true, seen false at 4.76 m"
+    }
+  ],
+  "stills": [
+    {
+      "file": "threat-caught.png",
+      "note": "the frame at the catch: the body at arm's length and the page's caught edge"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "verdict": "the run produced every row: sight, catch, safe distance, outrun, the switch and the hiding place",
+  "spawn": {
+    "x": 0,
+    "z": 9.5,
+    "yaw": 0,
+    "found": 0
+  },
+  "intended": {
+    "sight": 9,
+    "catch": 0.8999999761581421,
+    "speed": 1.149999976158142,
+    "walk": 4.317
+  }
+}

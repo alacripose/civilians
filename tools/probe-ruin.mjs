@@ -119,7 +119,10 @@ async function walkTo(x, z, deadline = 30000, tol = 0.35) {
   const began = Date.now();
   let stillSince = null;
   let stalled = false;
-  await page.keyboard.down('KeyW');
+  // Aim first and stop to turn: a 180-degree turn made while W is held walks the body the way it
+  // was facing, and the north-wall attempt spent its stand against the partition instead.
+  await aimAt(x, z);
+  let walking = false;
   try {
     while (Date.now() - began < deadline) {
       const s = await play();
@@ -127,7 +130,19 @@ async function walkTo(x, z, deadline = 30000, tol = 0.35) {
       const d = Math.hypot(s.x - x, s.z - z);
       if (d < tol) break;
       const err = wrap(Math.atan2(x - s.x, z - s.z) - s.yaw);
-      if (Math.abs(err) > 0.10) await turn(err);
+      if (Math.abs(err) > 0.10) {
+        if (walking) {
+          await page.keyboard.up('KeyW');
+          walking = false;
+        }
+        await turn(err);
+        await sleep(40);
+        continue;
+      }
+      if (!walking) {
+        await page.keyboard.down('KeyW');
+        walking = true;
+      }
       // **A stall is a body that holds W and does not move.** The nearest solid in the facing
       // direction says whether it is a wall (fine) or a body wedged on nothing (a fault).
       const ahead = await page.evaluate(
@@ -151,8 +166,10 @@ async function walkTo(x, z, deadline = 30000, tol = 0.35) {
         });
         // A wedge on nothing is freed by one step back and a new aim, and the attempt is recorded.
         await page.keyboard.up('KeyW');
+        walking = false;
         await press('KeyS', 400);
         await page.keyboard.down('KeyW');
+        walking = true;
         stillSince = null;
       } else if (moved > 0.08) {
         stillSince = null;
@@ -160,7 +177,7 @@ async function walkTo(x, z, deadline = 30000, tol = 0.35) {
       await sleep(60);
     }
   } finally {
-    await page.keyboard.up('KeyW');
+    if (walking) await page.keyboard.up('KeyW');
   }
   const s = await play();
   note(s);

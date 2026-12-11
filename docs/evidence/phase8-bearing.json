@@ -1,0 +1,182 @@
+{
+  "url": "https://alacripose.github.io/civilians",
+  "tool": "tools/bearing.mjs",
+  "source": "lamp_hum",
+  "reads": [
+    {
+      "pose": "hard-right",
+      "yaw": 0,
+      "side_expected": "right",
+      "lamp": {
+        "name": "lamp_hum",
+        "pan": 0.912,
+        "left": 0.00019,
+        "right": 0.00268
+      },
+      "db_left_over_right": -22.99,
+      "left_louder": false,
+      "right_louder": true,
+      "mix": {
+        "left": 0.02693,
+        "right": 0.0266
+      },
+      "authored": true,
+      "files": [
+        "vent",
+        "machine_porter",
+        "machine_fitter",
+        "machine_sweeper",
+        "entity_move",
+        "step_walk",
+        "step_crouch",
+        "door_shut",
+        "step_concrete",
+        "step_metal",
+        "step_grate",
+        "lamp_hum",
+        "machine_idle",
+        "ambient_foundry",
+        "ambient_pit",
+        "entity_presence"
+      ],
+      "shot": null
+    },
+    {
+      "pose": "hard-left",
+      "yaw": 3.141592653589793,
+      "side_expected": "left",
+      "lamp": {
+        "name": "lamp_hum",
+        "pan": -0.912,
+        "left": 0.00321,
+        "right": 0.00022
+      },
+      "db_left_over_right": 23.28,
+      "left_louder": true,
+      "right_louder": false,
+      "mix": {
+        "left": 0.02609,
+        "right": 0.02619
+      },
+      "authored": true,
+      "files": [
+        "vent",
+        "machine_porter",
+        "machine_fitter",
+        "machine_sweeper",
+        "entity_move",
+        "step_walk",
+        "step_crouch",
+        "door_shut",
+        "step_concrete",
+        "step_metal",
+        "step_grate",
+        "lamp_hum",
+        "machine_idle",
+        "ambient_foundry",
+        "ambient_pit",
+        "entity_presence"
+      ],
+      "shot": null
+    },
+    {
+      "pose": "quarter-right",
+      "yaw": -0.7853981633974483,
+      "side_expected": "right",
+      "lamp": {
+        "name": "lamp_hum",
+        "pan": 0.645,
+        "left": 0.00071,
+        "right": 0.00248
+      },
+      "db_left_over_right": -10.86,
+      "left_louder": false,
+      "right_louder": true,
+      "mix": {
+        "left": 0.0265,
+        "right": 0.02674
+      },
+      "authored": true,
+      "files": [
+        "vent",
+        "machine_porter",
+        "machine_fitter",
+        "machine_sweeper",
+        "entity_move",
+        "step_walk",
+        "step_crouch",
+        "door_shut",
+        "step_concrete",
+        "step_metal",
+        "step_grate",
+        "lamp_hum",
+        "machine_idle",
+        "ambient_foundry",
+        "ambient_pit",
+        "entity_presence"
+      ],
+      "shot": null
+    },
+    {
+      "pose": "quarter-left",
+      "yaw": 2.356194490192345,
+      "side_expected": "left",
+      "lamp": {
+        "name": "lamp_hum",
+        "pan": -0.645,
+        "left": 0.00306,
+        "right": 0.00088
+      },
+      "db_left_over_right": 10.82,
+      "left_louder": true,
+      "right_louder": false,
+      "mix": {
+        "left": 0.0265,
+        "right": 0.02655
+      },
+      "authored": true,
+      "files": [
+        "vent",
+        "machine_porter",
+        "machine_fitter",
+        "machine_sweeper",
+        "entity_move",
+        "step_walk",
+        "step_crouch",
+        "door_shut",
+        "step_concrete",
+        "step_metal",
+        "step_grate",
+        "lamp_hum",
+        "machine_idle",
+        "ambient_foundry",
+        "ambient_pit",
+        "entity_presence"
+      ],
+      "shot": null
+    }
+  ],
+  "stills": [
+    {
+      "file": "bearing-hard-right.png",
+      "note": "the machine hall lamp right of the view"
+    },
+    {
+      "file": "bearing-hard-left.png",
+      "note": "the machine hall lamp left of the view"
+    },
+    {
+      "file": "bearing-quarter-right.png",
+      "note": "the machine hall lamp right of the view"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [],
+  "verdict": "the same lamp is louder in the channel of the side it stands on, at all four bearings; no music or voice file is in the graph"
+}
