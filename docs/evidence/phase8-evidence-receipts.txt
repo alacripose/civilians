@@ -246,3 +246,34 @@
     "760fd6108b741d79032d4c8f78e1dc8ba1eb0b65c4603960e5e88c82bd8b9027b96644d1a5ff7bfaf76b6ed0fc99326c180143722be69f65fa92bfe54057dd04"
   ]
 }
+== docs/evidence/phase8-acceptance.md (corrected still names and final CI run)
+{
+  "held": true,
+  "refusal": null,
+  "path": "F:\\Documents\\civilians\\docs\\evidence\\phase8-acceptance.md",
+  "bytes": 14152,
+  "digest": "blake3:5260043c8b94fe4d5f2646f4a4a53dc74e0b03fe8fd5eb501031c926f85600ea",
+  "ticket": "T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "agents": {
+    "path": "F:/Documents/systems_orchestration_manager\\AGENTS.md",
+    "digest": "blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da"
+  },
+  "receipt": {
+    "proof": "{\"claim\":\"write|F:\\\\Documents\\\\civilians\\\\docs\\\\evidence\\\\phase8-acceptance.md|blake3:5260043c8b94fe4d5f2646f4a4a53dc74e0b03fe8fd5eb501031c926f85600ea|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians\",\"digest\":\"de4af2ee142df312e7a7766b5f82c985f8d3e6756cb04fba4aa437a5b7a2ef1d\",\"signers\":[\"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"],\"signatures\":[\"b7242254b576725eaf3ebdaffeb9ceb200e5996dea3fe3f2dac53c5e0c74532f575786199b85b405bc312ecf8b855ac9bf03c10e1193c77799301cc8252e250b\",\"67eeb104858138bc2dee7f85d570aa8f5b98a0c14acf81afd04c1aa9eec242af72830de5655a14263d848bcb13521f31372db957bfea7f1fc7d2d4576eb2cc06\"]}",
+    "claim": "write|F:\\Documents\\civilians\\docs\\evidence\\phase8-acceptance.md|blake3:5260043c8b94fe4d5f2646f4a4a53dc74e0b03fe8fd5eb501031c926f85600ea|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+    "verified": "de4af2ee142df312e7a7766b5f82c985f8d3e6756cb04fba4aa437a5b7a2ef1d signed by 2 distinct keys",
+    "signers": 2
+  }
+}
+{
+  "claim": "write|F:\\Documents\\civilians\\docs\\evidence\\phase8-acceptance.md|blake3:5260043c8b94fe4d5f2646f4a4a53dc74e0b03fe8fd5eb501031c926f85600ea|T-CIVILIANS-0071 agents=blake3:7f2f513357162261f99c2eabc9b556317545045d48f1af3ccd06f5edcd7974da@civilians",
+  "digest": "de4af2ee142df312e7a7766b5f82c985f8d3e6756cb04fba4aa437a5b7a2ef1d",
+  "signers": [
+    "948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6",
+    "accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591"
+  ],
+  "signatures": [
+    "b7242254b576725eaf3ebdaffeb9ceb200e5996dea3fe3f2dac53c5e0c74532f575786199b85b405bc312ecf8b855ac9bf03c10e1193c77799301cc8252e250b",
+    "67eeb104858138bc2dee7f85d570aa8f5b98a0c14acf81afd04c1aa9eec242af72830de5655a14263d848bcb13521f31372db957bfea7f1fc7d2d4576eb2cc06"
+  ]
+}

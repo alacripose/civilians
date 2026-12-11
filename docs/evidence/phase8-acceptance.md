@@ -2,9 +2,10 @@
 
 2026-12-10. Base: `https://alacripose.github.io/civilians/`.
 Code commits: `fab284c` (the ruin and the pit), `da87dab` (the source's side),
-`c128b01` (the threat's numbers and the caught state). CI `pages` run 48681272307 is
-green on `c128b01`. Every number below is from a run against the deployed build; the
-tools, the JSON and the stills are in `docs/evidence/`.
+`c128b01` (the threat's numbers and the caught state). The report itself is `339414e`.
+CI `pages` run 48685259780 is green on `339414e` (the earlier run 48681272307 is green
+on `c128b01`). Every number below is from a run against the deployed build; the tools,
+the JSON and the stills are in `docs/evidence/`.
 
 This is not a claim that the contract is complete. `What is still not done` at the end
 names the gaps.
@@ -197,7 +198,7 @@ the page does not ship (the favicon); there is no page exception. Exit code **0*
   save 620 bytes; a reload keeps found 4 → 4 and central true; the entity moved 2.80 m
   in 2 s. Log: `phase8-play-acceptance-deployed.log`.
 - `cargo test --release`: 10 + 3 + 78 = **91 passed**, 0 failed. `tsc --noEmit` 0;
-  `vite build` 0; the deployed CI build 0 (run 48681272307).
+  `vite build` 0; the deployed CI build 0 (run 48685259780 on `339414e`).
 - Receipts, from the devkit `prove-write` door, one per text file:
   `phase8-a-visuals-receipts.txt` (7 held), `phase8-b-bearing-receipts.txt` (2 held),
   `phase8-c-threat-receipts.txt` (9 held), and `phase8-evidence-receipts.txt` for this
@@ -224,7 +225,7 @@ the page does not ship (the favicon); there is no page exception. Exit code **0*
   present; the exit is the browser's 404 for a file the page does not ship, not a
   still that failed.
 - **`p8d-39-ruin-tally.png` does not show the tally.** The pose looks through the
-  fallen opening at the intake hall; the tally in the series is `route-08-tally.png`
-  and `route-09-tally-taken.png`.
+  fallen opening at the intake hall; the tally in the series is `route-07-tally.png`
+  and `route-08-tally-taken.png`.
 - The ruin walk covers 210 of 424 walkable 0.5 m cells; it is a walk of the named legs,
   not a sweep of every cell.
