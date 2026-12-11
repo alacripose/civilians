@@ -1,0 +1,126 @@
+{
+    "name":  "exit7",
+    "command":  "node -e \"process.exit(7)\"",
+    "env":  "",
+    "screen":  [
+                   1920,
+                   1080
+               ],
+    "attempts":  [
+                     {
+                         "attempt":  1,
+                         "pointer_before":  [
+                                                393,
+                                                437
+                                            ],
+                         "pointer_after":  [
+                                               233,
+                                               373
+                                           ],
+                         "pointer_equal":  false,
+                         "pointer_max_jump":  110.9,
+                         "disturbances":  1,
+                         "foreign_window_ids":  [
+                                                    12520840
+                                                ],
+                         "classifier":  "disturbed-by-owner",
+                         "clip_before":  "0,0,1920,1080",
+                         "clip_after":  "0,0,1920,1080",
+                         "clip_distinct":  [
+                                               "0,0,1920,1080"
+                                           ],
+                         "clip_changes":  0,
+                         "clip_stayed_full":  true,
+                         "clip_owner":  {
+                                            "hwnd":  12520840,
+                                            "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                            "pid":  26312,
+                                            "process":  "blender"
+                                        },
+                         "clip_owner_at_ms":  0,
+                         "clip_fault":  false,
+                         "foreground_start":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "foreground_after":  {
+                                                  "hwnd":  12520840,
+                                                  "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                  "pid":  26312,
+                                                  "process":  "blender"
+                                              },
+                         "samples":  [
+                                         {
+                                             "at_ms":  257,
+                                             "pointer":  [
+                                                             233,
+                                                             373
+                                                         ],
+                                             "clip":  "0,0,1920,1080",
+                                             "foreground":  {
+                                                                "hwnd":  12520840,
+                                                                "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                                                                "pid":  26312,
+                                                                "process":  "blender"
+                                                            }
+                                         }
+                                     ],
+                         "exit_code":  7,
+                         "exit_source":  "process",
+                         "log":  "docs/evidence/cursor-exit7.log",
+                         "log_error":  ""
+                     }
+                 ],
+    "chosen":  0,
+    "classifier":  "disturbed-by-owner",
+    "pointer_before":  [
+                           393,
+                           437
+                       ],
+    "pointer_after":  [
+                          233,
+                          373
+                      ],
+    "pointer_equal":  false,
+    "pointer_max_jump":  110.9,
+    "disturbances":  1,
+    "foreign_window_ids":  [
+                               12520840
+                           ],
+    "clip_before":  "0,0,1920,1080",
+    "clip_after":  "0,0,1920,1080",
+    "clip_distinct":  [
+                          "0,0,1920,1080"
+                      ],
+    "clip_changes":  0,
+    "clip_stayed_full":  true,
+    "clip_owner":  {
+                       "hwnd":  12520840,
+                       "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                       "pid":  26312,
+                       "process":  "blender"
+                   },
+    "clip_owner_at_ms":  0,
+    "clip_fault":  false,
+    "clip_fault_any":  false,
+    "foreground_start":  {
+                             "hwnd":  12520840,
+                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                             "pid":  26312,
+                             "process":  "blender"
+                         },
+    "foreground_after":  {
+                             "hwnd":  12520840,
+                             "title":  "* linda1 [C:\\Users\\ala\\Downloads\\linda1.blend] — Blender 5.4.0 Alpha",
+                             "pid":  26312,
+                             "process":  "blender"
+                         },
+    "our_window_id":  0,
+    "exit_code":  7,
+    "exit_source":  "process",
+    "log":  "docs/evidence/cursor-exit7.log",
+    "log_error":  "",
+    "restored_cursor":  false
+}

@@ -1,24 +1,20 @@
-﻿# Cursor and clip recorder for a run: one kept probe, not a one-line shell call.
+# Cursor and clip recorder: one kept probe, not a one-line shell call.
 #
-# A headed browser that clicks the canvas requests the pointer lock, and Windows then clips the
-# cursor to the page. This script samples GetCursorPos and GetClipCursor while a command runs, so
-# the run's own numbers say whether the pointer moved and whether the clip stayed the screen. It
-# also records the foreground window at each clip change, so a clip from another window is named
-# and not blamed on the run.
+# It never moves the pointer. It samples GetCursorPos, GetClipCursor and the foreground window at
+# the start, at the end and every second while a command runs. It runs up to five short attempts
+# and keeps the first undisturbed one. A disturbed attempt is named disturbed-by-owner; it is not
+# a failure. A clip change is owned by the foreground window at the change; a change from our own
+# window or from no window is a fault.
 #
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/cursor-clip.ps1 `
-#     -Name capture-audio-headless -Command "node tools/capture.mjs" `
-#     -Env "CIV_AUDIO=1;CIV_URL=http://127.0.0.1:4173;CIV_AUDIO_PATH=/?perf=90&nolock" `
-#     -Log "docs/evidence/phase8-audio-headless.json" -WaitIdle 2
-#
-# It writes docs/evidence/cursor-<Name>.json and restores the before pointer if the run moved it.
+#     -Name probe-nolock -Command "node tools/probe-nolock.mjs" -Log "docs/evidence/probe-nolock.json"
 param(
     [Parameter(Mandatory = $true)][string]$Name,
     [Parameter(Mandatory = $true)][string]$Command,
     [string]$Env = '',
     [string]$Log = '',
-    [int]$WaitIdle = 0,
-    [int]$WaitMax = 30
+    [int]$Attempts = 5,
+    [int]$PollMs = 1000
 )
 
 $ErrorActionPreference = 'Stop'
@@ -72,150 +68,216 @@ if ($Env) {
     }
 }
 
-# Wait for the pointer to be still and the clip to be the screen before the run starts. A run taken
-# while the owner is moving the mouse cannot show a before-equals-after pointer; the wait and the
-# idle fields below make that condition visible instead of assumed.
-$idleWaitMs = 0
-$idleReady = $false
-$idleStart = Get-Date
-if ($WaitIdle -gt 0) {
-    $last = Get-Pointer
-    $changed = Get-Date
-    while (((Get-Date) - $changed).TotalSeconds -lt $WaitIdle -and ((Get-Date) - $idleStart).TotalSeconds -lt $WaitMax) {
-        Start-Sleep -Milliseconds 100
+$ourWindow = 0
+try { $ourWindow = (Get-Process -Id $PID -ErrorAction Stop).MainWindowHandle.ToInt64() } catch { $ourWindow = 0 }
+
+$all = New-Object System.Collections.Generic.List[object]
+$chosen = $null
+$chosenIndex = 0
+$failureCode = $null
+$clipFaultAny = $false
+$lastAttempt = $null
+
+for ($i = 1; $i -le [Math]::Max(1, $Attempts); $i++) {
+    $before = Get-Pointer
+    $clipBefore = Get-Clip
+    $beforeKey = Get-ClipKey $clipBefore
+    $fgStart = Get-Foreground
+
+    $samples = New-Object System.Collections.Generic.List[object]
+    $clips = New-Object System.Collections.Generic.List[string]
+    $clips.Add($beforeKey) | Out-Null
+    $clipEvents = New-Object System.Collections.Generic.List[object]
+    $clipEvents.Add([ordered]@{ at_ms = 0; clip = $beforeKey; foreground = $fgStart }) | Out-Null
+
+    $logPath = ''
+    $errPath = ''
+    if ($Log) {
+        $logPath = Join-Path $root $Log
+        $errPath = $logPath + '.err.txt'
+        Remove-Item $logPath -Force -ErrorAction SilentlyContinue
+        Remove-Item $errPath -Force -ErrorAction SilentlyContinue
+    }
+    # A Process object, not Start-Process: its ExitCode survives WaitForExit (measured: Start-Process
+    # -PassThru returns a null ExitCode unless -Wait is also given, and -Wait cannot be used while sampling).
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'cmd.exe'
+    $psi.Arguments = '/d /c ' + $Command
+    $psi.WorkingDirectory = $root
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    $null = $proc.Start()
+    $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
+    $stderrTask = $proc.StandardError.ReadToEndAsync()
+
+    $maxJump = 0.0
+    $polls = 0
+    $lastSampleAt = 0
+    $started = Get-Date
+    while (-not $proc.HasExited) {
         $p = Get-Pointer
         $r = Get-Clip
-        if ($p.X -ne $last.X -or $p.Y -ne $last.Y -or (Get-ClipKey $r) -ne $full) {
-            $last = $p
-            $changed = Get-Date
+        $key = Get-ClipKey $r
+        if (-not $clips.Contains($key)) {
+            $clips.Add($key) | Out-Null
+            $clipEvents.Add([ordered]@{
+                at_ms      = [int]((Get-Date) - $started).TotalMilliseconds
+                clip       = $key
+                foreground = (Get-Foreground)
+            }) | Out-Null
+        }
+        $dx = $p.X - $before.X
+        $dy = $p.Y - $before.Y
+        $jump = [Math]::Sqrt($dx * $dx + $dy * $dy)
+        if ($jump -gt $maxJump) { $maxJump = $jump }
+        $polls += 1
+        $ms = [int]((Get-Date) - $started).TotalMilliseconds
+        if ($ms - $lastSampleAt -ge $PollMs) {
+            $samples.Add([ordered]@{
+                at_ms      = $ms
+                pointer    = @($p.X, $p.Y)
+                clip       = $key
+                foreground = (Get-Foreground)
+            }) | Out-Null
+            $lastSampleAt = $ms
+        }
+        Start-Sleep -Milliseconds 25
+    }
+    $proc.WaitForExit()
+    $stdoutText = $stdoutTask.Result
+    $stderrText = $stderrTask.Result
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    if ($logPath) {
+        [System.IO.File]::WriteAllText($logPath, $stdoutText, $utf8)
+        if ($stderrText) {
+            [System.IO.File]::WriteAllText($errPath, $stderrText, $utf8)
+        } else {
+            Remove-Item $errPath -Force -ErrorAction SilentlyContinue
+        }
+    } else {
+        if ($stdoutText) { Write-Output $stdoutText }
+        if ($stderrText) { Write-Output $stderrText }
+    }
+    $exitCode = $proc.ExitCode
+    Start-Sleep -Milliseconds 100
+    $after = Get-Pointer
+    $clipAfter = Get-Clip
+    $afterKey = Get-ClipKey $clipAfter
+    $fgAfter = Get-Foreground
+    $samples.Add([ordered]@{
+        at_ms      = [int]((Get-Date) - $started).TotalMilliseconds
+        pointer    = @($after.X, $after.Y)
+        clip       = $afterKey
+        foreground = $fgAfter
+    }) | Out-Null
+
+    $foreignIds = New-Object System.Collections.Generic.List[long]
+    $disturbances = 0
+    foreach ($s in $samples) {
+        if ($s.pointer[0] -ne $before.X -or $s.pointer[1] -ne $before.Y) {
+            $disturbances++
+            $h = [long]$s.foreground.hwnd
+            if (-not $foreignIds.Contains($h)) { $foreignIds.Add($h) | Out-Null }
         }
     }
-    $idleWaitMs = [int]((Get-Date) - $idleStart).TotalMilliseconds
-    $idleReady = (((Get-Date) - $changed).TotalSeconds -ge $WaitIdle)
-}
 
-$before = Get-Pointer
-$clipBefore = Get-Clip
-$beforeKey = Get-ClipKey $clipBefore
-$fgStart = Get-Foreground
-
-$stamp = [guid]::NewGuid().ToString('N')
-$exitFile = Join-Path $env:TEMP ("civ-cursor-" + $stamp + '.exit')
-$cmdFile = Join-Path $env:TEMP ("civ-cursor-" + $stamp + '.cmd')
-$exitFile = $exitFile.Replace([char]47, [char]92)
-$cmdFile = $cmdFile.Replace([char]47, [char]92)
-Remove-Item $exitFile -Force -ErrorAction SilentlyContinue
-$cmdLines = @('@echo off', $Command, 'set "code=%errorlevel%"', 'echo %code% > "' + $exitFile + '"', 'exit /b %code%')
-$cmdLines | Set-Content -Path $cmdFile -Encoding ascii
-
-$logPath = ''
-$errPath = ''
-if ($Log) {
-    $logPath = Join-Path $root $Log
-    $errPath = $logPath + '.err.txt'
-    Remove-Item $logPath -Force -ErrorAction SilentlyContinue
-    Remove-Item $errPath -Force -ErrorAction SilentlyContinue
-    $proc = Start-Process -FilePath $cmdFile `
-        -WorkingDirectory $root -NoNewWindow -PassThru `
-        -RedirectStandardOutput $logPath -RedirectStandardError $errPath
-} else {
-    $proc = Start-Process -FilePath $cmdFile `
-        -WorkingDirectory $root -NoNewWindow -PassThru
-}
-
-$clips = New-Object System.Collections.Generic.List[string]
-$clips.Add($beforeKey) | Out-Null
-$clipEvents = New-Object System.Collections.Generic.List[object]
-$clipEvents.Add([ordered]@{ at_ms = 0; clip = $beforeKey; foreground = $fgStart }) | Out-Null
-$maxJump = 0.0
-$polls = 0
-$started = Get-Date
-while (-not $proc.HasExited) {
-    $p = Get-Pointer
-    $r = Get-Clip
-    $key = Get-ClipKey $r
-    if (-not $clips.Contains($key)) {
-        $clips.Add($key) | Out-Null
-        $clipEvents.Add([ordered]@{
-            at_ms     = [int]((Get-Date) - $started).TotalMilliseconds
-            clip      = $key
-            foreground = (Get-Foreground)
-        }) | Out-Null
+    $clipFault = $false
+    $clipOwner = $fgStart
+    $clipOwnerAt = 0
+    foreach ($e in $clipEvents) {
+        if ($e.at_ms -eq 0) { continue }
+        $clipOwner = $e.foreground
+        $clipOwnerAt = $e.at_ms
+        $h = [long]$e.foreground.hwnd
+        if ($h -eq 0 -or ($ourWindow -ne 0 -and $h -eq $ourWindow)) { $clipFault = $true }
     }
-    $dx = $p.X - $before.X
-    $dy = $p.Y - $before.Y
-    $jump = [Math]::Sqrt($dx * $dx + $dy * $dy)
-    if ($jump -gt $maxJump) { $maxJump = $jump }
-    $polls += 1
-    Start-Sleep -Milliseconds 25
-}
-$proc.WaitForExit()
-Start-Sleep -Milliseconds 100
-$after = Get-Pointer
-$clipAfter = Get-Clip
-$afterKey = Get-ClipKey $clipAfter
-$fgAfter = Get-Foreground
+    if ($clipFault) { $clipFaultAny = $true }
 
-$exitCode = $null
-$exitSource = 'missing'
-$raw = ''
-if (Test-Path $exitFile) {
-    $raw = "$(Get-Content $exitFile -Raw)".Trim()
-    if ($raw -match '^-?\d+$') {
-        $exitCode = [int]$raw
-        $exitSource = 'child'
+    $pointerEqual = ($after.X -eq $before.X -and $after.Y -eq $before.Y)
+    $undisturbed = ($pointerEqual -and $disturbances -eq 0)
+    $class = if ($undisturbed) { 'undisturbed' } else { 'disturbed-by-owner' }
+
+    # Built one key at a time: Windows PowerShell 5.1 rejects this many values in one ordered literal.
+    $attempt = [ordered]@{}
+    $attempt['attempt'] = $i
+    $attempt['pointer_before'] = @($before.X, $before.Y)
+    $attempt['pointer_after'] = @($after.X, $after.Y)
+    $attempt['pointer_equal'] = $pointerEqual
+    $attempt['pointer_max_jump'] = [Math]::Round($maxJump, 1)
+    $attempt['disturbances'] = $disturbances
+    $attempt['foreign_window_ids'] = $foreignIds.ToArray()
+    $attempt['classifier'] = $class
+    $attempt['clip_before'] = $beforeKey
+    $attempt['clip_after'] = $afterKey
+    $attempt['clip_distinct'] = $clips.ToArray()
+    $attempt['clip_changes'] = $clips.Count - 1
+    $attempt['clip_stayed_full'] = ($clips.Count -eq 1)
+    $attempt['clip_owner'] = $clipOwner
+    $attempt['clip_owner_at_ms'] = $clipOwnerAt
+    $attempt['clip_fault'] = $clipFault
+    $attempt['foreground_start'] = $fgStart
+    $attempt['foreground_after'] = $fgAfter
+    $attempt['samples'] = $samples.ToArray()
+    $attempt['exit_code'] = $exitCode
+    $attempt['exit_source'] = 'process'
+    $attempt['log'] = $Log
+    $attempt['log_error'] = ''
+    if ($Log -and $errPath -and (Test-Path $errPath) -and ((Get-Item $errPath).Length -gt 0)) {
+        $attempt['log_error'] = $Log + '.err.txt'
     }
-}
-Remove-Item $exitFile -Force -ErrorAction SilentlyContinue
-Remove-Item $cmdFile -Force -ErrorAction SilentlyContinue
 
-$restored = $false  # the recorder never moves the owner cursor
+    $all.Add($attempt) | Out-Null
+    $lastAttempt = $attempt
+    # A failed child is never a kept attempt, even when Ala's pointer happened to stay still.
+    if ($exitCode -ne 0) { $failureCode = $exitCode; break }
+    if ($undisturbed -and $null -eq $chosen) { $chosen = $attempt; $chosenIndex = $i }
+    if ($undisturbed) { break }
+}
 
-$badClip = 0
-foreach ($c in $clips) {
-    if ($c -ne $full) { $badClip += 1 }
-}
-$clipStayedFull = ($badClip -eq 0)
-
-$logRef = ''
-$errRef = ''
-if ($logPath) {
-    $logRef = $Log
-    if (Test-Path $errPath) { $errRef = $Log + '.err.txt' }
-}
-$out = [ordered]@{
-    name             = $Name
-    command          = $Command
-    env              = $Env
-    screen           = @($width, $height)
-    idle_wait_ms     = $idleWaitMs
-    idle_ready       = $idleReady
-    pointer_before   = @($before.X, $before.Y)
-    pointer_after    = @($after.X, $after.Y)
-    pointer_equal    = ($after.X -eq $before.X -and $after.Y -eq $before.Y)
-    pointer_max_jump = [Math]::Round($maxJump, 1)
-    clip_before      = $beforeKey
-    clip_after       = $afterKey
-    clip_distinct    = @($clips)
-    clip_changes     = $clips.Count - 1
-    clip_stayed_full = $clipStayedFull
-    clip_events_json = ($clipEvents | ConvertTo-Json -Depth 8 -Compress)
-    foreground_start = $fgStart
-    foreground_after = $fgAfter
-    polls            = $polls
-    started          = $started.ToString('o')
-    exit_code        = $exitCode
-    exit_source      = $exitSource
-    log              = $logRef
-    log_error        = $errRef
-    restored_cursor  = $restored
-}
+$winner = if ($null -ne $chosen) { $chosen } else { $lastAttempt }
+$out = [ordered]@{}
+$out['name'] = $Name
+$out['command'] = $Command
+$out['env'] = $Env
+$out['screen'] = @($width, $height)
+$out['attempts'] = $all.ToArray()
+$out['chosen'] = $chosenIndex
+$out['classifier'] = $winner.classifier
+$out['pointer_before'] = $winner.pointer_before
+$out['pointer_after'] = $winner.pointer_after
+$out['pointer_equal'] = $winner.pointer_equal
+$out['pointer_max_jump'] = $winner.pointer_max_jump
+$out['disturbances'] = $winner.disturbances
+$out['foreign_window_ids'] = $winner.foreign_window_ids
+$out['clip_before'] = $winner.clip_before
+$out['clip_after'] = $winner.clip_after
+$out['clip_distinct'] = $winner.clip_distinct
+$out['clip_changes'] = $winner.clip_changes
+$out['clip_stayed_full'] = $winner.clip_stayed_full
+$out['clip_owner'] = $winner.clip_owner
+$out['clip_owner_at_ms'] = $winner.clip_owner_at_ms
+$out['clip_fault'] = $winner.clip_fault
+$out['clip_fault_any'] = $clipFaultAny
+$out['foreground_start'] = $winner.foreground_start
+$out['foreground_after'] = $winner.foreground_after
+$out['our_window_id'] = $ourWindow
+$out['exit_code'] = $winner.exit_code
+$out['exit_source'] = 'process'
+$out['log'] = $Log
+$out['log_error'] = $winner.log_error
+$out['restored_cursor'] = $false
 $outPath = Join-Path $root ("docs/evidence/cursor-" + $Name + '.json')
-$out | ConvertTo-Json -Depth 8 | Set-Content -Path $outPath -Encoding utf8
-$out | ConvertTo-Json -Depth 8
+$json = $out | ConvertTo-Json -Depth 12
+[System.IO.File]::WriteAllText($outPath, $json, (New-Object System.Text.UTF8Encoding($false)))
+$json
 
-if ($null -eq $exitCode) { exit 1 }
-if ($exitCode -ne 0) { exit $exitCode }
+if ($null -ne $failureCode -and $failureCode -ne 0) { exit $failureCode }
+if ($null -ne $chosen) { exit 0 }
+if ($clipFaultAny) { exit 1 }
 exit 0
-
-
