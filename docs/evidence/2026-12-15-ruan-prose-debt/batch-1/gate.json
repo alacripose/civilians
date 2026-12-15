@@ -1,0 +1,27 @@
+{
+  "args_translated": [
+    {
+      "guest": "/mnt/f/Documents/civilians/lives/ruan/prose-debt-1/docs/evidence/2026-12-15-ruan-prose-debt/target",
+      "host": "F:\\Documents\\civilians\\lives\\ruan\\prose-debt-1\\docs\\evidence\\2026-12-15-ruan-prose-debt\\target"
+    }
+  ],
+  "exit": 1,
+  "held": false,
+  "interpreter": "wsl.exe -d Debian -e python3",
+  "receipt": {
+    "claim": "script|F:\\Documents\\civilians\\lives\\ruan\\prose-debt-1\\tools\\prose_check.py|blake3:207f67ad20e3c085e452ed6f7703247741982c614127c889053e2c85b5ea737d|T-RUAN-0011 agents=blake3:85d954183e162b8da27ac31172cbea4cb710de30bfdb149350f1be2528617b06@civilians",
+    "proof": "{\n  \"claim\": \"script|F:\\\\Documents\\\\civilians\\\\lives\\\\ruan\\\\prose-debt-1\\\\tools\\\\prose_check.py|blake3:207f67ad20e3c085e452ed6f7703247741982c614127c889053e2c85b5ea737d|T-RUAN-0011 agents=blake3:85d954183e162b8da27ac31172cbea4cb710de30bfdb149350f1be2528617b06@civilians\",\n  \"digest\": \"bdf329da4aa3ada7a98a4fdde2f78b6b2d015f8bc0cb6449c89657cc4e2cf7c6\",\n  \"signers\": [\n    \"948e63587cc1458655d463ad81afd01bd4cdb36b82fd949935bd0bedeb41f0e6\",\n    \"accc01dd6f2a8abb4ae98b73609311aa7e39527c8c37866d75130944bfbdb591\"\n  ],\n  \"signatures\": [\n    \"e971d0ce19dea87b390b8a5bd6be6c002ecb610b9451bd24a800b8a13ad4d960b47bb188f77bb5afdf6d3b4d4aaa4f661b1c475be3bdbb437cdfa44555fcdb0a\",\n    \"3275d4fb4671ee535d8c8a826b17582f6a98094996b7ac3b0be46fbd23ce7da92bc6a24a7348879bd525d9cef62c72c4bd8d644f60693eefecfd76e802173c04\"\n  ]\n}\n",
+    "signers": 2,
+    "verified": "bdf329da4aa3ada7a98a4fdde2f78b6b2d015f8bc0cb6449c89657cc4e2cf7c6 signed by 2 distinct keys"
+  },
+  "refusal": "script-failed",
+  "script": "F:\\Documents\\civilians\\lives\\ruan\\prose-debt-1\\tools\\prose_check.py",
+  "script_digest": "blake3:207f67ad20e3c085e452ed6f7703247741982c614127c889053e2c85b5ea737d",
+  "seconds": 0.401,
+  "state": "failed",
+  "stderr": "",
+  "stderr_digest": "blake3:af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+  "stdout": "{\n  \"root\": \"/mnt/f/Documents/civilians/lives/ruan/prose-debt-1/docs/evidence/2026-12-15-ruan-prose-debt/target\",\n  \"state\": \"refused\",\n  \"code\": \"prose-refused\",\n  \"prose_files\": 1,\n  \"evidence_files\": 0,\n  \"prose_strings\": 1300,\n  \"partial\": false,\n  \"files\": 2,\n  \"copy_strings\": 0,\n  \"floor\": 1,\n  \"findings\": 276,\n  \"sample\": [\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 10,\n      \"code\": \"number-unsourced\",\n      \"detail\": \"2026\"\n    },\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 16,\n      \"code\": \"passive-voice\",\n      \"detail\": \"BE COMPLETED\"\n    },\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 18,\n      \"code\": \"passive-voice\",\n      \"detail\": \"BE COMPLETED\"\n    },\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 20,\n      \"code\": \"passive-voice\",\n      \"detail\": \"BE SELECTED\"\n    },\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 22,\n      \"code\": \"passive-voice\",\n      \"detail\": \"BE COMPLETED\"\n    },\n    {\n      \"file\": \"contracts/development_contract.md\",\n      \"line\": 26,\n      \"code\": \"no-dash\",\n      \"detail\": \"em or en dash\"\n    }\n  ],\n  \"capped\": false,\n  \"skipped_large\": 0\n}\n",
+  "stdout_digest": "blake3:fbd76f2f296cebbad1db6d1edc370b15e07845e8d311d8a9f549b1b772e6bca4",
+  "ticket": "T-RUAN-0011 agents=blake3:85d954183e162b8da27ac31172cbea4cb710de30bfdb149350f1be2528617b06@civilians"
+}
