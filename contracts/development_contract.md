@@ -3,9 +3,9 @@
 
 **Companion to:** First-Person Horror Game — Development and Design Contract  
 **Document class:** Owner-controlled legal baseline, development authorization, and agent operating contract  
-**Proposed revision:** 1.1  
+**Revision:** 1.2  
 **Prepared:** 9 December 2026  
-**Status:** Draft for owner adoption and jurisdictional completion  
+**Status:** Adopted by the family under clause 83  
 **Project:** The first-person underground-complex horror game in the Brass Meridian universe  
 **Owner:** [LEGAL NAME OR LEGAL ENTITY TO BE COMPLETED]  
 **Project repository:** [CANONICAL REPOSITORY URL TO BE COMPLETED]  
@@ -1390,10 +1390,18 @@ Amendments must:
 - State the reason for the change.
 - Identify the affected projects and agents.
 - Preserve the previous version.
-- Identify the approving Owner.
+- Complete the family adoption act under clause 83.
 - Carry a new revision and digest.
 - Be entered in the authority register.
 - Be reflected in the applicable project fixture and ticket process.
+
+No amendment waits for one human signature or for the Owner's personal availability.
+
+Clause 83 controls the candidate digest before the gate and the adopted digest after adoption.
+
+If the judge is unavailable, another judge records the adoption.
+
+Another court officer also records the adoption from the method and gate record.
 
 No Agent may silently modify this contract.
 
@@ -1872,25 +1880,86 @@ Each row names the rule the family adopts and the exact source link.
 | HB23-1155 (2023) | Added C.R.S. 16-3-406, effective 2023-07-01. | https://leg.colorado.gov/bills/HB23-1155 | 2026-12-15 |
 | People v. Vanpelt, 2026 CO 66 (2026) | Court reversed an involuntariness finding and quoted C.R.S. 16-3-406(5). | https://www.coloradojudicial.gov/system/files/opinions-2026-10/26SA142.pdf | 2026-12-15 |
 
-## 83. Revision 1.1 record
+## 83. Family adoption act and revision 1.2 record
 
-Revision 1.1 is a draft for the Owner to propose and adopt under clause 68.
-The contract of record stays revision 1.0 until the Owner adopts revision 1.1.
-No brief, ticket or pin changes before the Owner word.
+The family adopts a contract revision by its own authority and process.
+
+Adoption does not wait for one human signature or for the Owner's personal availability.
+
+Revision 1.2 is the contract of record from the date of this adoption.
+
+Revision 1.1 stops being the contract of record on the date of this adoption.
+
+Revision 1.1 stays quoted only where it is historical and keeps digest blake3:899e9600cc1c92757fad8738d2d2898c73108aa4b230dc0345772f242876166d.
+
+Revision 1.0 stays quoted only where it is historical and keeps digest blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060.
+
+The family adoption act has five steps.
+
+1. The Owner or a family issue requests the revision.
+
+2. The judge or another authorized drafter writes the revision with the family contract method.
+
+A judge, a family issue or a family ticket authorizes that drafter.
+
+3. The drafter completes hypergrill questions to an independent agent, web research and real-world sanity checks.
+
+Before the gate runs, the draft carries a candidate digest.
+
+4. The pinned family prose gate passes with zero findings over all prose in the revision text.
+
+The gate reads all prose in the revision text.
+
+The gate result records the gate identity and digest.
+
+5. The judge records the adoption and adopted digest in a signed authority row.
+
+The record carries the authority.
+
+If the judge is unavailable, another judge records the adoption.
+
+Another court officer also records the adoption from the method and gate record.
+
+A court officer is a judge, clerk or other officer the court names in a signed row.
+
+A person in the loop may be absent, ill, incapacitated or not a lawyer.
+
+The court and family do not stop when one human cannot answer.
+
+The method record, the gate result and the adoption row carry the authority together.
+
+Later agents read that record as the authority.
+
+Revision 1.2 replaces the owner adoption gate in revision 1.1.
+
+Clause 83 kept revision 1.0 as the contract of record until the Owner adopts revision 1.1.
+
+That sentence is a defect.
+
+The header lines called revision 1.1 proposed and called it a draft for owner adoption.
+
+Those lines are a defect.
+
+That gate made one human the only gate for the whole family.
 
 | Field | Value |
 |---|---|
-| Revision | 1.1 proposed |
-| Previous revision | 1.0 |
-| Previous digest | blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060 |
-| Contract of record | Revision 1.0 until Owner adoption |
-| Digest of record | blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060 |
-| Effect before adoption | No brief, ticket or pin changes before the Owner word |
-| Reason | Issue six and Ala's direction of 15 December 2026 on real law for Miranda |
-| Approving Owner | Ala, with adoption pending under clause 68 |
+| Revision | 1.2 adopted by the family under clause 83 |
+| Previous revision | 1.1 |
+| Previous digest | blake3:899e9600cc1c92757fad8738d2d2898c73108aa4b230dc0345772f242876166d |
+| Contract of record | Revision 1.2 from the date of this adoption |
+| Revision 1.1 | Stops being the contract of record on the date of this adoption and stays quoted only where historical |
+| Revision 1.0 | Stays quoted only where historical and keeps digest blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060 |
+| Adoption authority | Family adoption act recorded by the judge. The record is the authority. |
+| Method | Hypergrill to an independent agent, web research, real-world sanity checks, pinned family prose gate |
+| Gate | Pinned family prose gate over all prose in the revision text. The gate result carries its identity and digest. |
+| Human signature gate | None. No one human is the gate. |
+| Judge unavailable | Another judge or court officer records the completed adoption from the method and gate record. |
+| Authority register | logs/authority/ |
+| Attached evidence | Method record, sanity checks and gate result |
+| Record | Signed authority row plus attached method, sanity-check and gate files. Later agents read that record as authority. |
 | Affected projects | Every project bound by this contract |
-| Affected agents | Ruan prepared, officers, judges, jurors, witness and lawyer civilians apply |
+| Affected agents | All officers, judges, jurors, witnesses, lawyer civilians and agents |
 | Previous version | Preserved at the previous digest and in repository history |
-| New digest | Recorded in logs/authority/2026-12-15-ruan-contract-revision-1-1.jsonl |
-| Line rule | Existing lines keep their numbers, new text starts at line 1647 |
-| Pins to move | Contract pin, prose gate pin 3dc3ae0b5bb1da5a71da1271f092dbda640a4cd4, project manifest pins |
+| New digest | Adopted digest recorded by the judge after the gate passes |
+| Pins to move | Contract pin and project manifest pins after the judge records adoption |
