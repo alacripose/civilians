@@ -1874,11 +1874,18 @@ Each row names the rule the family adopts and the exact source link.
 
 ## 83. Revision 1.1 record
 
+Revision 1.1 is a draft for the Owner to propose and adopt under clause 68.
+The contract of record stays revision 1.0 until the Owner adopts revision 1.1.
+No brief, ticket or pin changes before the Owner word.
+
 | Field | Value |
 |---|---|
 | Revision | 1.1 proposed |
 | Previous revision | 1.0 |
 | Previous digest | blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060 |
+| Contract of record | Revision 1.0 until Owner adoption |
+| Digest of record | blake3:2997933a83240246928cad917362b2704ff517ff1ac9fe6d2eec9dbd43a75060 |
+| Effect before adoption | No brief, ticket or pin changes before the Owner word |
 | Reason | Issue six and Ala's direction of 15 December 2026 on real law for Miranda |
 | Approving Owner | Ala, with adoption pending under clause 68 |
 | Affected projects | Every project bound by this contract |

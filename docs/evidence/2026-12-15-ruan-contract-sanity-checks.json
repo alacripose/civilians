@@ -1,0 +1,67 @@
+{
+  "checked": "2026-12-15",
+  "target": "probes/2026-12-15-ruan-contract/appendix-1.1.md",
+  "results": [
+    {
+      "id": "S1",
+      "name": "Advisement before questioning",
+      "assertions": 3,
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "name": "Express recorded waiver only",
+      "assertions": 2,
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "name": "Silence has no penalty",
+      "assertions": 2,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "name": "Unclear request stops after one question",
+      "assertions": 2,
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "name": "Counsel request stops questioning",
+      "assertions": 3,
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "name": "Appointed lawyer without cost",
+      "assertions": 1,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "name": "Unwarned statement excluded",
+      "assertions": 3,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "name": "Analogy limits stated",
+      "assertions": 4,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "name": "Warning b gloss honest",
+      "assertions": 2,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "name": "Colorado divergences recorded",
+      "assertions": 4,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}
