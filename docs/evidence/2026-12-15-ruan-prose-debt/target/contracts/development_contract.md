@@ -7,27 +7,27 @@
 
 **Revision:** 1.2
 
-**Prepared:** 9 December 2026
+**Prepared:** 9 December in the year two thousand twenty-six
 
 **Status:** Adopted by the family under clause 83
 
 **Project:** The first-person underground-complex horror game in the Brass Meridian universe
 
-**Owner:** [LEGAL NAME OR LEGAL ENTITY TO BE COMPLETED]
+**Owner:** [LEGAL NAME OR LEGAL ENTITY: OWNER COMPLETES THIS]
 
-**Project repository:** [CANONICAL REPOSITORY URL TO BE COMPLETED]
+**Project repository:** [CANONICAL REPOSITORY URL: OWNER COMPLETES THIS]
 
-**Governing law:** [STATE AND COUNTRY TO BE SELECTED]
+**Governing law:** [STATE AND COUNTRY: OWNER SELECTS THIS]
 
-**Forum and venue:** [TO BE COMPLETED]
+**Forum and venue:** [OWNER COMPLETES THIS]
 
 ---
 
-# PART I — PURPOSE, LEGAL STATUS, AND CONTRACTUAL AUTHORITY
+# PART I: PURPOSE, LEGAL STATUS, AND CONTRACTUAL AUTHORITY
 
 ## 1. Purpose
 
-This contract establishes the legal, authorization, security, intellectual-property, privacy, evidence, and development-process requirements governing every person, agent, harness, subagent, tool, and automated process performing work on this project.
+This contract sets legal, authorization, security, privacy, evidence, and development rules for all project work.
 
 It is the companion authority to the creative and technical development contract.
 
@@ -35,34 +35,34 @@ The two documents govern different things:
 
 | Document | Authority |
 |---|---|
-| First-Person Horror Game — Development and Design Contract | Creative identity, narrative, gameplay, world simulation, rendering, audio, visual direction, and game acceptance. |
+| First-Person Horror Game, Development and Design Contract | Creative identity, narrative, gameplay, world simulation, rendering, audio, visual direction, and game acceptance. |
 | Legal Baseline and Agent Operations Contract | Legal compliance, project access, delegated authority, family devkit execution, security, intellectual property, privacy, evidence, and operational acceptance. |
 
-The creative contract determines what is being built.
+The creative contract defines what the team builds.
 
-This contract determines who may perform work, through which authorized systems, under what permissions, with what legal constraints, and with what evidence.
+This contract sets who may work, through which systems, with what permissions, limits, and evidence.
 
 Neither document authorizes conduct prohibited by applicable law, third-party rights, or binding service terms.
 
 ## 2. Contractual status and limits
 
-This document is an owner-controlled project authorization and governance instrument.
+The contract is an owner-controlled project authorization and governance instrument.
 
-Upon adoption, it establishes the conditions under which project work is authorized.
+Upon adoption, it sets the conditions for authorized project work.
 
-It does not automatically create an enforceable employment, contractor, confidentiality, intellectual-property-assignment, or indemnification agreement with an individual or company that has not accepted those obligations.
+It creates no employment, contractor, confidentiality, IP, or indemnity agreement for an unbound party.
 
-A human contributor or external service provider must be bound through an appropriate agreement signed or otherwise validly accepted by the relevant legal parties.
+The relevant legal parties must bind a contributor or provider through a signed or accepted agreement.
 
-An AI model, coding agent, CUA agent, harness, or software process is treated here as an automated execution instrument. A model-generated statement that it accepts this document does not substitute for a human or organizational signature where one is legally required.
+The contract treats an AI model, coding agent, CUA agent, tool, or process as an automated instrument. A model's acceptance statement does not replace a required human or organizational signature.
 
 The Owner must remain the authority for granting, withdrawing, and amending project permissions.
 
-No clause in this document guarantees that an unauthorized act constitutes a crime or creates a particular civil cause of action. Legal characterization depends on applicable law and the facts.
+No clause guarantees that an unauthorized act is a crime or creates a civil cause of action. Legal characterization depends on applicable law and the facts.
 
 ## 3. Adoption and incorporation
 
-The following documents must be registered together:
+Register these documents together:
 
 1. The creative and technical game contract.
 2. This legal baseline and agent operations contract.
@@ -72,15 +72,15 @@ The following documents must be registered together:
 6. The project's registered tickets and acceptance criteria.
 7. The current authority and evidence registers.
 
-Before implementation begins, the Owner must identify the exact file revisions and content digests of the documents being incorporated.
+Before implementation, the Owner must identify exact revisions and content digests for each incorporated document.
 
-A moving link, unpinned branch reference, remembered summary, or agent-generated paraphrase is not a substitute for the registered version.
+A moving link, unpinned branch, remembered summary, or paraphrase does not replace the registered version.
 
 The project must retain a manifest identifying the exact versions of its governing documents.
 
 ## 4. Order of precedence
 
-The following hierarchy applies:
+The hierarchy applies:
 
 1. Applicable statutes, regulations, court orders, and binding legal obligations.
 2. Valid rights, permissions, licenses, and terms governing external services, infrastructure, accounts, and third-party material.
@@ -92,9 +92,9 @@ The following hierarchy applies:
 
 A lower-level document cannot authorize an act prohibited by a higher-level obligation.
 
-A ticket may narrow and specify an authorized task. It cannot silently weaken the family devkit, grant access to third-party systems, transfer copyright, or amend the governing contract.
+A ticket may narrow and specify an authorized task. It cannot weaken the devkit, grant third-party access, transfer copyright, or amend the contract.
 
-Where the legal baseline and creative contract appear to conflict, the legal baseline controls matters of authorization, access, security, privacy, licensing, and intellectual property. The creative contract controls game design.
+The legal baseline controls authorization, access, security, privacy, licensing, and IP when it conflicts with the creative contract. The creative contract controls game design.
 
 The stricter applicable requirement governs until the Owner records a proper resolution.
 
@@ -114,43 +114,43 @@ An agent may not infer authorization from:
 - A task's apparent urgency.
 - A technical capability that happens to be available.
 
-Access and execution authority must be established through the approved family authority process.
+The approved family authority process establishes access and execution authority.
 
-The Owner's permission to work on one repository does not automatically grant permission to work on another repository, machine, account, service, or data source.
+Owner permission for one repository does not grant access to another repository, machine, account, service, or source.
 
-# PART II — DEFINITIONS AND PROJECT ROLES
+# PART II: DEFINITIONS AND PROJECT ROLES
 
 ## 6. Definitions
 
 **Owner:** The individual or legal entity with authority to control the project and grant the relevant project permissions.
 
-**Human Operator:** The natural person responsible for operating or supervising an agent or development harness.
+**Human Operator:** The natural person responsible for operating or supervising an agent or development runtime.
 
 **Contributor:** A human or organization performing work on the project.
 
 **Agent:** An AI model, coding agent, autonomous agent, CUA agent, or other software-driven actor participating in project work. The word is an operational label and does not itself confer legal personhood, authority, or agency.
 
-**Harness:** The application or runtime that manages model sessions, tool calls, context, execution, delegation, and reporting.
+**Runtime:** The application or runtime that manages model sessions, tool calls, context, execution, delegation, and reporting.
 
-**Family Devkit:** The canonical family-approved development and research execution system, including its attested CUA driver, authorized tools, signed requests, Axis ticket integration, transport, and receipt generation.
+**Family Devkit:** The family-approved development and research system with its attested CUA driver, tools, tickets, transport, and receipts.
 
-**CUA Driver:** The actual authorized computer-use driver that performs and witnesses operations on the approved project workspace or registered machine.
+**CUA Driver:** The authorized computer-use driver that performs and witnesses work on the approved workspace or machine.
 
 **Axis Ticket:** The scoped, traceable work authorization associated with a specific development action or workstream.
 
 **Signed Call:** A validated tool invocation authorized by the family devkit and carried by the attested driver.
 
-**Receipt:** A verifiable record of an attempted or completed operation, including its task identity, call identity, artifact identity, outcome, and required signatures.
+**Receipt:** A verifiable record of an attempted or completed operation, with task, call, artifact, outcome, and signatures.
 
-**Project Register:** The current project authority material, including its `AGENTS.md`, contracts, tickets, source registers, authority records, and evidence registers.
+**Project Register:** The current authority material, including `AGENTS.md`, contracts, tickets, source registers, authority records, and evidence.
 
 **Evidence:** A source artifact, test result, digest, receipt, screenshot, recording, trace, or other reproducible observation supporting a claim.
 
-**Restricted Information:** Credentials, keys, private repository material, personal data, confidential communications, non-public business information, trade secrets where applicable, or other data whose access or disclosure is controlled.
+**Restricted Information:** Credentials, keys, private material, personal data, confidential communications, trade secrets, or data the Owner controls.
 
-**External Side Effect:** An operation that changes or publishes state outside the scoped project workspace, such as a release, deployment, public post, account permission change, external communication, financial action, or destructive operation against shared infrastructure.
+**External Side Effect:** Any operation that changes or publishes state outside the scoped workspace, such as a post.
 
-**Unverified State:** Any source, workspace, service, process, or artifact whose relevant operation cannot be established through the required authorized execution records.
+**Unverified State:** Any source, workspace, service, process, or artifact with no required authorized record for its operation.
 
 ## 7. Owner authority
 
@@ -173,7 +173,7 @@ Delegation does not transfer the Owner's authority to redefine the project or it
 
 ## 8. Agent authority
 
-An Agent receives only the authority explicitly granted by an approved ticket and the capabilities exposed by the family devkit.
+An approved ticket grants an Agent authority, and the family devkit exposes its capabilities.
 
 An Agent may not:
 
@@ -184,15 +184,15 @@ An Agent may not:
 - Replace the attested CUA driver.
 - Modify the project authority registers without authorization.
 - Treat its own plan as approval.
-- Treat the execution harness's ability to perform an operation as proof that the operation is authorized.
+- Treat the execution runtime's ability to perform an operation as proof of authorization.
 - Create new legal obligations in the Owner's name.
 - Agree to external terms or licenses for the Owner.
 - Sign legal agreements on behalf of the Owner.
 - Represent that the Owner has approved an action without a recorded approval.
 
-An Agent may autonomously complete work within a properly authorized ticket. This contract does not require the Owner to approve every ordinary in-scope file edit, test, build, or investigation individually.
+An Agent may autonomously complete work within a properly authorized ticket. The Owner need not approve every ordinary in-scope file edit, test, build, or investigation.
 
-# PART III — MANDATORY FAMILY DEVKIT AUTHORITY
+# PART III: MANDATORY FAMILY DEVKIT AUTHORITY
 
 ## 9. Exclusive development execution path
 
@@ -211,13 +211,13 @@ The required authorization chain is:
 
 `Owner authority → project ticket → signed devkit call → attested CUA driver → operation → receipt → artifact verification`
 
-An Agent must not substitute another execution path because it is faster, more convenient, or appears to produce the same result.
+An Agent must not substitute another path because it is faster, easier, or looks equivalent.
 
 A successful operation outside this chain remains unauthorized project activity.
 
 ## 10. Prohibited bypasses
 
-The following are prohibited as substitutes for the family devkit:
+The contract prohibits these substitutes for the family devkit:
 
 - Bare shell or subprocess execution.
 - Direct local filesystem access.
@@ -238,13 +238,13 @@ The following are prohibited as substitutes for the family devkit:
 
 The examples above are not exhaustive.
 
-The controlling test is whether the operation was authorized and carried through the registered family execution mechanism.
+The controlling test asks whether the Owner authorized the operation and the registered family mechanism carried it.
 
-## 11. Read operations are controlled operations
+## 11. Read operations require control
 
 Project reads are not exempt from the devkit requirement.
 
-Every read of a family project source, register, ticket, workspace artifact, local runtime, or machine state must use the authorized devkit read capability and produce its required receipt.
+Every read of family project state must use the authorized devkit read capability and produce its receipt.
 
 The read record must establish:
 
@@ -257,9 +257,9 @@ The read record must establish:
 - The returned artifact identity or digest.
 - The result or refusal.
 
-A model remembering a file, an external connector returning its text, a terminal command printing a file, or a human copying its contents into a prompt does not replace an authorized project read.
+A model memory, external connector, terminal print, or prompt copy does not replace an authorized project read.
 
-Public legal research and public documentation research are not project-source reads. They may use approved public research tools, provided no restricted project data or unauthorized credentials are disclosed.
+Public legal and documentation research are not project-source reads. They may use approved public research tools, provided the Agent discloses no restricted project data or unauthorized credentials.
 
 ## 12. Actual devkit identity
 
@@ -274,29 +274,29 @@ It must not mistake:
 - An HTTP response for a verified operation.
 - A README for proof that the runtime is correctly installed.
 
-The Agent must identify the canonical installed driver, tool registry, dispatch path, signing identities, transport, task ledger, and receipt mechanism.
+The Agent must identify the canonical driver, tool registry, dispatch path, signers, transport, ledger, and receipt mechanism.
 
-A helper library may be used only as a component of the canonical execution path when its use is documented and authorized.
+The Agent may use a helper library only within the canonical execution path, with documented authorization.
 
-The `civilian-restore/tools/cua_devkit/README.md` describes that particular package as a library rather than the complete Freebuff runtime. It therefore cannot, by itself, establish that a live family CUA operation was performed.
+The `civilian-restore/tools/cua_devkit/README.md` describes that particular package as a library rather than the complete Freebuff runtime. It therefore cannot, by itself, prove that a live family CUA operation ran.
 
 ## 13. Desktop and Debian devkit parity
 
 Family devkits must not drift.
 
-The implementation must verify that the authorized devkit files and protocol identities on the desktop and Debian machine match the canonical family version.
+The implementation must verify that desktop and Debian devkit files and protocol identities match the canonical version.
 
-A difference in a kit file, tool schema, dispatcher, driver configuration, signature policy, or protocol implementation must be treated as an authorization collision until resolved.
+The Agent must treat any devkit difference as an authorization collision until resolved.
 
 A transport implementation on WSL or another host is not automatically the authoritative development target.
 
-The actual target machine and workspace must be established through the registered driver and project roster.
+The registered driver and project roster establish the actual target machine and workspace.
 
 ## 14. Transport and cryptographic evidence
 
 The family execution path must use the approved authenticated encrypted transport.
 
-Plain-HTTP listeners and unattested transport surfaces are prohibited.
+The contract prohibits plain-HTTP listeners and unattested transport surfaces.
 
 The family audit record requires:
 
@@ -308,13 +308,13 @@ The family audit record requires:
 
 Using the same key twice does not satisfy a two-signature requirement.
 
-A successful signature verifies a cryptographic claim about the signed record. It does not independently prove that the operation was legally authorized, that the artifact is safe, or that the implementation satisfies the creative contract.
+A successful signature verifies a cryptographic claim about the signed record. It does not prove legal authorization, artifact safety, or creative-contract compliance.
 
-A digest, screenshot, green status, HTTP 200 response, or prose assertion does not replace the required receipt and artifact verification.
+A digest, screenshot, green status, HTTP OK, or prose assertion does not replace the receipt and artifact verification.
 
 ## 15. Family project registration and audits
 
-Before work begins, the side project must be registered as a family project through the applicable family process.
+Before work begins, the Owner must register the side project as a family project through the family process.
 
 Its registration must identify:
 
@@ -334,7 +334,7 @@ The family audit must use the complete registered family roster, including proje
 
 A manually copied, partial, stale, or selectively reduced roster is not acceptable evidence.
 
-The exhaustive family sweep must be run through the authorized path. A project may not be excluded from the accounting by an `--only` flag, omission, placeholder, or undocumented exemption.
+The Agent must run the exhaustive family sweep through the authorized path. No `--only` flag, omission, placeholder, or undocumented exemption may exclude a project from the accounting.
 
 Each audit must identify:
 
@@ -346,21 +346,21 @@ Each audit must identify:
 6. Every audit check as pass or refused.
 7. The exact evidence path and digest supporting each result.
 
-Any claim about project capability, completion, absence, state, or progress must identify the sweep digest and the supporting row or stage.
+Any claim about capability, completion, state, or progress must cite the sweep digest and supporting row.
 
 A prose summary cannot override contradictory source evidence.
 
-# PART IV — TICKETS, SCOPE, AND AUTONOMOUS EXECUTION
+# PART IV: TICKETS, SCOPE, AND AUTONOMOUS EXECUTION
 
 ## 16. Ticket before execution
 
 Every Owner-directed body of work must become a real, evidence-backed devkit ticket before implementation begins.
 
-The ticket must exist in the project's registered ticket system and, where required by the family process, as a GitHub issue.
+The ticket must exist in the registered ticket system and, when required, as a GitHub issue.
 
 A task is not authorized merely because it appears in a conversation.
 
-The ticket must be created before the corresponding branch and pull request.
+The Agent must create the ticket before the branch and pull request.
 
 ## 17. Minimum ticket contents
 
@@ -384,7 +384,7 @@ Each ticket must identify:
 16. Known risks and unresolved matters.
 17. Completion and refusal conditions.
 
-A ticket must be specific enough that the Agent can determine whether a proposed operation is inside or outside its authority.
+A ticket must let the Agent decide whether an operation falls inside its authority.
 
 ## 18. Scope preservation
 
@@ -403,19 +403,19 @@ It may not:
 - Change acceptance criteria to match incomplete implementation.
 - Report a subset as the full deliverable.
 
-If the authorized scope is too large for one execution sequence, the Agent must decompose it into traceable tickets or batches while retaining every obligation.
+If the scope exceeds one execution, the Agent must split it into traceable batches and keep every obligation.
 
-A technical input limit must be established from the actual runtime, tool schema, or documented platform constraint. It must not be invented.
+The Agent must derive a technical input limit from the actual runtime, tool schema, or documented platform constraint. The Agent must not invent one.
 
-A model or harness may not impose arbitrary byte, token, task-count, or work-duration limits as if they were Owner requirements.
+A model or runtime may not impose arbitrary size, token, task, or time limits as Owner requirements.
 
-If a genuine technical limit exists, the Agent must preserve the full task and execute it through appropriate verified batches.
+When a genuine technical limit exists, the Agent must keep the full task and use verified batches.
 
 ## 19. Autonomous work within authorization
 
-Once a valid ticket authorizes work, the Agent may continue through the necessary in-scope steps without seeking redundant approval for each ordinary operation.
+A valid ticket lets the Agent continue through in-scope steps without redundant approval for each ordinary operation.
 
-The Agent is expected to:
+The Agent must:
 
 - Read the governing material through the devkit.
 - Establish the current state.
@@ -450,17 +450,17 @@ The authorized workflow should include:
 - Linked receipts.
 - A completed delivery record.
 
-Direct commits, merges, releases, or deployment operations are permitted only when the ticket grants the relevant capability and the applicable Owner approval has been recorded.
+The Agent may commit, merge, release, or deploy directly only with ticket capability and recorded Owner approval.
 
-No agent may decide that CI, a required release step, a landing page, a ticket, or a pull request can be omitted because a smaller delivery appears sufficient.
+No Agent may omit CI, release steps, landing pages, tickets, or pull requests to make delivery smaller.
 
-Public landing pages and family-managed presentation surfaces must be produced through the approved family CUA/devkit process and applicable family prose and design registers.
+The Agent must produce landing pages and family presentation surfaces through the approved CUA/devkit process and family registers.
 
-# PART V — LEGAL BASELINE
+# PART V: LEGAL BASELINE
 
 ## 21. General compliance duty
 
-Every human Contributor and every Agent operator must ensure that project activity is authorized and complies with applicable law and third-party service requirements.
+Every Contributor and Agent operator must ensure authorized project activity and compliance with law and third-party terms.
 
 The Owner's project permission applies only to rights and systems the Owner is legally entitled to authorize.
 
@@ -477,7 +477,7 @@ A project ticket does not override those limitations.
 
 ## 22. Computer access and authorization
 
-The project adopts the authorization principles relevant to the Computer Fraud and Abuse Act, 18 U.S.C. § 1030.
+The project adopts the authorization principles of the Computer Fraud and Abuse Act.
 
 The Agent may access only systems, accounts, directories, repositories, data, and operations expressly within its authorized scope.
 
@@ -487,20 +487,20 @@ The Agent must not:
 - Attempt access to restricted paths.
 - Circumvent access controls.
 - Use another person's identity or account without authority.
-- Continue after access has been revoked.
+- Continue after the Owner revokes access.
 - Alter, destroy, exfiltrate, or impair data outside the ticket.
-- Use an authorized account to obtain information from an area to which access has not been granted.
+- Use an authorized account to obtain information from a restricted area.
 
-The Supreme Court's decision in *Van Buren v. United States*, 593 U.S. 374 (2021), interprets the CFAA's "exceeds authorized access" provision in relation to obtaining information from areas of a computer that are off-limits to the user.
+The Supreme Court's *Van Buren* decision interprets the CFAA's "exceeds authorized access" provision for off-limits areas.
 
-The Owner's devkit rule is a project authorization rule and may be stricter than the minimum conduct that would independently satisfy a criminal statute.
+The Owner's project rule may be stricter than the conduct a criminal statute requires.
 
-**A devkit bypass is a project-authority violation. It must not automatically be described as a CFAA offense without a fact-specific legal analysis.**
+**A devkit bypass is a project-authority violation. Do not call it a CFAA offense without fact-specific legal analysis.**
 
 Sources:
 
 - 18 U.S.C. § 1030: https://uscode.house.gov/us/usc/t18/s1030/
-- *Van Buren v. United States*: https://www.supremecourt.gov/opinions/20pdf/19-783_k53l.pdf
+- *Van Buren v. United States*: https://www.scotusblog.com/cases/van-buren-v-united-states
 
 ## 23. Electronic communications and stored data
 
@@ -508,8 +508,8 @@ The Agent must respect the legal limits governing communications and stored elec
 
 Relevant federal provisions include:
 
-- 18 U.S.C. § 2511, addressing interception and disclosure of wire, oral, and electronic communications.
-- 18 U.S.C. § 2701, addressing unauthorized access to stored communications.
+- The Wiretap Act, addressing interception and disclosure of wire, oral, and electronic communications.
+- The Stored Communications Act, addressing unauthorized access to stored communications.
 
 The Agent must not:
 
@@ -520,9 +520,9 @@ The Agent must not:
 - Circumvent access restrictions to obtain stored information.
 - Disclose private communications to an unrelated service or third party.
 
-The fact that a communication is technically visible to a browser, desktop session, or automation tool does not by itself establish lawful authority to capture, retain, or redistribute it.
+Technical visibility does not itself establish lawful authority to capture, retain, or redistribute a communication.
 
-Where a task requires recording or processing real human communications, the Owner must identify the affected jurisdictions and obtain the legally required permissions before recording begins.
+For real human communications, the Owner must identify affected jurisdictions and obtain required permissions before recording.
 
 Sources:
 
@@ -531,13 +531,13 @@ Sources:
 
 ## 24. Copyright and ownership
 
-The project must preserve the rights of the Owner, Contributors, source authors, asset creators, software maintainers, and other rights-holders.
+The project must preserve Owner, Contributor, author, creator, maintainer, and other rights-holder rights.
 
-Under 17 U.S.C. § 106, copyright owners hold specified exclusive rights, subject to statutory limitations and exceptions.
+Under the Copyright Act, copyright owners hold specified exclusive rights, subject to statutory limitations and exceptions.
 
-The Agent must not assume that publicly accessible material is free to copy, modify, distribute, or include in the game.
+The Agent must not assume public material is free to copy, modify, distribute, or include in the game.
 
-The Agent must not copy source code, models, textures, sounds, music, fonts, maps, documentation, recordings, or other protected material unless its use is authorized by a license, permission, statutory exception, or other valid legal basis.
+The Agent must not copy protected material unless a license, permission, exception, or legal basis authorizes its use.
 
 Every third-party asset or code dependency must have recorded provenance and licensing information.
 
@@ -551,13 +551,13 @@ The audited Brass Meridian repository identifies its current code as MIT license
 
 Reuse of code from that repository must comply with the actual license in the applicable source revision.
 
-The current repository license requires the copyright notice and permission notice to be included in copies or substantial portions of the Software.
+The current license requires copies or substantial portions to include the copyright and permission notices.
 
 The Agent must:
 
 - Verify the exact source revision.
 - Preserve required license notices.
-- Record which files or components were reused.
+- Record which files or components the Agent reused.
 - Record modifications.
 - Preserve relevant third-party notices.
 - Avoid claiming ownership of third-party material.
@@ -569,7 +569,7 @@ https://github.com/alacripose/brass-meridian/blob/main/LICENSE
 
 ## 26. Open-source and third-party dependencies
 
-Every new dependency must be identified and reviewed before inclusion.
+The Agent must identify and review every new dependency before inclusion.
 
 The dependency record must include:
 
@@ -579,7 +579,7 @@ The dependency record must include:
 - License.
 - Copyright notices.
 - Relevant obligations.
-- Whether source modifications are made.
+- Whether the Agent makes source modifications.
 - Whether source distribution or notice obligations apply.
 - Whether the dependency introduces network access, telemetry, or other external behavior.
 
@@ -587,7 +587,7 @@ The Agent may not silently introduce a dependency with incompatible or unclear l
 
 The project must retain a dependency inventory or software bill of materials appropriate to the build and release.
 
-A dependency cannot be approved solely because a package manager successfully installs it.
+The Owner cannot approve a dependency solely because a package manager installs it.
 
 ## 27. AI-generated code and content
 
@@ -595,7 +595,7 @@ AI-generated software, writing, illustrations, models, textures, dialogue, music
 
 The project must not make unsupported claims about automatic copyright ownership of machine-generated material.
 
-The U.S. Copyright Office's January 2025 Part 2 report explains that copyrightability of AI-assisted output depends on human authorship and the expressive elements determined by a human; the mere provision of prompts is not sufficient by itself.
+The U.S. Copyright Office report says AI output needs human authorship, and prompts alone do not suffice.
 
 Accordingly:
 
@@ -605,7 +605,7 @@ Accordingly:
 - Preserve the source and revision history.
 - Do not claim exclusive copyright in material merely because an Agent generated it.
 - Do not assume an AI model has transferred rights to the Owner.
-- Do not submit third-party or private project material to a model service unless that use is authorized and consistent with the service's terms and data policy.
+- Do not submit private material to a model service without Owner authorization and service terms.
 
 Source:
 
@@ -613,22 +613,22 @@ https://www.copyright.gov/ai/
 
 ## 28. Human Contributor assignments
 
-The project must not rely on an inaccurate blanket statement that every contribution is automatically a "work made for hire."
+The project must not assume every contribution is automatically a "work made for hire."
 
-Under 17 U.S.C. § 101, the work-made-for-hire categories have defined requirements.
+The Copyright Act defines requirements for work-made-for-hire categories.
 
-For commissioned works, the statute requires both an eligible category and an express written agreement signed by the parties.
+For commissioned works, the statute needs an eligible category and a signed written agreement.
 
-Under 17 U.S.C. § 204, a transfer of copyright ownership generally requires a written instrument signed by the owner of the rights conveyed or that owner's duly authorized agent.
+A copyright transfer generally needs a written instrument signed by the owner or authorized agent.
 
 Therefore:
 
 - Human Contributors must execute an appropriate rights assignment or license where required.
 - Contractor agreements must not rely solely on an informal chat message.
-- Work-made-for-hire language must be used only where legally appropriate.
-- Rights in pre-existing materials must be disclosed and separately licensed or excluded.
+- Use work-made-for-hire language only where legally appropriate.
+- Disclose rights in pre-existing materials and license or exclude them separately.
 - No Contributor may assign rights they do not own.
-- AI model output must not be treated as if an AI system signed a copyright assignment.
+- Do not treat AI model output as an AI-signed copyright assignment.
 
 Sources:
 
@@ -640,7 +640,7 @@ Sources:
 
 The Agent must not bypass technological measures protecting copyrighted works or platform access without a valid legal basis.
 
-Relevant provisions include 17 U.S.C. § 1201.
+Relevant provisions include the anti-circumvention statute.
 
 The Agent must not:
 
@@ -658,7 +658,7 @@ https://uscode.house.gov/us/usc/t17/s1201/
 
 ## 30. Confidential information and trade secrets
 
-The project must protect restricted information regardless of whether a court would ultimately classify it as a trade secret.
+The project must protect restricted information even if no court classifies it as a trade secret.
 
 The project must distinguish:
 
@@ -669,9 +669,9 @@ The project must distinguish:
 5. Credentials and cryptographic keys.
 6. Information that may qualify as a trade secret.
 
-Under the Defend Trade Secrets Act, 18 U.S.C. §§ 1836 and 1839, federal trade-secret protection includes requirements relating to secrecy, independent economic value, and reasonable measures to keep the information secret.
+The Defend Trade Secrets Act requires secrecy, independent economic value, and reasonable protective measures.
 
-The project must therefore use reasonable protective practices where trade-secret protection is intended:
+The project must therefore use reasonable protective practices for intended trade-secret protection:
 
 - Least-privilege access.
 - Restricted repository permissions.
@@ -706,9 +706,9 @@ The Agent must not:
 - Process biometric identifiers or data without a separate legal review.
 - Use real conversations, recordings, or personal histories as test fixtures without permission and legal review.
 
-Before a public release or service that collects user data, the Owner must determine which privacy, consumer-protection, breach-notification, and data-security laws apply to the actual operator, users, data types, and jurisdictions.
+Before a public data service, the Owner must determine applicable privacy, consumer, breach, and data-security laws.
 
-No conclusion that the Colorado Privacy Act, GDPR, CCPA/CPRA, or another jurisdiction's privacy law applies or does not apply is made by this federal-baseline document.
+This federal baseline does not conclude that any specific privacy law applies or does not apply.
 
 The Owner must create a jurisdiction-specific data protection schedule before collecting personal data at production scale.
 
@@ -716,7 +716,7 @@ The Owner must create a jurisdiction-specific data protection schedule before co
 
 Electronic records and signatures may be legally recognized under applicable law.
 
-The federal E-SIGN Act, 15 U.S.C. § 7001, provides that certain contracts and records in or affecting interstate or foreign commerce may not be denied legal effect solely because they are electronic.
+The federal E-SIGN Act protects electronic contracts and records from losing legal effect solely for being electronic.
 
 That does not eliminate other legal requirements or automatically make every digital event a valid legal signature.
 
@@ -736,16 +736,16 @@ https://uscode.house.gov/us/usc/t15/s7001/
 
 ## 33. Third-party platform terms
 
-All use of GitHub, cloud providers, package registries, APIs, model services, and other third-party systems must comply with their applicable terms and technical policies.
+Use of GitHub, cloud services, package registries, APIs, and model services must comply with their terms and policies.
 
 For GitHub specifically:
 
 - The account owner remains responsible for machine-account activity under GitHub's Terms of Service.
-- Machine accounts must be set up and managed in accordance with GitHub's account requirements.
+- Set up and manage machine accounts under GitHub's account requirements.
 - API usage must comply with applicable rate limits and restrictions.
-- Tokens must not be shared to evade rate limits.
+- Do not share tokens to evade rate limits.
 - Automation must not create inauthentic activity or excessive bulk requests.
-- Repository content must be posted only when the user has the necessary rights.
+- Post repository content only when the user has the necessary rights.
 
 Sources:
 
@@ -769,23 +769,23 @@ The Agent must distinguish:
 
 The project may study the pacing, atmosphere, spatial design, and gameplay principles of reference works.
 
-It may not assume permission to copy their characters, dialogue, level designs, soundtrack, models, art, source code, or distinctive protected assets.
+It may not assume permission to copy protected characters, dialogue, levels, art, code, or assets.
 
-# PART VI — INFORMATION SECURITY AND SOFTWARE DEVELOPMENT
+# PART VI: INFORMATION SECURITY AND SOFTWARE DEVELOPMENT
 
 ## 35. Security baseline
 
 All software development must follow secure-development practices appropriate to the risk of the change.
 
-The project adopts NIST SP 800-218, Secure Software Development Framework (SSDF), as a nonbinding technical reference and contractual engineering benchmark.
+The project adopts the NIST Secure Software Development Framework as a nonbinding technical reference and engineering benchmark.
 
-It also adopts NIST AI RMF 1.0 and the Generative AI Profile as nonbinding references for documenting AI system risks, roles, oversight, and evaluation.
+It also adopts the NIST AI Risk Framework as a nonbinding guide for AI roles, oversight, and evaluation.
 
 These frameworks are not statutes merely because this contract references them. Their selected practices become project requirements through this contract.
 
 References:
 
-- NIST SP 800-218: https://csrc.nist.gov/pubs/sp/800/218/final
+- NIST Secure Software Development Framework: https://csrc.nist.gov/Projects/SSDF
 - NIST AI RMF: https://www.nist.gov/itl/ai-risk-management-framework
 - NIST Generative AI Profile: https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
 
@@ -807,11 +807,11 @@ The Agent must:
 - Preserve reproducible evidence.
 - Report known vulnerabilities honestly.
 
-Security-sensitive changes must be called out in the ticket and reviewed with the appropriate Owner authorization.
+The Agent must call out security-sensitive changes in the ticket and review them with Owner authorization.
 
 ## 37. Secrets and credentials
 
-Credentials, signing keys, access tokens, session cookies, private keys, recovery codes, and similar material are restricted information.
+The contract treats credentials, signing keys, tokens, cookies, private keys, recovery codes, and similar material as restricted information.
 
 The Agent must not:
 
@@ -824,7 +824,7 @@ The Agent must not:
 - Reuse credentials across projects without authorization.
 - Attempt to derive or recover credentials from unrelated files.
 
-If a secret is exposed, the Agent must stop the affected operation and report the exposure immediately.
+If the Agent exposes a secret, it must stop the affected operation and report the exposure immediately.
 
 The Owner or designated human operator must determine revocation, rotation, and notification actions.
 
@@ -841,9 +841,9 @@ An Agent must not:
 - Treat an unsigned record as signed.
 - Change a signature verification result to make an audit pass.
 
-Key custody and signer identity mapping must be documented outside the secret value itself.
+The project must document key custody and signer identity mapping outside the secret value itself.
 
-The signing process must preserve the exact record that was signed.
+The signing process must preserve the exact record it signed.
 
 ## 39. Build and dependency integrity
 
@@ -885,17 +885,17 @@ The Owner must approve public release and deployment.
 
 A successful development build does not authorize publication.
 
-# PART VII — DATA, RECORDS, EVIDENCE, AND AUDIT
+# PART VII: DATA, RECORDS, EVIDENCE, AND AUDIT
 
 ## 41. Evidence is not authority
 
 The project maintains a strict distinction:
 
-**Authority defines what is permitted. Evidence establishes what happened.**
+**Authority defines permission. Evidence establishes what happened.**
 
 An image, receipt, test result, log, or digest does not independently grant permission.
 
-A model-generated summary does not become an authority merely because it is repeated.
+Repeating a model-generated summary does not make it an authority.
 
 The source contract and registered Owner decisions remain authoritative.
 
@@ -921,17 +921,17 @@ Every executed devkit operation must have a corresponding record identifying:
 
 For file mutations, record the relevant before-and-after artifact identities.
 
-A tool call that failed or was refused must still be visible as such.
+The record must still show a failed or refused tool call as such.
 
-No Agent may claim that an operation succeeded merely because it generated a command or received an ambiguous response.
+No Agent may claim success merely because it generated a command or got an ambiguous response.
 
 ## 43. User-visible execution transparency
 
-The harness must expose meaningful execution events to the authorized user.
+The runtime must expose meaningful execution events to the authorized user.
 
 For each tool action, the system should make available:
 
-- The action being performed.
+- The action in progress.
 - Its ticket or task identity.
 - Its execution status.
 - Its output or refusal.
@@ -950,16 +950,16 @@ If the driver reports an unknown operation outcome:
 1. Do not blindly retry.
 2. Inspect the devkit task list.
 3. Read the target artifact through the authorized devkit.
-4. Verify whether the operation was dispatched.
+4. Verify whether the driver dispatched the operation.
 5. Locate any matching receipt.
 6. Record the observed state.
 7. Retry only after the outcome is understood and the ticket still authorizes the act.
 
-An operation must never be represented as completed solely because the harness lost the response.
+The Agent must never represent an operation as completed solely because the runtime lost the response.
 
 ## 45. Project-state claims
 
-Claims of the following kinds require verifiable support:
+These claim kinds require verifiable support:
 
 - Complete.
 - Passed.
@@ -974,9 +974,9 @@ Claims of the following kinds require verifiable support:
 - Verified.
 - Unchanged.
 
-Where the family sweep is the designated authority for a state claim, the Agent must cite the relevant sweep digest and supporting row or stage identifier.
+For state claims, the Agent must cite the designated family sweep digest and supporting row or stage.
 
-Where a test or build is the relevant evidence source, the Agent must identify the exact run and artifact.
+For test or build evidence, the Agent must identify the exact run and artifact.
 
 A sentence without evidence is not a substitute for the required audit record.
 
@@ -997,7 +997,7 @@ A project-state statement contradicted by the authoritative sweep or source must
 
 A summary must not omit an unresolved requirement to make the project appear complete.
 
-# PART VIII — DELEGATION AND MULTI-AGENT WORK
+# PART VIII: DELEGATION AND MULTI-AGENT WORK
 
 ## 47. Delegation authority
 
@@ -1018,9 +1018,9 @@ A subagent receives no broader authority than the parent.
 
 ## 48. No authority laundering
 
-An Agent may not use another agent, contractor, model, browser session, or remote process to perform an act it is not authorized to perform directly.
+An Agent may not use another agent, model, session, or process for an act it cannot perform directly.
 
-The following are prohibited:
+The contract prohibits:
 
 - Delegating a devkit bypass.
 - Asking another agent to read a restricted file outside the devkit.
@@ -1033,11 +1033,11 @@ Every delegated operation must remain traceable to the parent ticket and the fam
 
 ## 49. Independent review
 
-Where practical, implementation and verification should be separated.
+Where practical, implementation and verification should use separate agents.
 
-The Agent that proposes a material change should not be the sole source of evidence that the change satisfies its own acceptance criteria.
+An Agent that proposes a material change should not alone prove it meets acceptance criteria.
 
-Independent review is required for:
+The project requires independent review for:
 
 - Security boundary changes.
 - Signing and key-management changes.
@@ -1047,7 +1047,7 @@ Independent review is required for:
 - Destructive data operations.
 - Changes to the canonical devkit.
 
-# PART IX — APPROVALS, EXCEPTIONS, AND EXTERNAL ACTIONS
+# PART IX: APPROVALS, EXCEPTIONS, AND EXTERNAL ACTIONS
 
 ## 50. Actions authorized by ordinary tickets
 
@@ -1063,11 +1063,11 @@ A valid ticket may authorize ordinary in-scope development operations, including
 - Updating project documentation.
 - Repairing failures within the authorized scope.
 
-These actions do not require separate Owner approval for every individual operation when the ticket explicitly grants the relevant capability.
+These actions need no separate Owner approval for each operation when the ticket grants that capability.
 
 ## 51. Actions requiring explicit Owner approval
 
-The following require a separately recorded Owner approval unless the Owner has expressly established a more specific standing authorization:
+These actions require separately recorded Owner approval unless a specific standing authorization applies:
 
 - Merging into a protected or release branch.
 - Publishing a public release.
@@ -1096,7 +1096,7 @@ An exception must be explicit, written, scoped, and recorded in the Owner author
 
 It must identify:
 
-- The exact requirement being excepted.
+- The exact requirement the exception covers.
 - The reason.
 - The precise action and target.
 - The duration.
@@ -1110,13 +1110,13 @@ A conversational suggestion, agent interpretation, temporary tool failure, or ru
 
 An exception cannot legalize conduct prohibited by law or grant rights the Owner does not possess.
 
-An exception to the family devkit must be made through a valid Owner-controlled amendment to the family authority system, not a silent project-level workaround.
+The Owner alone may make a devkit exception through a valid family authority amendment.
 
-# PART X — INCIDENTS, BYPASSES, AND REMEDIATION
+# PART X: INCIDENTS, BYPASSES, AND REMEDIATION
 
 ## 53. Unauthorized operation classification
 
-An operation performed outside the family devkit must be recorded as an authority collision.
+The Agent must record an operation outside the family devkit as an authority collision.
 
 Relevant classifications include:
 
@@ -1140,7 +1140,7 @@ The Agent must not use an unrelated refusal code to conceal the nature of the fa
 
 ## 54. Immediate response to a bypass
 
-When an Agent discovers that project work has been performed outside the authorized path:
+When an Agent discovers project work outside the authorized path:
 
 1. Stop further mutations.
 2. Do not treat the resulting state as accepted.
@@ -1149,7 +1149,7 @@ When an Agent discovers that project work has been performed outside the authori
 5. Identify the affected repository, files, machine, service, and branch.
 6. Establish the last known authorized state.
 7. Compare the current state with the authorized baseline.
-8. Determine whether restricted information, credentials, or external systems were affected.
+8. Identify any affected restricted information, credentials, or external systems.
 9. Notify the Owner.
 10. Obtain a ticket for remediation.
 
@@ -1157,7 +1157,7 @@ The Agent must not silently delete evidence, rewrite the history, or continue bu
 
 ## 55. Re-performance and recovery
 
-Unverified changes must be reviewed before reuse.
+The Agent must review unverified changes before reuse.
 
 Where appropriate, the work must be re-performed through the authorized family devkit.
 
@@ -1173,7 +1173,7 @@ Re-performance requires:
 
 A bypassed operation is not validated merely because the output appears correct.
 
-The Owner may approve an independently reviewed artifact for reuse, but that decision must not falsify the provenance of the original operation.
+The Owner may approve a reviewed artifact for reuse without falsifying the original operation's provenance.
 
 ## 56. Security incident
 
@@ -1190,11 +1190,11 @@ A potential security incident includes:
 - A failure of signature verification.
 - A compromise of the CUA driver or devkit.
 
-The Agent must stop the affected operation, preserve the evidence, prevent further disclosure where it can do so safely, and notify the Owner.
+The Agent must stop the operation, preserve evidence, prevent further disclosure safely, and notify the Owner.
 
-The Owner or a qualified human delegate determines containment, credential revocation, legal assessment, affected-party notification, and any required regulator or platform notice.
+The Owner or qualified human delegate determines containment, revocation, legal review, notifications, and regulator notice.
 
-The Agent must not make unilateral legal admissions, promise compensation, notify regulators, or contact affected third parties unless specifically authorized.
+The Agent must not make legal admissions, promise compensation, notify regulators, or contact affected parties without authorization.
 
 ## 57. No concealment or retrospective fabrication
 
@@ -1204,7 +1204,7 @@ The Agent must never:
 - Create a receipt for an operation that did not occur.
 - Alter a signed record.
 - Replace a failed test result with a fabricated pass.
-- Claim that an unauthorized operation was authorized after the fact.
+- Claim that the Owner authorized an unauthorized operation after the fact.
 - Hide a failed driver call.
 - Delete a refusal to improve completion statistics.
 - Change the meaning of a log row.
@@ -1212,7 +1212,7 @@ The Agent must never:
 
 Corrections must preserve the original record and append a traceable correction.
 
-# PART XI — CONFIDENTIALITY, RETENTION, AND TERMINATION
+# PART XI: CONFIDENTIALITY, RETENTION, AND TERMINATION
 
 ## 58. Confidentiality
 
@@ -1220,7 +1220,7 @@ Contributors must use restricted project information only for authorized project
 
 They must not disclose restricted information to unrelated parties or services.
 
-Access must be limited to the minimum necessary.
+The project must limit access to the minimum necessary.
 
 Confidentiality duties survive termination for the period required by the applicable signed agreement and law.
 
@@ -1264,7 +1264,7 @@ Upon revocation, the Agent must:
 
 The Owner must arrange revocation of relevant tokens, sessions, accounts, and machine credentials through their authorized administrative systems.
 
-# PART XII — ACCEPTANCE AND REMEDIES
+# PART XII: ACCEPTANCE AND REMEDIES
 
 ## 61. Conditions of valid delivery
 
@@ -1272,38 +1272,38 @@ A delivery is not accepted merely because code, documentation, or an application
 
 Acceptance requires all applicable conditions:
 
-1. The work was authorized by a valid ticket.
+1. A valid ticket authorized the work.
 2. Project reads and mutations used the family devkit.
-3. Calls were carried by the attested CUA driver.
+3. The attested CUA driver carried the calls.
 4. Required signatures and receipts exist.
 5. The target artifacts are identifiable.
 6. Changes are present in the authorized repository.
 7. Required tests and builds passed.
 8. Required CI evidence exists.
-9. Licensing and provenance are recorded.
+9. The project records licensing and provenance.
 10. Security and privacy checks are complete.
 11. The creative contract's acceptance criteria are met.
-12. Known limitations are disclosed.
+12. The delivery discloses known limitations.
 13. The Owner or designated reviewer accepts the delivery.
 
 ## 62. Rejection conditions
 
-A delivery must be rejected or held as unverified if:
+The Owner or reviewer must reject or hold a delivery as unverified if:
 
-- It was produced outside the authorized devkit.
+- The Agent produced it outside the authorized devkit.
 - Project reads lack required signed receipts.
 - The CUA driver is not attested.
 - The ticket does not authorize the work.
 - The required evidence is missing.
-- The artifact cannot be matched to the receipt.
+- The artifact does not match the receipt.
 - The required signatures are absent or invalid.
 - The work silently changes governing scope.
 - License obligations are unknown or unmet.
-- Tests are fabricated or incomplete.
+- The Agent fabricated tests or left them incomplete.
 - The delivery conceals unresolved failures.
 - The implementation violates the creative contract.
 
-A technically correct artifact may be preserved for inspection, but it does not become an authorized delivery through appearance alone.
+The Owner may preserve a technically correct artifact for inspection, but appearance alone does not authorize delivery.
 
 ## 63. Remedies and correction
 
@@ -1320,15 +1320,15 @@ Upon a breach or authority collision, the Owner may:
 - Require replacement of compromised credentials.
 - Suspend or terminate the affected Contributor's authorization.
 
-Any contractual damages, indemnification, limitation of liability, or dispute remedies must be established in a separately reviewed agreement with the relevant legal parties.
+The legal parties must establish any damages, indemnity, liability limit, or dispute remedy in a reviewed agreement.
 
-This document does not invent a statutory penalty or automatically establish a damages amount.
+The contract does not invent a statutory penalty or automatically establish a damages amount.
 
-# PART XIII — GOVERNING LAW AND LEGAL REVIEW
+# PART XIII: GOVERNING LAW AND LEGAL REVIEW
 
 ## 64. Federal legal baseline
 
-This document uses the United States federal legal framework as its provisional baseline because the project is being developed in a U.S.-connected environment.
+The contract uses United States federal law as its baseline because the project operates in a U.S.-connected environment.
 
 The principal federal authorities considered are:
 
@@ -1346,9 +1346,9 @@ This is not a representation that these are the only laws applicable to the proj
 
 ## 65. State and international law
 
-The Owner must select the actual governing state law and venue before this document is executed as a complete external agreement.
+The Owner must select governing state law and venue before executing the contract as a complete external agreement.
 
-The Owner's browser location or an estimated geographic location does not establish residence, contractual domicile, or the correct forum.
+A browser or estimated location does not establish residence, domicile, or the correct forum.
 
 The project must separately assess state and international law where relevant to:
 
@@ -1364,17 +1364,17 @@ The project must separately assess state and international law where relevant to
 - Sales, subscriptions, and payments.
 - International distribution.
 
-No jurisdiction-specific legal conclusion is made until the relevant facts and jurisdiction are established.
+The Owner and Agent must establish the relevant facts and jurisdiction before any jurisdiction-specific legal conclusion.
 
 ## 66. Electronic execution
 
-Where the parties intend to sign electronically, they must retain the complete signed document and evidence of the identity and intent of the human signers.
+For electronic signing, the parties must retain the signed document and each human signer's identity and intent evidence.
 
 A BLAKE3 digest or Ed25519 receipt may support integrity and provenance. It does not automatically replace a legally sufficient signature or the applicable requirements for a transfer of rights.
 
 ## 67. Independent legal review
 
-Before this document is used to bind an external contractor, employee, commercial service provider, or other legal party, the Owner should have a qualified attorney review:
+Before binding an external party, the Owner should have a qualified attorney review:
 
 - Governing law.
 - Venue.
@@ -1387,9 +1387,9 @@ Before this document is used to bind an external contractor, employee, commercia
 - Termination and remedies.
 - Any applicable privacy or consumer-protection requirements.
 
-The Owner may adopt the operational devkit rules immediately as internal project authorization without representing that every clause is already an enforceable third-party agreement.
+The Owner may adopt devkit rules immediately as internal authorization without claiming every clause is an enforceable agreement.
 
-# PART XIV — AMENDMENTS AND FINAL AUTHORITY
+# PART XIV: AMENDMENTS AND FINAL AUTHORITY
 
 ## 68. Amendment procedure
 
@@ -1401,8 +1401,8 @@ Amendments must:
 - Preserve the previous version.
 - Complete the family adoption act under clause 83.
 - Carry a new revision and digest.
-- Be entered in the authority register.
-- Be reflected in the applicable project fixture and ticket process.
+- Appear in the authority register.
+- Appear in the applicable project fixture and ticket process.
 
 No amendment waits for one human signature or for the Owner's personal availability.
 
@@ -1418,11 +1418,11 @@ No lower-level ticket can amend it.
 
 ## 69. Survival
 
-Clauses relating to intellectual property, licensing, confidentiality, restricted data, security incidents, evidence preservation, and accrued obligations survive termination to the extent provided by applicable law and the relevant signed agreements.
+IP, licensing, confidentiality, restricted-data, security, evidence, and accrued-obligation clauses survive termination as law and signed agreements provide.
 
 ## 70. Severability and interpretation
 
-If a provision is found unenforceable, the remaining provisions continue to apply to the extent permitted by law.
+If a provision proves unenforceable, the remaining provisions continue to apply as law permits.
 
 The parties should replace an invalid provision with a lawful one that most closely preserves its intended purpose.
 
@@ -1430,25 +1430,25 @@ Headings are for navigation and do not override the text.
 
 ## 71. Final authority statement
 
-The Agent is authorized to develop this project only through the registered family development system and only within a valid Owner-approved scope.
+Only a valid Owner-approved ticket authorizes the Agent to develop this project through the registered family development system.
 
 The family devkit is not an optional convenience.
 
 It is the required authorization, execution, and evidence path.
 
-An operation performed outside that path is not an accepted project operation, regardless of whether it appears technically successful.
+An operation outside that path is not accepted, even if it appears technically successful.
 
 The creative contract determines the game's intended form.
 
-This contract protects the authority, legal rights, security, provenance, and development process through which that game is built.
+This contract protects the authority, legal rights, security, provenance, and development process that builds that game.
 
-**No agent may replace the Owner's authority with its own interpretation, and no technical result may replace the evidence required to establish that authorized work actually occurred.**
+**No agent may substitute its interpretation for Owner authority or a technical result for evidence of authorized work.**
 
 ---
 
-# EXHIBIT A — REQUIRED PROJECT AUTHORITY MANIFEST
+# EXHIBIT A: REQUIRED PROJECT AUTHORITY MANIFEST
 
-The following values must be completed through the family registration process.
+The family registration process must complete these values.
 
 | Field | Registered value |
 |---|---|
@@ -1478,7 +1478,7 @@ A blank value is not permission to invent a value.
 
 An unverified field must remain marked unverified until established through the authorized process.
 
-# EXHIBIT B — MINIMUM TASK AUTHORIZATION RECORD
+# EXHIBIT B: MINIMUM TASK AUTHORIZATION RECORD
 
 Each task must carry an authorization record sufficient to identify its scope.
 
@@ -1503,9 +1503,9 @@ owner_approval_requirements:
 expiration_or_revocation:
 ```
 
-The record must be validated by the family devkit before an operation is dispatched.
+The family devkit must validate the record before dispatching an operation.
 
-# EXHIBIT C — MINIMUM EXECUTION RECEIPT
+# EXHIBIT C: MINIMUM EXECUTION RECEIPT
 
 Each completed operation must provide a verifiable receipt containing the fields required by the family receipt protocol.
 
@@ -1533,11 +1533,11 @@ signer_identity_2:
 receipt_location:
 ```
 
-A receipt must not be fabricated after the event.
+No one may fabricate a receipt after the event.
 
-A missing receipt must remain missing until the operation is properly re-performed or otherwise established by an Owner-approved recovery process.
+A missing receipt must remain missing until the Agent re-performs the operation or the Owner approves recovery.
 
-# EXHIBIT D — DEVKIT COLLISION RESPONSE
+# EXHIBIT D: DEVKIT COLLISION RESPONSE
 
 Upon detecting an unauthorized operation:
 
@@ -1556,37 +1556,37 @@ Upon detecting an unauthorized operation:
 12. Record the final disposition without erasing the original event.
 ```
 
-Unknown outcomes must not be retried blindly.
+The Agent must not blindly retry an unknown outcome.
 
-# EXHIBIT E — LEGAL AND TECHNICAL REFERENCE REGISTER
+# EXHIBIT E: LEGAL AND TECHNICAL REFERENCE REGISTER
 
 **Federal statutes**
 
-- Computer Fraud and Abuse Act — 18 U.S.C. § 1030  
+- Computer Fraud and Abuse Act  
   https://uscode.house.gov/us/usc/t18/s1030/
 
-- Stored Communications Act — 18 U.S.C. § 2701  
+- Stored Communications Act  
   https://uscode.house.gov/us/usc/t18/s2701/
 
-- Wiretap Act — 18 U.S.C. § 2511  
+- Wiretap Act  
   https://uscode.house.gov/us/usc/t18/s2511/
 
-- Copyright Act — 17 U.S.C. §§ 101, 106, 201, 204  
+- Copyright Act  
   https://uscode.house.gov/us/usc/t17/
 
-- Anti-circumvention — 17 U.S.C. § 1201  
+- Anti-circumvention  
   https://uscode.house.gov/us/usc/t17/s1201/
 
-- Defend Trade Secrets Act — 18 U.S.C. §§ 1836, 1839  
+- Defend Trade Secrets Act  
   https://uscode.house.gov/us/usc/t18/
 
-- E-SIGN Act — 15 U.S.C. § 7001  
+- E-SIGN Act  
   https://uscode.house.gov/us/usc/t15/s7001/
 
 **Judicial authority**
 
-- *Van Buren v. United States*, 593 U.S. 374 (2021)  
-  https://www.supremecourt.gov/opinions/20pdf/19-783_k53l.pdf
+- *Van Buren v. United States*  
+  https://www.scotusblog.com/cases/van-buren-v-united-states
 
 **Copyright and AI**
 
@@ -1595,8 +1595,8 @@ Unknown outcomes must not be retried blindly.
 
 **Secure development and AI risk references**
 
-- NIST SP 800-218, Secure Software Development Framework  
-  https://csrc.nist.gov/pubs/sp/800/218/final
+- NIST Secure Software Development Framework  
+  https://csrc.nist.gov/Projects/SSDF
 
 - NIST AI Risk Management Framework  
   https://www.nist.gov/itl/ai-risk-management-framework
@@ -1620,9 +1620,9 @@ Unknown outcomes must not be retried blindly.
 - `alacripose/civilian-restore/AGENTS.md`
 - `alacripose/civilian-restore/tools/cua_devkit/README.md`
 - `alacripose/civilian-restore/docs/DEVKIT-SHELL-FAULTS.md`
-- `alacripose/civilian-restore/tickets/RESTORE-0005-shared-app-substrate-and-devkit.md`
+- RESTORE-0005: `alacripose/civilian-restore/tickets/RESTORE-0005-shared-app-substrate-and-devkit.md`
 - The current registered family authority fixture and Owner authority records.
-- The live canonical family devkit and attested CUA driver, to be verified at project onboarding.
+- The project must verify the live canonical family devkit and attested CUA driver at onboarding.
 
 ---
 
@@ -1630,37 +1630,37 @@ Unknown outcomes must not be retried blindly.
 
 **Owner / Principal**
 
-Legal name: __________________________________
+Legal name: [blank]
 
-Capacity: ____________________________________
+Capacity: [blank]
 
-Signature: ___________________________________
+Signature: [blank]
 
-Date: ________________________________________
+Date: [blank]
 
 **Human Operator / Contractor, if applicable**
 
-Legal name: __________________________________
+Legal name: [blank]
 
-Capacity: ____________________________________
+Capacity: [blank]
 
-Signature: ___________________________________
+Signature: [blank]
 
-Date: ________________________________________
+Date: [blank]
 
 **Project registration**
 
-Repository: __________________________________
+Repository: [blank]
 
-Creative contract revision and digest: ______________________________
+Creative contract revision and digest: [blank]
 
-Legal baseline revision and digest: _________________________________
+Legal baseline revision and digest: [blank]
 
-Canonical family devkit revision and digest: _________________________
+Canonical family devkit revision and digest: [blank]
 
-Governing law and venue: ___________________________________________
+Governing law and venue: [blank]
 
-**Note:** The AI Agent itself does not execute this acknowledgment. Its use is controlled by the Owner's authorization, the family devkit, and the relevant human or organizational agreements.
+**Note:** The AI Agent itself does not execute this acknowledgment. The Owner's authorization, family devkit, and relevant human or organizational agreements control its use.
 # PART XV: FAMILY COURT RIGHTS ON REAL LAW
 
 ## 74. Authority and scope
