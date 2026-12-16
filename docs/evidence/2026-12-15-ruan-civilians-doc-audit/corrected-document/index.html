@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0e11">
+<title>Civilians documentation in legacy threads</title>
+<meta name="description" content="Audited record of legacy threads and evidence">
+  <link rel="stylesheet" href="./controls.css">
+  <link rel="stylesheet" href="./bridge.css">
+<style>
+:root { --brass:#b08d57; --brass-lit:#e2c188; --paper:#d9c9a6; --ink:#0b0906; --panel:#14100b; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--ink); color:var(--paper); font:16px/1.6 Georgia,serif; }
+main.steps { max-width:1060px; margin:0 auto; padding:48px 24px 72px; }
+.surface { position:relative; background:none; }
+.surface::before { content:""; position:absolute; inset:0; z-index:0; clip-path:var(--clip,none); background:linear-gradient(180deg,rgba(176,141,87,.1),rgba(176,141,87,.02) 70%,transparent),var(--panel); }
+.surface>* { position:relative; z-index:1; }
+.bar { display:flex; gap:14px; align-items:center; padding:14px 18px; }
+.bar .mark { width:28px; height:28px; flex:0 0 28px; }
+.bar h1 { margin:0; font-size:28px; line-height:1.1; font-weight:400; }
+.state { margin:4px 0 0; font:12px/1.4 "Segoe UI",system-ui,sans-serif; color:#9c8a6b; }
+.eyebrow,h2 { margin:0 0 10px; font:600 12px/1.4 "Segoe UI",system-ui,sans-serif; letter-spacing:.22em; text-transform:uppercase; color:var(--brass); }
+.eyebrow { margin-top:30px; }
+.lede { margin:0 0 20px; max-width:62ch; font-size:18px; color:#cbb894; }
+.links { display:flex; flex-wrap:wrap; gap:12px; margin:18px 0 26px; }
+.links a { display:inline-block; padding:12px 22px; text-decoration:none; }
+.links a span { font:600 14px/1 "Segoe UI",system-ui,sans-serif; color:var(--brass-lit); }
+.grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+.card,.panel { padding:18px 22px; }
+.card h3 { margin:0 0 8px; font-size:18px; font-weight:400; color:var(--brass-lit); }
+.card p,.panel p { margin:0; color:#cbb894; }
+.panel { margin-top:24px; }
+table { width:100%; border-collapse:collapse; font:14px/1.5 Consolas,ui-monospace,monospace; }
+td { padding:8px 4px; border-bottom:1px solid rgba(176,141,87,.16); color:#cbb894; }
+td:last-child { text-align:right; color:var(--brass-lit); }
+.run pre { margin:12px 0 0; font:14px/1.8 Consolas,ui-monospace,monospace; color:#d6c3a0; overflow-x:auto; }
+.ident { display:block; margin-top:8px; color:#cbb894; }
+.caption { margin:8px 2px 0; font:12px/1.5 "Segoe UI",system-ui,sans-serif; color:#9c8a6b; }
+footer { margin-top:44px; font:12px/1.6 "Segoe UI",system-ui,sans-serif; color:#857257; }
+footer span { margin-right:18px; }
+</style>
+</head>
+<body>
+<main class="steps" data-region="body">
+  <header class="bar surface" data-region="bar" data-contour="card">
+    <div class="mark surface" data-contour="card" aria-hidden="true"></div>
+    <div class="title">
+      <h1>Civilians documentation</h1>
+      <p id="audit-state" class="state" data-region="status">Revision 5 audit complete on 16 December 2026</p>
+    </div>
+  </header>
+
+  <p class="eyebrow">Ruan audit correction</p>
+
+  <p class="lede">Audited record of legacy threads and evidence</p>
+
+  <nav class="links" aria-label="Project links">
+      <a class="popit-button surface" data-contour="card" href="https://github.com/alacripose/civilians/commit/6ed57929eea51d34143fc4dbd26dd11e7d7d6be5"><span>Main commit</span></a>
+      <a class="popit-button surface" data-contour="card" href="https://github.com/alacripose/civilian-restore"><span>Restore repo</span></a>
+  </nav>
+
+  <section class="panel surface" data-contour="card">
+    <div id="audit-rows" class="ident">Counts come from the main worktree</div>
+  </section>
+
+  <section class="panel surface run" data-contour="card">
+    <h2>Corrected document</h2>
+    <pre>Civilians documentation in legacy threads
+Corrected for revision 5 by Ruan on 16 December 2026
+Body claims: 61
+Confirmed claims: 61
+Wrong claims: 0
+Unverified claims: 0
+C-17 applied with no correction owed
+Main commit: `6ed57929eea51d34143fc4dbd26dd11e7d7d6be5`
+README.md blob: 3930 bytes
+AGENTS.md blob: 14709 bytes
+Game contract blob: 61931 bytes
+Development contract blob: 78303 bytes
+Meridian revision blob: 835 bytes
+Blob sizes count LF line endings
+Working tree door reads add CRLF
+Evidence files: 265 total
+PNG images: 131
+JSON data: 47 files
+TXT files: 68
+MD files: 14
+LOG files: 5
+Text docs: 87 MD TXT LOG files
+`71e8f398`: absent from desktop database, turns unread
+`7d8d2038`: title checked, turns unread
+`8b49385a`: title checked, turns unread
+`b81245ed`: title checked, turns unread
+`09826b50`: title checked, turns unread
+`e41589db`: title checked and files exist, turns unread
+`04d26aab`: unread, not named as an author
+`a26e3aa7`: unread, not named as an author
+`c464c78b`: unread, not named as an author
+World model files exist in restore repo
+No chat-read route, nine ids stay unread
+Refusal: marlowe-chat-read-verb-absent
+Sweep register mismatch recorded in defect ledger
+Report: audit-report.md
+Gate pin: `3de8be73c521526792cc28bd4ebb726b8dbbe13e`
+Writer pin: `cec156ec40a4d7469b7e4839a1801557265cbe97`</pre>
+    <p class="caption">Every line states only checked facts</p>
+  </section>
+
+  <footer data-region="foot">Civilians documentation audit
+    <span id="gate" class="mono" title="Gate result">Pinned gate passed</span>
+    <span id="report" class="mono" title="Audit report">audit-report.md</span>
+  </footer>
+</main>
+
+</body>
+</html>
