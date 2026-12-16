@@ -144,7 +144,7 @@ landing-machine-absent: /api/axis/system did not answer at http://127.0.0.1:8787
 
 ## Ticket and branch
 
-- Ticket: `F:/Documents/civilians/tickets/T-RUAN-0012.md`, digest `blake3:4bbd57151ca4aaa655bc2e3f2794cc5ca0e94c168315cadf0cf6bf1125e65a68`.
+- Ticket: `F:/Documents/civilians/tickets/T-RUAN-0012.md`. Audit-start digest `blake3:4bbd57151ca4aaa655bc2e3f2794cc5ca0e94c168315cadf0cf6bf1125e65a68`; completion update digest `blake3:3700b1f6b0ab2ba724a89a8dd2c909547376feb5c7c1d77429fda78c6b4dee4a`. The ticket update records the branch, head, push route, gate result and commits.
 - Issue: `alacripose/systems_orchestration_manager#66`.
 - Branch: `ruan/civilians-doc-audit`, worktree `F:/Documents/civilians/lives/ruan/civilians-doc-audit`, base `6ed57929eea51d34143fc4dbd26dd11e7d7d6be5`.
 - No commit on main. No pull request opened. Push goes through the door push route.
