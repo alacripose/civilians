@@ -1,0 +1,16 @@
+{
+  "capped": false,
+  "code": "",
+  "copy_strings": 52,
+  "evidence_files": 0,
+  "files": 5,
+  "findings": 0,
+  "floor": 1,
+  "partial": false,
+  "prose_files": 1,
+  "prose_strings": 52,
+  "root": "/mnt/f/Documents/systems_orchestration_manager/probes/2026-12-15-ruan-doc-audit/corrected-document",
+  "sample": [],
+  "skipped_large": 0,
+  "state": "pass"
+}
