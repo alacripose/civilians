@@ -1,0 +1,2 @@
+MSYS2_ARG_CONV_EXCL='*' wsl.exe -d Debian -e python3 /mnt/f/Documents/systems_orchestration_manager/probes/2026-12-15-ruan-contract/prose_gate_pin/family_prose_gate.py --root /mnt/f/Documents/civilians/lives/ruan/civilians-doc-audit/docs/evidence/2026-12-15-ruan-civilians-doc-audit/corrected-document
+exit=0

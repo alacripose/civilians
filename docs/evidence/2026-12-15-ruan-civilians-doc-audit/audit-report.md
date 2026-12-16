@@ -140,7 +140,7 @@ landing-machine-absent: /api/axis/system did not answer at http://127.0.0.1:8787
 - Corrected project content: `corrected-document/landing-project.json`.
 - Corrected page: `corrected-document/index.html`, rendered by the writer, not hand-authored.
 - Prose requests for the drawn surface: `corrected-document/prose-requests.json` with `{"requests":[{"whole_surface":true}]}`.
-- Final pinned gate command and result are recorded in `gate-result.json` beside this report.
+- Final pinned gate command is in `gate-command.txt` beside this report. Its exact JSON result is in `gate-result.json`: `state` pass, `findings` 0, `prose_files` 1, `copy_strings` 52, `prose_strings` 52.
 
 ## Ticket and branch
 
