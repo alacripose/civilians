@@ -1,0 +1,100 @@
+{
+  "schema": "family.web-research/1",
+  "ticket": "T-RUAN-0013",
+  "issue": "https://github.com/alacripose/civilians/issues/12",
+  "checked_at": "2026-12-20",
+  "sources": [
+    {
+      "id": "co-6-1-105",
+      "title": "Colorado Revised Statutes Section 6-1-105 (2025), Unfair or deceptive trade practices",
+      "publisher": "Justia",
+      "url": "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-105/",
+      "accessed": "2026-12-20",
+      "quote": "Either knowingly or recklessly makes a false representation as to the source, sponsorship, approval, or certification of goods, services, or property;",
+      "note": "Subsection (1)(b). The 2025 history adds other subsections with later effective dates. Subsection (1)(b) text matches the Colorado OLLS 2026 printout."
+    },
+    {
+      "id": "co-6-1-113",
+      "title": "Colorado Revised Statutes Section 6-1-113 (2025), Civil actions - damages - other relief - class actions",
+      "publisher": "Justia",
+      "url": "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-113",
+      "accessed": "2026-12-20",
+      "quote": "The provisions of this article shall be available in a civil action for any claim against any person who has engaged in or caused another to engage in any deceptive trade practice listed in this article.",
+      "note": "Subsection (1)(a) covers an actual or potential consumer injured by the practice, (1)(b) a successor in interest, and (1)(c) a person injured in business or occupation. Subsection (2) gives actual damages or 500 dollars, treble damages for bad faith and fees. Annotations: actual injury required (Hall v. Walter, 969 P.2d 224 (Colo. 1998)); public impact element stated in Hall; Allstate Ins. Co. v. Cruz, 733 F. Supp. 3d 1098 (D. Colo. 2024) annotation says injunctive relief is unavailable in private actions."
+    },
+    {
+      "id": "co-olls-2026",
+      "title": "Colorado Revised Statutes 2026, Title 6 Consumer and Commercial Affairs",
+      "publisher": "Colorado Office of Legislative Legal Services printout",
+      "url": "https://olls.info/crs/crs2026-title-06.pdf",
+      "accessed": "2026-12-20",
+      "note": "Uncertified printout, page 5 carries 6-1-105(1)(b) and page 18 carries 6-1-113(1). This is the cross-check against the official state compilation text."
+    },
+    {
+      "id": "valve-addoninfo",
+      "title": "Addoninfo.txt, Valve Developer Community",
+      "publisher": "Valve Developer Community",
+      "url": "https://developer.valvesoftware.com/wiki/Addoninfo.txt",
+      "accessed": "2026-12-20",
+      "note": "AddonInfo.txt is plain-text addon metadata in the Root folder of an addon, in KeyValues 1 structure. It was introduced with the Left 4 Dead engine branch. The sample root block is AddonInfo."
+    },
+    {
+      "id": "valve-kv3",
+      "title": "KeyValues3, Valve Developer Community",
+      "publisher": "Valve Developer Community",
+      "url": "https://developer.valvesoftware.com/wiki/Kv3",
+      "accessed": "2026-12-20",
+      "page_last_edited": "2026-08-28",
+      "note": "Text KV3 files carry a header comment with encoding UUID e21c7f3c-8a33-41c5-9977-a76d3a32aa0d and format UUID 7412167c-06e9-4698-aff2-e63eb59037e7. Tables use braces, members use key = value, arrays use brackets and commas, strings use double quotes, and comments use // or block comments. KV3 has no #include or #base."
+    },
+    {
+      "id": "source2-addons",
+      "title": "Addons, Working on content, Source 2 Wiki",
+      "publisher": "Source 2 Wiki",
+      "url": "http://www.source2.wiki/Basics/working-on-content/addons",
+      "accessed": "2026-12-20",
+      "note": "Deadlock uses Source 2. Source 2 addoninfo.txt is either KeyValues or KV3 depending on the game and its age. Older addons use KeyValues like AddonInfo with IsTemplate and IsPlayable. Newer tools write KV3, sometimes an empty document. The loader detects KV3 and reads it directly, else converts KeyValues into the same KV3 document and drops the AddonInfo root name."
+    },
+    {
+      "id": "android-v3",
+      "title": "APK signature scheme v3, Android Open Source Project",
+      "publisher": "Android Open Source Project",
+      "url": "https://source.android.com/docs/security/features/apksigning/v3",
+      "accessed": "2026-12-20",
+      "note": "APK Signature Scheme v3 adds a proof-of-rotation struct so a new signing key can sign an update with trust to the old key. The page says multiple signing certificates are not supported in v3 and Google Play does not publish apps signed with multiple certificates."
+    },
+    {
+      "id": "android-v32",
+      "title": "APK signature scheme v3.2, Android Open Source Project",
+      "publisher": "Android Open Source Project",
+      "url": "https://source.android.com/docs/security/features/apksigning/v3-2",
+      "accessed": "2026-12-20",
+      "note": "The v3.2 hybrid block requires exactly two signers, one classical and one post-quantum. Verification fails when the block has fewer or more than two signers. This is a real-world dual-signature check pattern."
+    },
+    {
+      "id": "debian-keys",
+      "title": "ftp-master.debian.org Archive Signing Keys",
+      "publisher": "Debian",
+      "url": "https://ftp-master.debian.org/keys.html",
+      "accessed": "2026-12-20",
+      "note": "Stable releases are signed by both the ftp-master automatic archive signing key in use at release time and a per-release stable key. Release files for proposed-updates, testing, unstable and experimental are signed only by the ftp-master automatic key. The security archive is signed by the ftp-master key only."
+    },
+    {
+      "id": "debian-release",
+      "title": "Debian Releases, integrity of the data in the releases",
+      "publisher": "Debian",
+      "url": "https://www.debian.org/releases/index",
+      "accessed": "2026-12-20",
+      "note": "Release files carry a digital signature in Release.gpg with the current archive signing key. For stable and oldstable an additional signature is generated with an offline key generated for the release by a Stable Release Team member."
+    }
+  ],
+  "law_text_check": {
+    "target_1": "C.R.S. 6-1-105(1)(b)",
+    "source_1_url": "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-105/",
+    "target_2": "C.R.S. 6-1-113(1)",
+    "source_2_url": "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-113",
+    "cross_check_url": "https://olls.info/crs/crs2026-title-06.pdf",
+    "result": "match",
+    "notes": "The contract quotes the 6-1-105(1)(b) text verbatim and the opening of 6-1-113(1) verbatim. The contract states the limits that private actions require injury, Colorado cases describe a public impact element, and a private action may not get injunctive relief."
+  }
+}

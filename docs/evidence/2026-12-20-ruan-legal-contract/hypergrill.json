@@ -1,0 +1,88 @@
+{
+  "schema": "family.hypergrill-record/1",
+  "ticket": "T-RUAN-0013",
+  "issue": "https://github.com/alacripose/civilians/issues/12",
+  "recorded_at": "2026-12-20",
+  "route": "Basement Chat /api/collab on Debian through devkit-example debian-run with a signed envelope",
+  "independent_agent": "basement-chat-deepseek (not Ruan, existing family route, no new subagent chat)",
+  "collab_id": "col-4fac1fd4c4ed",
+  "turn_id": "t-ebe4fe6594e38cf5671141af",
+  "state": "done",
+  "at": "2026-12-20T00:50:30Z",
+  "origin_evidence": "T-RUAN-0013@civilians /home/alacrity/ruan-legal-contract/ask.py direct",
+  "question_prompt": "You are an independent reviewer. Reply as Q1..Q10 only. Do not use tools. Use only this message. Correct any claim that is inaccurate or too strong. Keep each answer under 80 words.\n\nProposed civilians legal arm and user verification contract rev 1:\n- End-user publisher signs each VPK verified_addoninfo file (KeyValues 1: publisher, each asset path, maker, licence, tools, AI use, BLAKE3 digest, publisher Ed25519 sig, store Ed25519 sig). No file means unverified. Store record in SQLite and MongoDB is source of truth. False claim is mismatch between file and store record.\n- Colorado law and venue; breach of contract plus C.R.S. 6-1-105(1)(b) false source/certification representation and C.R.S. 6-1-113 private action. Ala is not a lawyer; no invented legal claim.\n- Allowed: code tools such as Deadlock Model Forge. Banned: asset generated solely by prompting a model provider. AI writer may check/edit only the asset a person builds.\n- Verified artist account: email, password, name, 18+, terms acceptance, signed consent, identity proof, portfolio, licence, signed verified mark.\n- On false claim: pull mark, leave mod up, verbose notice to subscribers, publisher has 7 days to disclose facts, then automated family court systems act. Both store and verified artist may claim.\n- Scope: any game/mod, Deadlock first demo landing page writer for Ala's public mods; signup and store UI from C++/Rust shokado family framework. Include seven-field family brief and clause 83 method.\n\nQ1 Is this Colorado legal basis accurate, and what must the contract avoid claiming?\nQ2 How should forum and venue read without overstating jurisdiction?\nQ3 What failure states should false claim and source of truth name?\nQ4 What must notice and 7-day cure preserve?\nQ5 What should verified artist signup and consent record cover?\nQ6 What addoninfo fields make allowed/banned tool test reviewable?\nQ7 How should dual signatures cover the record, including key rotation?\nQ8 Which store is authoritative if SQLite and MongoDB disagree?\nQ9 What acceptance checks should the first demo carry?\nQ10 How should the legal arm entity placeholder and adoption read?\n",
+  "answers": [
+    {
+      "id": "Q1",
+      "question": "Is this Colorado legal basis accurate, and what must the contract avoid claiming?",
+      "answer": "Partially accurate, too strong. C.R.S. 6-1-105(1)(b) reaches knowing false representations about source, sponsorship, approval, or certification in trade or commerce; § 6-1-113 supplies a private action, but plaintiffs must prove elements such as significant public impact, injury, and causation. A file/store mismatch alone is not a violation. Avoid asserting automatic liability, criminality, or \"certified\" legal status; label the theory untested and require counsel."
+    },
+    {
+      "id": "Q2",
+      "question": "How should forum and venue read without overstating jurisdiction?",
+      "answer": "Read it as a consensual clause, not a claim of worldwide jurisdiction: parties submit to Colorado courts and Colorado law, with venue in a named county, and agree to attempt cure first. Carve out mandatory consumer protections, non-waivable rights, and users outside Colorado; add severability and a fallback forum. Avoid saying Colorado law necessarily governs everyone or that a consumer cannot sue locally."
+    },
+    {
+      "id": "Q3",
+      "question": "What failure states should false claim and source of truth name?",
+      "answer": "Name states explicitly: no-file/unverified, malformed, missing signature, unknown/revoked key, digest mismatch, record-not-found, revision mismatch, store-signature mismatch, store-conflict, pending-claim, banned-tool-suspected, and disputed. \"Mismatch\" is too narrow: also cover a signed record that conflicts with reality or evidence. Any unrecognized state should refuse the verified mark rather than default to verified."
+    },
+    {
+      "id": "Q4",
+      "question": "What must notice and 7-day cure preserve?",
+      "answer": "Preserve the original file and store record, dated specific notice, evidence and digests, publisher's receipt and right to respond, and a dispute/pending status during the cure period. No deletion, no irreversible mark removal that destroys audit trail, and no court action before day 7 expires. Subscriber notice must be factual (\"unverified/pending, publisher notified\"), not a finding of guilt or disparagement. Restore mark if timely cured."
+    },
+    {
+      "id": "Q5",
+      "question": "What should verified artist signup and consent record cover?",
+      "answer": "Record legal name, verified email, 18+ attestation, password hash, terms version and timestamp, specific consent to identity processing, publication of the signed mark, and licence/ownership representations for portfolio assets. Include privacy notice, retention, withdrawal/revocation, and authority to sign. Keep identity-proof data minimal and secured; avoid collecting sensitive documents unless necessary, and log each consent revision."
+    },
+    {
+      "id": "Q6",
+      "question": "What addoninfo fields make allowed/banned tool test reviewable?",
+      "answer": "Include schema version, publisher ID, canonical asset paths with BLAKE3 digests, maker/author, licence, tool name/version and role (generator, checker, editor), explicit AI-use and model-provider fields, human-authorship attestation, timestamp, and signature domain/key ID. Add an edit/audit log for human-built assets and prompts for pure-generation evidence. Canonicalization and field order must be fixed so the review is reproducible."
+    },
+    {
+      "id": "Q7",
+      "question": "How should dual signatures cover the record, including key rotation?",
+      "answer": "Both publisher and store sign the same canonical, domain-separated record bytes, with key IDs, algorithm, schema, timestamp, and role labels; two distinct keys must sign, never one twice. For rotation, publish a signed rotation statement, keep historical public keys and timestamps for verification, mark old keys revoked/grace-period, and re-sign affected records with the new key. Verified-artist marks need a third role, not reuse of either key."
+    },
+    {
+      "id": "Q8",
+      "question": "Which store is authoritative if SQLite and MongoDB disagree?",
+      "answer": "The contract is contradictory if both are \"source of truth\". Designate MongoDB (or a signed append-only ledger) as authoritative and SQLite as a cache, or vice versa. On disagreement enter `store-divergence`: refuse the verified mark, preserve both versions, rebuild from the authoritative signed record, then repair the cache. Never let last-writer-win silently."
+    },
+    {
+      "id": "Q9",
+      "question": "What acceptance checks should the first demo carry?",
+      "answer": "Acceptance checks: real signed VPK/addoninfo verified by a real command; tamper cases (digest, signature, missing file, revoked key); banned pure-prompt asset vs allowed tool-assisted human asset; false-claim notice, 7-day cure, and court-demo; signup/consent and withdrawal; dual-signature and rotation; store-divergence refusal; a verified-artist claim and a store claim; clause 83 and seven-field brief present; prose gate passed; cited law checked to source; independent Q&A recorded. No claims beyond receipts."
+    },
+    {
+      "id": "Q10",
+      "question": "How should the legal arm entity placeholder and adoption read?",
+      "answer": "Use a visible placeholder such as \"[LEGAL ENTITY TO BE FORMED — ADOPTION PENDING]\" and state no entity currently exists. The draft binds no one until a named legal entity is formed, counsel approves, and an authorized signatory adopts it in a dated written resolution; record that adoption and signer authority. Until then it is a proposal, not an enforceable contract or legal opinion."
+    }
+  ],
+  "route_attempts": [
+    {
+      "collab_id": "col-5a44bf6632f2",
+      "note": "long prompt; turn stayed slow in tool phase and Basement Chat restarted after an OOM kill at 17:25:52 local; not used for the record"
+    },
+    {
+      "collab_id": "col-a5c18b977fa3",
+      "note": "short prompt; turn stayed slow in tool phase; not used for the record"
+    }
+  ],
+  "adopted_corrections": [
+    "Q1: labelled legal theory untested; added public impact, injury and causation; mismatch alone is not a violation; no automatic liability, criminality or legal-certification claim; counsel review before filing.",
+    "Q2: named Denver County venue; cure before filing; mandatory consumer protections and non-waivable rights carve-out; severability and fallback forum.",
+    "Q3: full named failure-state list; conflicts with reality or evidence included; any unrecognised state refuses the mark.",
+    "Q4: preserved originals and audit trail; pending-claim state; factual notice; restore on timely cure; court action only after day 7.",
+    "Q5: legal name, verified email, 18+ attestation, password hash, terms version, consent scope, consent log; ownership and licence representations; authority; privacy retention, withdrawal and revocation; minimal identity data.",
+    "Q6: added tool roles, AI provider, human attestation, per-asset digest, canonical path checks, created_at and signature domain to contract, verifier and samples.",
+    "Q7: signature domain and key ID, two distinct keys, signed rotation statement, historical keys, revoked or grace period, re-signing, separate verified artist role.",
+    "Q8: SQLite authoritative write store, MongoDB replicated read store, store-divergence refusal, preserve both, rebuild MongoDB from SQLite and audit log, no last-writer-wins.",
+    "Q9: expanded acceptance checks to cover notice, cure, court, consent, withdrawal, rotation, divergence, both claimants, clause 83, brief, gate, law check and independent answers.",
+    "Q10: visible placeholder [LEGAL ENTITY TO BE FORMED, ADOPTION PENDING]; no entity exists today; counsel review and dated written resolution before a legal claim; binds no entity until formation."
+  ]
+}

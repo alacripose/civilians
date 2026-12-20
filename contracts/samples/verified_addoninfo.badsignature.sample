@@ -1,0 +1,33 @@
+"VerifiedAddonInfo"
+{
+    "record_version" "1"
+    "schema" "family.verified-addoninfo/1"
+    "signature_domain" "family.verified-addoninfo/1"
+    "publisher_account" "ruan@civilians.example"
+    "publisher_key" "v5cAyGN1QlOrpQ/de0ds04wdaW2XXHglNEvhGEDq4b8="
+    "store_key" "fjGTi9ySqtgYoqdISFYklGOG45lcSVyHUQvzV0/RkbI="
+    "game" "deadlock"
+    "addon" "ruan-deadlock-sample"
+    "created_at" "2026-12-20T00:00:00Z"
+    "assets"
+    {
+        "asset"
+        {
+            "path" "models/heroes/haze/haze_sample.vmdl_c"
+            "asset_digest" "blake3:1111111111111111111111111111111111111111111111111111111111111111"
+            "maker_account" "ruan@civilians.example"
+            "licence" "CC-BY-4.0"
+            "tools_used" "Deadlock Model Forge 1.4, Blender 4.5"
+            "tool_roles" "generator: Deadlock Model Forge, checker: Blender"
+            "ai_use" "none"
+            "ai_provider" "none"
+            "human_attestation" "human-built"
+        }
+    }
+    "record_digest" "blake3:b071bae4405a3077498c0e843c56b8cb73f73b575ad4eea398a5c75ff1ae9512"
+    "signatures"
+    {
+        "publisher" "w3Ywt1kl3I0p/rLz78iFmoePI/i5rVOvFQYFlE80Xr/diS03bFxBdxv8V0dqXzegqyf5KMl9WcDbJalqjO8aCA=="
+        "store" "mv6MTjZm8ZSS6En/TB4igA/THjkGc5ErL56CqkQR6IKe7W2aLEeRhpRDKRl5ms6ra2kTaJiUUwYWf690XpWwDA=="
+    }
+}
