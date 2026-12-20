@@ -4,8 +4,8 @@
   "issue": "https://github.com/alacripose/civilians/issues/12",
   "checked_at": "2026-12-20",
   "contract": "contracts/legal_arm_verification_contract.md",
-  "contract_digest": "blake3:9437d443c17548e10ab7c41fb3f7a9c063ebe3e188b91fe3adc8e4b4290ab2dd",
-  "contract_bytes": 25169,
+  "contract_digest": "blake3:a0bebc32fd9f379a4eb62809858e00afbef415e571c90cc2d683f56f1633a466",
+  "contract_bytes": 25168,
   "writer": {
     "wrapper": "tools/prose_check_ruan.py",
     "wrapper_digest": "blake3:f910366be215a4b0e855f3d739a753b29a9eebf7fb8aeefcd8460df22b8ad108",
@@ -23,8 +23,8 @@
     "gate_digest": "blake3:d64f8f5b594aa222c49e09b2e6b0cced79df38f6e6d772d077bf3f35ae92be0a"
   },
   "receipts": [
-    "probes/2026-12-19-ruan-legal-contract/wt-rewrite-v2.json",
-    "probes/2026-12-19-ruan-legal-contract/wt-gate-v2.json"
+    "probes/2026-12-19-ruan-legal-contract/wt-rewrite-v3.json",
+    "probes/2026-12-19-ruan-legal-contract/wt-gate-v3.json"
   ],
-  "note": "The prose writer kept fenced statute and Owner quote spans. The gate passed with zero findings on the final contract digest."
+  "note": "The prose writer kept fenced statute and Owner quote spans. The gate passed with zero findings on the final contract digest. The branch file at head 54ad7cc and the raw GitHub file matched digest blake3:9437d443c17548e10ab7c41fb3f7a9c063ebe3e188b91fe3adc8e4b4290ab2dd and had no standalone heading numbers, split list numbers or broken table rows."
 }

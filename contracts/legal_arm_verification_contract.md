@@ -166,7 +166,7 @@ The verifier refuses a missing signature with `signature-absent`. It refuses one
 
 The verifier refuses a bad signature with `signature-invalid`. It refuses a wrong digest with `digest-mismatch`.
 
-A real sample verified by the family command sits at `contracts/samples/verified_addoninfo.sample`. The sanity check record holds the command output and the three refusal samples.
+A real sample verified by the family command sits at `contracts/samples/verified_addoninfo.sample`. The sanity check record holds the command output and the four refusal samples.
 
 ## 8. Store record and source of truth
 

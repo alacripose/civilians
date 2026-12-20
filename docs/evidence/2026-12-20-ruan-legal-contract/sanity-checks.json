@@ -44,9 +44,16 @@
         "refusal": "digest-mismatch",
         "expected": "blake3:2e7b45dc7ce14fef185ca0dd1f9b11bb556b0cdb698a429bc2ed1c8e64ae50f4",
         "recorded": "blake3:b071bae4405a3077498c0e843c56b8cb73f73b575ad4eea398a5c75ff1ae9512"
+      },
+      {
+        "sample": "contracts/samples/verified_addoninfo.badsignature.sample",
+        "sample_digest": "blake3:1435c5686cb3a2285a39de9826ac1d73d3f06c64dba310148fb643818e913a3f",
+        "exit": 1,
+        "refusal": "signature-invalid",
+        "note": "Real but wrong publisher signature over the same canonical record; publisher signature first byte flipped, record digest unchanged, store signature valid."
       }
     ],
-    "receipt_note": "Each command ran through the devkit door script route with a dual-signed envelope over the verifier script claim. Final probe receipts sit in probes/2026-12-19-ruan-legal-contract/wt-*-v2.json and wt-verify-*-v2.json.",
+    "receipt_note": "Each command ran through the devkit door script route with a dual-signed envelope over the verifier script claim. Probe receipts sit in probes/2026-12-19-ruan-legal-contract/wt-verify-*.json and probes/2026-12-19-ruan-legal-contract/wt-verify-badsignature.json.",
     "fields_checked": "record_version, schema, signature_domain, publisher_account, publisher_key, store_key, game, addon, created_at, assets(path, asset_digest, maker_account, licence, tools_used, tool_roles, ai_use, ai_provider, human_attestation), record_digest, signatures"
   },
   "law_source_check": {
