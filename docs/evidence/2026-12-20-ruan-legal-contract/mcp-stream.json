@@ -1,0 +1,71 @@
+{
+  "schema": "family.mcp-stream-record/1",
+  "ticket": "T-RUAN-0013",
+  "issue": "https://github.com/alacripose/civilians/issues/12",
+  "checked_at": "2026-12-20",
+  "mcp": {
+    "command": "devkit-example mcp",
+    "initialize": "devkit-example 0.1.0",
+    "tools_listed": 25,
+    "calls": [
+      {
+        "id": 3,
+        "tool": "list_dir",
+        "path": "F:/Documents/civilians/lives/ruan/civilians-legal-contract/contracts",
+        "held": true,
+        "digest": "blake3:1e89b389413bbc2e5ed5796361c48c28ba00ca0efa61cad3853e9417b0073e01"
+      },
+      {
+        "id": 4,
+        "tool": "read_file",
+        "path": "F:/Documents/civilians/lives/ruan/civilians-legal-contract/contracts/legal_arm_verification_contract.md",
+        "held": true,
+        "digest": "blake3:9437d443c17548e10ab7c41fb3f7a9c063ebe3e188b91fe3adc8e4b4290ab2dd",
+        "bytes": 25169
+      },
+      {
+        "id": 5,
+        "tool": "say",
+        "from": "ruan",
+        "to": "buffy",
+        "held": true,
+        "digest": "blake3:f2157dd2daed829a7908cc77df8d680f0e8cee5a7c2fef120914b4cfd42771b0"
+      },
+      {
+        "id": 6,
+        "tool": "verify",
+        "held": true,
+        "verified": "bcf67008f61460ad4134ca1b4b7c14bd9e5a6fefb1e68d55e5ecc791f9645075 signed by 2 distinct keys"
+      }
+    ],
+    "receipt": "probes/2026-12-19-ruan-legal-contract/mcp-call-final.jsonl"
+  },
+  "stream": {
+    "command": "devkit-example stream 8765 30000",
+    "transport": "plain loopback, not TLS; frames are dual-signed; ttl 30000 ms",
+    "calls": [
+      {
+        "tool": "list_dir",
+        "held": true,
+        "frame_digest": "blake3:aaab78bda38608838c0fcb3e89fe2665c2db1b85aeaedbbda777b75794220a39",
+        "body_digest": "blake3:1e89b389413bbc2e5ed5796361c48c28ba00ca0efa61cad3853e9417b0073e01",
+        "signers": 2,
+        "signatures": 2
+      },
+      {
+        "tool": "read_file",
+        "held": true,
+        "frame_digest": "blake3:bfe31a6a61822a9002c09de56bcc6bce02044bf2a743bd6043b8a5154d77e04a",
+        "body_digest": "blake3:9437d443c17548e10ab7c41fb3f7a9c063ebe3e188b91fe3adc8e4b4290ab2dd",
+        "bytes": 25169,
+        "signers": 2,
+        "signatures": 2
+      }
+    ],
+    "verify_tool_result": "held true; bcf67008f61460ad4134ca1b4b7c14bd9e5a6fefb1e68d55e5ecc791f9645075 signed by 2 distinct keys",
+    "receipts": [
+      "probes/2026-12-19-ruan-legal-contract/stream-final-list.json",
+      "probes/2026-12-19-ruan-legal-contract/stream-final-contract.json"
+    ]
+  }
+}

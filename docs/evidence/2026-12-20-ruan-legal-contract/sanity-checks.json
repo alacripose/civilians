@@ -1,0 +1,63 @@
+{
+  "schema": "family.sanity-checks/1",
+  "ticket": "T-RUAN-0013",
+  "issue": "https://github.com/alacripose/civilians/issues/12",
+  "checked_at": "2026-12-20",
+  "addoninfo_sample": {
+    "verifier": "tools/verify_addoninfo.py",
+    "verifier_digest": "blake3:c71ab5b98a193a2888d08c225a24a6d53ce8825719ca1609dbe2b0c622744c35",
+    "sample": "contracts/samples/verified_addoninfo.sample",
+    "sample_digest": "blake3:fa1968c198dd7c7f79079a7d404aa37ba00c49ac3239e82d64d8448eb96f7f2c",
+    "command": "devkit-example script --file F:/Documents/civilians/lives/ruan/civilians-legal-contract/tools/verify_addoninfo.py --ticket <T-RUAN-0013 worktree ticket> --proof <envelope> -- F:/Documents/civilians/lives/ruan/civilians-legal-contract/contracts/samples/verified_addoninfo.sample",
+    "exit": 0,
+    "held": true,
+    "stdout": {
+      "assets": 1,
+      "digest": "blake3:b071bae4405a3077498c0e843c56b8cb73f73b575ad4eea398a5c75ff1ae9512",
+      "held": true,
+      "publisher_key": "v5cAyGN1QlOrpQ/de0ds04wdaW2XXHglNEvhGEDq4b8=",
+      "refusal": null,
+      "signers": 2,
+      "store_key": "fjGTi9ySqtgYoqdISFYklGOG45lcSVyHUQvzV0/RkbI="
+    },
+    "canonical_record": "sorted-key compact JSON of the VerifiedAddonInfo root fields except record_digest and signatures",
+    "digest_algorithm": "BLAKE3 over the UTF-8 bytes of the canonical record",
+    "signature_algorithm": "Ed25519, two distinct keys, publisher key and store key over the same canonical bytes",
+    "rfc8032_test_vector": "passed: seed 9d61b19d... produced public key d75a9801... and signature e5564300... for the empty message",
+    "refusal_samples": [
+      {
+        "sample": "contracts/samples/verified_addoninfo.absent.sample",
+        "sample_digest": "blake3:e12a01b87f984f6f417bff05d6a899fbcc7e634a1411ed42f94ff27ee0af27da",
+        "exit": 1,
+        "refusal": "signature-absent"
+      },
+      {
+        "sample": "contracts/samples/verified_addoninfo.nondual.sample",
+        "sample_digest": "blake3:d6e76b2764e6731aa00e322387583902ffa952847a93c468fe08cf6150d30a7d",
+        "exit": 1,
+        "refusal": "signature-not-dual"
+      },
+      {
+        "sample": "contracts/samples/verified_addoninfo.tampered.sample",
+        "sample_digest": "blake3:ecb903fe0aff2d064a03e713e02f4bb350552861593a3cbbda5a0893b2a94bf8",
+        "exit": 1,
+        "refusal": "digest-mismatch",
+        "expected": "blake3:2e7b45dc7ce14fef185ca0dd1f9b11bb556b0cdb698a429bc2ed1c8e64ae50f4",
+        "recorded": "blake3:b071bae4405a3077498c0e843c56b8cb73f73b575ad4eea398a5c75ff1ae9512"
+      }
+    ],
+    "receipt_note": "Each command ran through the devkit door script route with a dual-signed envelope over the verifier script claim. Final probe receipts sit in probes/2026-12-19-ruan-legal-contract/wt-*-v2.json and wt-verify-*-v2.json.",
+    "fields_checked": "record_version, schema, signature_domain, publisher_account, publisher_key, store_key, game, addon, created_at, assets(path, asset_digest, maker_account, licence, tools_used, tool_roles, ai_use, ai_provider, human_attestation), record_digest, signatures"
+  },
+  "law_source_check": {
+    "target_1": "C.R.S. 6-1-105(1)(b)",
+    "target_2": "C.R.S. 6-1-113(1)",
+    "sources": [
+      "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-105/",
+      "https://law.justia.com/codes/colorado/title-6/fair-trade-and-restraint-of-trade/article-1/part-1/section-6-1-113",
+      "https://olls.info/crs/crs2026-title-06.pdf"
+    ],
+    "result": "match",
+    "note": "Contract quotes match the source text. Independent review Q1 corrections are applied: public impact, injury and causation must be proved; a file and store mismatch alone is not a violation; the theory is untested; counsel reviews before filing; no automatic liability, criminality or certified legal status."
+  }
+}
