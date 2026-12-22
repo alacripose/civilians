@@ -148,4 +148,25 @@ PASS lock wiring on main: #lock lets pointer events through; canvas#view receive
 
 ## 8. Commits and push
 
-(to be filled from the door commit and push answers)
+Door `commit` on `F:/Documents/civilians/lives/maren/lock-guard-on-main` with ticket `T-MAREN-0004@civilians`, author `Maren <maren@family>`. First call returned claim `commit|F:\Documents\civilians\lives\maren\lock-guard-on-main|blake3:0ea4aa4368a0c3e8b57a4a660b21674b98cb5acdef5b5e2542493dab310e8fa7|T-MAREN-0004@civilians`; signed with both keys (`verified: 1b57b6c89859c4bac1570422482bceb56788b059926af8d372b15e764f3c8b68 signed by 2 distinct keys`); second call: `held: true`, `code: commit-carried`, `staged: 8`, `head: 6621eef3463a64468ca3e2b968d47d724b32f7d2`:
+
+```
+[maren/lock-guard-on-main 6621eef] T-MAREN-0004: walk to the pump-house leaf at door index 2, add the width check, record the narrow gallery strips
+ 8 files changed, 806 insertions(+)
+ create mode 100644 core/tests/walk_pump_house_door.rs
+ create mode 100644 probes/T-MAREN-0004/walk-and-width-record.md
+ create mode 100644 tickets/T-MAREN-0004.md
+ create mode 100644 tools/check-lock/Cargo.lock
+ create mode 100644 tools/check-width/Cargo.lock
+ create mode 100644 tools/check-width/Cargo.toml
+ create mode 100644 tools/check-width/src/main.rs
+```
+
+Push: the door `push --branch maren/lock-guard-on-main --ticket "T-MAREN-0004@civilians"` refused `gate-push-branch-unlisted` with detail `maren/lock-guard-on-main is not named in the ticket for this push` (the door pushes the office repository only; the untracked office root `tickets/T-MAREN-0001.md` was not touched, as instructed). The civilians branch was pushed directly to `origin` (`work-outside-devkit`), recorded in `logs/authority/2026-12-22-maren-collision-tmaren0004-push.jsonl`:
+
+```
+To https://github.com/alacripose/civilians.git
+   3ba6dd9..6621eef  maren/lock-guard-on-main -> maren/lock-guard-on-main
+```
+
+This record update is a follow-up commit on the same branch that quotes the push answer; it is pushed by the same direct route.
