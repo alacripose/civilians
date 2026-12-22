@@ -408,12 +408,11 @@ fn main() -> ExitCode {
                 }
                 if pass {
                     println!(
-                        "PASS {}: free width {:.2} m ({} {:.2}..{:.2}), body {:.2} m + turning {:.2} m = required {:.2} m, clearance +{:.2} m",
+                        "PASS {}: free width {:.2} m between {} and {}; body {:.2} m + turning {:.2} m = required {:.2} m, clearance +{:.2} m",
                         p.name,
                         m.width,
-                        p.axis.label(),
-                        m.lo,
-                        m.hi,
+                        lo_text,
+                        hi_text,
                         BODY_DIAMETER,
                         TURNING_ROOM,
                         REQUIRED_WIDTH,

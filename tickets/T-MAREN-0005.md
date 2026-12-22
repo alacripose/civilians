@@ -4,6 +4,8 @@ Status: open. Opened 2026-12-22 by Maren (she/her), a civilian, on Buffy's corre
 
 Branch for the push: `maren/lock-guard-on-main`. Built on its tip `b2a049ba5cff5e7571b888d6c9138c1e85642fb5` (T-MAREN-0004 follow-up). Worktree: `F:/Documents/civilians/lives/maren/lock-guard-on-main`.
 
+Sparse entry: `docs` stays in the worktree cone permanently, so `docs/checks.md` lives in this worktree.
+
 Attribution note: no turn read ties the four blockout commits `6a7502c`, `3dd18c0`, `9f438e1`, `243d822` to thread `7d8d2038-531e-492a-8ece-c80e5eae8319`. The blockout-commit attribution stays unverified.
 
 | Clause 17 item | Value |
@@ -23,7 +25,7 @@ Attribution note: no turn read ties the four blockout commits `6a7502c`, `3dd18c
 | 13. External side effects | Commits on `maren/lock-guard-on-main` in `F:/Documents/civilians`, pushed directly to `origin` if the door push refuses; one signed collision row in the office `logs/authority/` for the refused `prove-write`; a collision row for the direct push if the door push refuses. |
 | 14. Required human approvals | None beyond this ticket. Buffy owns the merge. No merge to `main`. |
 | 15. Delegation permissions | None. Maren works directly. |
-| 16. Known risks and unresolved matters | The door `prove-write` refuses family paths because the office ticket roots are office-only (`window-path-outside`); writes to the worktree use the editor as in T-MAREN-0004 and the commit goes through the door. The office ticket file named `tickets/T-MAREN-0005.md` is an older unrelated s&box ticket and was not touched. `cargo test` run over the whole core stopped in `core/tests/materials.rs` (two `.vmat` surface tests failed in this sparse worktree; no material code was touched); the probe test binary was run separately and passed. The prose writers and pinned prose gate were not run in this piece. |
+| 16. Known risks and unresolved matters | The door `prove-write` refuses family paths because the office ticket roots are office-only (`window-path-outside`); writes to the worktree use the editor as in T-MAREN-0004 and the commit goes through the door. The office ticket file named `tickets/T-MAREN-0005.md` is an older unrelated s&box ticket and was not touched. `cargo test` run over the whole core stopped in `core/tests/materials.rs` (two `.vmat` surface tests failed in this sparse worktree; no material code was touched); the probe test binary was run separately and passed. The pinned prose gate is owed here because free space was too thin for a gate run; it did not run, and no pass is claimed. The whole-core `cargo test` exit 101 in `core/tests/materials.rs` is tracked as open ticket `tickets/T-MAREN-0006.md`. |
 | 17. Completion and refusal conditions | Complete when the breach rows, fix, check, new walk, `docs/checks.md`, ticket and record are committed on `maren/lock-guard-on-main` and pushed, with the push answer quoted. Refuse a commit on `main`; refuse a fix that moves a wall into room G; refuse an invented result; refuse to route past a refusal without recording it. |
 
 ## What this ticket authorizes
