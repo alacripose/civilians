@@ -390,13 +390,15 @@ pub fn test_facility() -> World {
     );
 
     // Gallery: a 1.6 m balcony along the east wall at y = 3.6–3.9, with a hole
-    // for the ladder.
-    slab(&mut l, [19.4, 3.6, -14.0], [21.0, 3.9, -13.4], MAT_STEEL);
-    slab(&mut l, [19.4, 3.6, -12.2], [21.0, 3.9, -6.0], MAT_STEEL);
-    slab(&mut l, [19.4, 3.6, -13.4], [19.5, 3.9, -12.2], MAT_STEEL);
-    slab(&mut l, [20.7, 3.6, -13.4], [21.0, 3.9, -12.2], MAT_STEEL);
+    // for the ladder. The hole sits 1.40 m clear of the north wall (z -13.70 to
+    // -12.30) and 0.90 m clear of the east wall (x 19.80 to 20.70), so a 0.56 m
+    // body has its 0.34 m turning room on both strips (`probes/T-MAREN-0005/width-fix-record.md`).
+    slab(&mut l, [18.6, 3.6, -14.0], [21.0, 3.9, -12.3], MAT_STEEL);
+    slab(&mut l, [18.6, 3.6, -11.1], [21.0, 3.9, -6.0], MAT_STEEL);
+    slab(&mut l, [19.8, 3.6, -12.3], [21.0, 3.9, -11.1], MAT_STEEL);
 
     // Stairs: 11 risers of 0.35 m along the north wall, arriving at the gallery.
+    // They are unchanged: the gallery hole moved west and south instead.
     stairs(&mut l, [13.9, 0.0, -13.0], [1.0, 0.0], 0.5, 0.35, 1.4, 11);
 
     // Ladder shaft up through the gallery hole.
@@ -408,8 +410,8 @@ pub fn test_facility() -> World {
     // caught again. The jam at the hole edge that first suggested a raise was the
     // swept-move fault in `move_horizontal`, now clipped like the reference.
     let _ = l.push(
-        [19.5, 0.0, -13.4],
-        [20.7, 3.9, -12.2],
+        [18.6, 0.0, -12.3],
+        [19.8, 3.9, -11.1],
         KIND_LADDER,
         MAT_GRATE,
     );

@@ -1,13 +1,15 @@
 //! Width check for the walked route on `main`.
 //!
 //! Reads the blockout geometry from `civilians_core::level::test_facility()` and measures the
-//! free width of every passage on the walked route, then subtracts the body diameter
-//! (`2 * BODY_RADIUS` = 0.56 m). A passage passes when the clear width is at least the body
-//! diameter and fails with its two bounding coordinates when it is not.
+//! free width of every passage on the walked route. Each walked passage needs at least 0.90 m:
+//! the 0.56 m body diameter (`2 * BODY_RADIUS`) plus 0.34 m of turning room. A passage passes
+//! when its clear width is at least that and fails with its two bounding coordinates when it is
+//! not.
 //!
-//! The gallery north strip is kept as the deliberately refused passage: the no-teleport walk test
-//! cannot use it (the body stops at the north wall), so this check must fail there and pass on
-//! the passages the walk does use.
+//! The gallery north strip and gallery east strip are both measured on the fixed level. The
+//! failing case is deliberate and lives inside this check: two fixed coordinates with no brush
+//! behind them, 0.60 m apart, which the check must still refuse. The check exits 0 on the fixed
+//! level because the only refusal is the deliberate narrow case.
 
 use civilians_core::level::test_facility;
 use civilians_core::motion::BODY_RADIUS;
@@ -15,6 +17,12 @@ use civilians_core::world::{Brush, World, KIND_LADDER, KIND_SOLID};
 use std::process::ExitCode;
 
 const BODY_DIAMETER: f64 = 2.0 * BODY_RADIUS;
+/// Turning room beside the body: the walked passage needs 0.90 m free width.
+const TURNING_ROOM: f64 = 0.34;
+const REQUIRED_WIDTH: f64 = BODY_DIAMETER + TURNING_ROOM;
+/// The deliberate narrow passage: two fixed coordinates with no brush behind them.
+const NARROW_CASE_LO: f64 = 0.00;
+const NARROW_CASE_HI: f64 = 0.60;
 const EPS: f64 = 1e-4;
 const STEP: f64 = 1e-3;
 
@@ -104,9 +112,18 @@ const PASSAGES: &[Passage] = &[
     },
     Passage {
         name: "gallery north strip",
-        at: [20.1, -13.55],
+        // Sampled inside the hole's x span (18.6..19.8) so the hole edge, not the east
+        // strip slab, is the far bound of the north strip.
+        at: [19.2, -13.0],
         feet_y: 3.9,
         axis: Axis::Z,
+        reach: 2.0,
+    },
+    Passage {
+        name: "gallery east strip",
+        at: [20.25, -11.7],
+        feet_y: 3.9,
+        axis: Axis::X,
         reach: 2.0,
     },
 ];
@@ -352,8 +369,8 @@ fn main() -> ExitCode {
     let w = test_facility();
     let mut fails = 0usize;
     println!(
-        "body diameter {:.2} m (BODY_RADIUS {:.2} m x2); {} passages on the walked route",
-        BODY_DIAMETER, BODY_RADIUS, PASSAGES.len()
+        "body diameter {:.2} m (BODY_RADIUS {:.2} m x2) + turning room {:.2} m = required free width {:.2} m",
+        BODY_DIAMETER, BODY_RADIUS, TURNING_ROOM, REQUIRED_WIDTH
     );
     for p in PASSAGES {
         match measure(&w, p) {
@@ -362,7 +379,7 @@ fn main() -> ExitCode {
                 eprintln!("FAIL {}: {e}", p.name);
             }
             Ok(m) => {
-                let clearance = m.width - BODY_DIAMETER;
+                let clearance = m.width - REQUIRED_WIDTH;
                 let pass = clearance >= -EPS;
                 if !pass {
                     fails += 1;
@@ -391,23 +408,27 @@ fn main() -> ExitCode {
                 }
                 if pass {
                     println!(
-                        "PASS {}: free width {:.2} m ({} {:.2}..{:.2}), body {:.2} m, clearance +{:.2} m",
+                        "PASS {}: free width {:.2} m ({} {:.2}..{:.2}), body {:.2} m + turning {:.2} m = required {:.2} m, clearance +{:.2} m",
                         p.name,
                         m.width,
                         p.axis.label(),
                         m.lo,
                         m.hi,
                         BODY_DIAMETER,
+                        TURNING_ROOM,
+                        REQUIRED_WIDTH,
                         clearance
                     );
                 } else {
                     eprintln!(
-                        "FAIL {}: free width {:.2} m between {} and {}; body diameter {:.2} m; clearance {:.2} m ({:.2} m short). The strip is narrower than the body.",
+                        "FAIL {}: free width {:.2} m between {} and {}; body {:.2} m + turning {:.2} m = required {:.2} m; clearance {:.2} m ({:.2} m short). The strip is narrower than the required width.",
                         p.name,
                         m.width,
                         lo_text,
                         hi_text,
                         BODY_DIAMETER,
+                        TURNING_ROOM,
+                        REQUIRED_WIDTH,
                         clearance,
                         -clearance
                     );
@@ -415,10 +436,27 @@ fn main() -> ExitCode {
             }
         }
     }
-    println!("width check: {} pass, {} fail", PASSAGES.len() - fails, fails);
+    // The deliberate narrow case: two fixed coordinates, no brush behind them. The check
+    // must refuse it; otherwise the check itself has lost its narrowness test.
+    let narrow_width = NARROW_CASE_HI - NARROW_CASE_LO;
+    let narrow_clearance = narrow_width - REQUIRED_WIDTH;
+    if narrow_clearance >= -EPS {
+        fails += 1;
+        eprintln!(
+            "FAIL deliberate narrow passage: free width {:.2} m between fixed x={:.2} and x={:.2} was not refused; the check lost its narrowness test.",
+            narrow_width, NARROW_CASE_LO, NARROW_CASE_HI
+        );
+    } else {
+        eprintln!(
+            "FAIL deliberate narrow passage: free width {:.2} m between fixed x={:.2} and x={:.2} (no brush behind them); body {:.2} m + turning {:.2} m = required {:.2} m; clearance {:.2} m ({:.2} m short). The passage is narrower than the required width.",
+            narrow_width, NARROW_CASE_LO, NARROW_CASE_HI, BODY_DIAMETER, TURNING_ROOM, REQUIRED_WIDTH, narrow_clearance, -narrow_clearance
+        );
+    }
     if fails == 0 {
+        println!("width check: fixed level passes; the deliberate narrow passage is refused.");
         ExitCode::SUCCESS
     } else {
+        eprintln!("width check: a walked passage is narrower than the required width.");
         ExitCode::from(1)
     }
 }

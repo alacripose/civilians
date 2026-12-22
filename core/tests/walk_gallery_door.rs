@@ -156,14 +156,14 @@ fn the_spawn_walks_to_the_gallery_door_and_opens_it() {
     assert!(top[1] > 3.8, "did not climb the stairs to the gallery: y={:.2}", top[1]);
     assert!(top[0] >= 19.38, "did not reach the gallery edge: x={:.2}", top[0]);
 
-    // The north strip between the wall (z -14..-13.7) and the ladder hole (z -13.4..-12.2)
-    // is 0.3 m wide, narrower than the 0.56 m body. Walk south along the west strip beside the
-    // hole onto the broad south slab, then east to the gallery door on the east wall.
-    walk_to(&mut w, 19.46, -13.0, 0.10, 3.0, "gallery west strip north");
-    walk_to(&mut w, 19.46, -12.0, 0.15, 3.0, "gallery west strip south");
-    // The closed door leaf (z -13.45..-12.05) and the east wall stop the body centre at x 20.42,
-    // so the lane is the south slab just clear of the leaf, facing north-west at the door.
-    walk_to(&mut w, 20.4, -11.72, 0.10, 4.0, "gallery south slab door lane");
+    // The gallery hole is at x 18.6..19.8, z -12.3..-11.1. Walk east along the north strip
+    // (z -13.7..-12.3, 1.40 m clear), then south along the east strip (x 19.8..20.7, 0.90 m
+    // clear) past the hole to the gallery door on the east wall.
+    walk_to(&mut w, 20.25, -13.0, 0.10, 4.0, "gallery north strip");
+    walk_to(&mut w, 20.25, -11.4, 0.10, 4.0, "gallery east strip past the hole");
+    // The east wall stops the body centre at x 20.42; the lane is the east strip clear of the
+    // wall, facing the gallery door at its centre (z -12.75).
+    walk_to(&mut w, 20.35, -12.75, 0.10, 3.0, "gallery east strip door lane");
     assert!(
         feet(&w)[1] > 3.8,
         "left the gallery floor on the way to the door: feet {:?}",

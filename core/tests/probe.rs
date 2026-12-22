@@ -136,7 +136,7 @@ fn the_stairs_rise_to_the_gallery() {
 #[test]
 fn the_ladder_climbs_to_the_gallery() {
     let mut w = world();
-    w.teleport(20.1, 0.0, -12.8, std::f32::consts::PI); // forward = -z, inside the ladder volume
+    w.teleport(19.2, 0.0, -11.7, std::f32::consts::PI); // forward = -z, inside the ladder volume
     settle(&mut w);
     walk(&mut w, 4.0, 1.0, 0.0, false);
     println!("ladder: y={:.2} climbing={}", feet(&w)[1], w.climbing);
@@ -145,7 +145,7 @@ fn the_ladder_climbs_to_the_gallery() {
     walk(&mut w, 1.2, 1.0, 0.0, false);
     let p = feet(&w);
     println!("off ladder: x={:.2} y={:.2} z={:.2}", p[0], p[1], p[2]);
-    assert!(p[2] < -13.4, "did not step onto the gallery");
+    assert!(p[2] < -12.3, "did not step onto the gallery");
     assert!((p[1] - 3.9).abs() < 0.08, "y={}", p[1]);
 }
 
@@ -203,15 +203,15 @@ fn the_ladder_top_and_the_gallery_surface() {
         }
     }
     println!("probe floor under the disc, ceiling over the feet:");
-    for z in [-13.0f64, -13.33, -13.4, -13.6, -13.8, -14.2] {
-        for x in [20.1f64, 19.7] {
+    for z in [-11.0f64, -11.1, -11.3, -11.7, -12.0, -12.3, -12.6] {
+        for x in [19.2f64, 20.2] {
             let floor = w.floor_under(x, z, 4.5);
             let ceil = w.ceiling_over(x, z, 0.0);
             println!("  x={x:.2} z={z:.2} floor_under={floor:?} ceiling_over={ceil:?}");
         }
     }
     let mut w2 = world();
-    w2.teleport(20.1, 0.0, -12.8, 0.0);
+    w2.teleport(19.2, 0.0, -11.7, 0.0);
     walk(&mut w2, 4.0, 1.0, 0.0, false);
     let p = feet(&w2);
     println!(
