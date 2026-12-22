@@ -5,3 +5,4 @@ core/target/
 .npm-cache/
 *.log
 dist/play-profile
+tools/check-lock/target/
