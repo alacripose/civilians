@@ -6,3 +6,4 @@ core/target/
 *.log
 dist/play-profile
 tools/check-lock/target/
+tools/check-width/target/

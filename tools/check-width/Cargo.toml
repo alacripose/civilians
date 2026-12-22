@@ -1,0 +1,11 @@
+[package]
+name = "check-width"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "check-width"
+path = "src/main.rs"
+
+[dependencies]
+civilians-core = { path = "../../core" }
