@@ -5,6 +5,10 @@ Thread: `7d8d2038-531e-492a-8ece-c80e5eae8319`, "Civilians — first-person bloc
 
 Attribution: no turn read ties the four blockout commits `6a7502c`, `3dd18c0`, `9f438e1`, `243d822` to this thread. That attribution stays unverified in this record. The door has no chat-read verb, so the turns stay unread.
 
+Copies: this is the civilians copy beside the code (`F:/Documents/civilians`, branch `maren/blockout-gap`). An office copy exists on branch `maren/blockout-gap` in `F:/Documents/systems_orchestration_manager`, tying the record to the thread.
+
+Naming record: read at branch `sable/digest-chain-followup` in `F:/Documents/systems_orchestration_manager` through door `run --program git ... show`: `probes/T-SABLE-0035/blockout-threads-naming-record.md`, 21076 bytes, digest `blake3:01747e63ed9c801561234005ac8b376d9f9fb57547934a9ce01862ce71c6d9a8`. It confirms the thread id and title and that the blockout-commit attribution stays unverified.
+
 ## Door and contract
 
 - Door: `F:/Documents/systems_orchestration_manager/orchestration-devkit/target/release/devkit-example.exe`, run from the office root.
