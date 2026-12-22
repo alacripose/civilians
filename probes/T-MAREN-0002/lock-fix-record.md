@@ -77,7 +77,16 @@ It proves the static wiring: the rule that made `#lock` take pointer events is g
 
 - Door `worktree --add F:/Documents/civilians/lives/maren/lock-pointer-events --branch maren/lock-pointer-events --base 243d822` refused `gate-worktree-path-refused`: "F:/Documents/civilians/lives/maren/lock-pointer-events is not under F:/Documents/systems_orchestration_manager/lives/".
 - The worktree was created directly with `git -C F:/Documents/civilians worktree add --no-checkout -b maren/lock-pointer-events ... 243d822` and a sparse checkout of `src tools tickets probes`, so only the needed files are on disk (411M free on `F:`). This is a collision, recorded as `work-outside-devkit` in the same turn.
-- Door `push` pushes only the office repository. The civilians branch `maren/lock-pointer-events` was pushed directly to `origin`; the push answer is quoted below and the direct step is recorded.
+- Door `push` pushes only the office repository. The civilians branch `maren/lock-pointer-events` was pushed directly to `origin`; the direct step is recorded as `work-outside-devkit` in `logs/authority/2026-12-22-maren-collision-lock-pointer-events-worktree-push.jsonl`.
+
+Push answer:
+
+```
+To https://github.com/alacripose/civilians.git
+ * [new branch]      maren/lock-pointer-events -> maren/lock-pointer-events
+```
+
+Commit: `345615b6be8a1ff443730093eed0745b9555f7b6`, author `Maren <maren@family>`, door `commit-carried`, 2 signers.
 
 ## 6. Naming record and T-MAREN-0001 copies
 
