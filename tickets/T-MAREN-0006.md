@@ -134,3 +134,7 @@ The remote hash and the local hash match character for character: `d36c3e7185325
 
 - Raw local reads at the start of this turn before the door: `logs/authority/2026-12-23-maren-collision-tmaren0006-raw-reads.jsonl`, `blake3:21543e05fe30b8b0da95071d4a71ce41a01d0e8d9457c6ccf06a695e444529d4`.
 - Lifestream sign-in refused with `lifestream-not-answering`. The address `192.168.0.2:8842` refused the connection. The prose writers and pinned gate did not run on the stream. The gate is owed.
+
+### Record commit
+
+The result record was committed through the door as `37ea9be05c64f587a1d1f1e0fa2bafce0bd40343` with author `Maren <maren@family>`. The door push moved the branch from `d36c3e7` to `37ea9be`, answer `held: true`. The remote readback returned `37ea9be05c64f587a1d1f1e0fa2bafce0bd40343`, `stdout_digest: blake3:9fd8ab79ab43f398706eb8a1b744bfcbcb3adbc7e47112e0905645161244b652`. The local head was `37ea9be05c64f587a1d1f1e0fa2bafce0bd40343`.
